@@ -30,7 +30,8 @@ export function info(kind, name) {
 }
 
 // A smaller picture for a tile: Civitai address has the width in it.
-export const sized = (url, width) => url.replace(/width=\d+/, `width=${width}`);
+// A local preview is made smaller by the server (and remembered there).
+export const sized = (url, width) => url.startsWith("api/") ? `${url}&width=${width}` : url.replace(/width=\d+/, `width=${width}`);
 
 const EMPTY = { checkpoint: null, vae: null, textEncoder: null, loras: [] };
 export function activeSet() {

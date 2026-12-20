@@ -20,6 +20,7 @@ HOME = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "civitai")
 KEY = os.path.join(HOME, "key.txt")
 HASHES = os.path.join(HOME, "hashes.json")
 CACHE = os.path.join(HOME, "info")
+THUMBS = os.path.join(HOME, "thumbs")
 # Page names for the ComfyUI folders, and the older folder name each one may still go by.
 KINDS = {
     "checkpoints": ["checkpoints"],
@@ -174,6 +175,21 @@ def image_type(data):
     return "application/octet-stream"
 
 
+def thumbnail(path, width):
+    """A small copy of a preview, made once and remembered: the originals are often megabytes each."""
+    stat = os.stat(path)
+    made = os.path.join(THUMBS, hashlib.sha1(f"{path}|{stat.st_mtime_ns}|{stat.st_size}|{width}".encode()).hexdigest() + ".webp")
+    if not os.path.isfile(made):
+        from PIL import Image  # ComfyUI itself needs Pillow
+        with Image.open(path) as image:
+            image = image.convert("RGB")
+            image.thumbnail((width, width * 2))
+            os.makedirs(THUMBS, exist_ok=True)
+            image.save(made + ".tmp", "WEBP", quality=80)
+            os.replace(made + ".tmp", made)
+    return made
+
+
 def from_sidecar(kind, name, path):
     """What the files next to the model already say, so Civitai need not be asked. None when there is nothing."""
     local = read_json(os.path.splitext(path)[0] + SIDECAR, None)
@@ -205,6 +221,15 @@ def setup(routes, require_own_page):
         found = preview_of(path) if path else None
         if not found:
             raise web.HTTPNotFound()
+        try:
+            width = min(2000, max(32, int(request.query.get("width", 0))))
+        except ValueError:
+            width = 0
+        if width:
+            try:
+                found = await asyncio.get_running_loop().run_in_executor(None, thumbnail, found, width)
+            except Exception:
+                pass  # not readable as a picture or no Pillow: the original goes out
         with open(found, "rb") as f:
             data = f.read()
         return web.Response(body=data, content_type=image_type(data), headers={"Cache-Control": "max-age=3600"})

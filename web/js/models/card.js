@@ -42,7 +42,7 @@ function overview(data, blur) {
   const pane = el("div", { className: "overview" });
   const strip = el("div", { className: "strip" });
   for (const image of data.images.filter(i => !i.video).slice(0, 12))
-    strip.append(el("img", { src: sized(image.url, 450), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" }));
+    strip.append(el("img", { src: sized(image.url, 1000), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" }));
   pane.append(strip);
   const text = plainText(data.description);
   if (text) pane.append(el("p", { className: "text", textContent: text }));

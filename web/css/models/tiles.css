@@ -9,10 +9,10 @@
 #models .bar input[type=search] { margin-left: auto; min-width: 160px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
 #models .bar .toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
 #models .tiles {
-  flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px;
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; grid-auto-rows: max-content; gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
-#models .tile { position: relative; aspect-ratio: 2 / 3; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+#models .tile { position: relative; align-self: start; aspect-ratio: 3 / 4; overflow: hidden; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 #models .tile:hover, #models .tile.active { border-color: var(--accent); }
 #models .tile.active { box-shadow: 0 0 0 1px var(--accent); }
 #models .tile .open {
