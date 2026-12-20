@@ -79,7 +79,6 @@ async function start() {
   if (!prompt) return boxes()[0].focus();
   sending = true;
   stopAsked = false;
-  shrink(true);
   document.activeElement?.blur();
   refreshButton();
   status("Готую модель…");
@@ -176,30 +175,8 @@ function connect() {
   };
 }
 
-// Small is one line in a narrow box. Kept over a live reload.
-function shrink(small) {
-  if (form.classList.contains("small") === small) return;
-  const list = boxes();
-  const from = `${list[0].offsetHeight}px`;
-  // The height the text will need is measured at the final width, before anything moves.
-  form.style.transition = "none";
-  for (const box of list) box.style.transition = "none";
-  form.classList.toggle("small", small);
-  for (const box of list) box.style.height = "auto";
-  const to = list.map(box => `${small ? list[0].offsetHeight : box.scrollHeight}px`);
-  form.classList.toggle("small", !small);
-  for (const box of list) box.style.height = from;
-  list[0].offsetHeight; // applies the starting size, so that the change from it is animated
-  form.style.transition = "";
-  form.classList.toggle("small", small);
-  list.forEach((box, i) => { box.style.transition = ""; box.style.height = to[i]; box.scrollTop = 0; });
-  if (small) sessionStorage.recomfySmall = "1";
-  else delete sessionStorage.recomfySmall;
-}
-
 // Each field is as high as its own text, so changing one does not move the others.
 function fit() {
-  if (form.classList.contains("small")) return;
   const list = boxes();
   for (const box of list) {
     box.style.height = "auto";
@@ -214,10 +191,6 @@ form.addEventListener("submit", event => {
 });
 editors.addEventListener("input", fit);
 addEventListener("resize", fit);
-form.addEventListener("pointerdown", event => {
-  if (!go.contains(event.target)) shrink(false);
-});
-editors.addEventListener("beforeinput", () => shrink(false));
 editors.addEventListener("keydown", event => {
   if (!["Enter", "NumpadEnter"].includes(event.code) || event.shiftKey || event.isComposing) return;
   event.preventDefault();
@@ -230,7 +203,6 @@ image.addEventListener("error", () => {
 });
 
 fit();
-if (localStorage.recomfySmall) shrink(true);
 showLast();
 refreshButton();
 if (job) status("Малюю…");

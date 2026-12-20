@@ -62,15 +62,12 @@ footer {
   border-radius: 16px;
   min-width: 0;
   max-width: 640px;
-  transition: max-width .25s ease;
+  /* Grows with the text up to the top of the window, so that the logo stays visible. */
+  max-height: calc(100dvh - 96px);
 }
-/* While a picture is being made the prompt gets out of the way; a click in it brings it back. */
-#form.small { max-width: 300px; }
-#form.small textarea { overflow: hidden; white-space: nowrap; cursor: pointer; }
-#form.small .seg:not(:first-child), #form.small .seg-head { display: none; }
 #form:focus-within { border-color: var(--accent); }
 
-#editors { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+#editors { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; scrollbar-width: thin; }
 .seg { min-width: 0; display: flex; align-items: flex-start; border-radius: 10px; }
 .seg > .editor { flex: 1; }
 .multi .seg { background: rgb(255 255 255 / .03); border: 1px solid var(--line); }
@@ -98,19 +95,15 @@ footer {
 }
 .colored .mirror { visibility: visible; }
 .editor textarea {
-  max-height: 30dvh;
   resize: none;
   border: 0;
   outline: 0;
   background: none;
   color: inherit;
   scrollbar-width: none;
-  transition: height .25s ease;
 }
-.multi .editor textarea { max-height: 14dvh; }
 .colored .editor textarea { color: transparent; caret-color: var(--text); }
 .editor textarea::placeholder { color: var(--muted); }
-#form.small .mirror { white-space: pre; }
 .hl-up { color: #ffc3a8; }
 .hl-down { color: #8ee7f2; }
 .hl-same, .hl-bracket { color: var(--accent); }
@@ -122,32 +115,14 @@ footer {
 
 /* The big button beside the prompt, drawn by the user's pictures: Create, and Stop while a picture is being made. */
 #go {
-  position: relative;
   flex: none;
-  width: 100px;
-  height: 66px;
+  width: 64px;
+  height: 64px;
   padding: 0;
   border: 0;
+  border-radius: 18px;
   background: url("../img/generate.png") center / contain no-repeat;
   cursor: pointer;
-  transition: translate .15s, filter .15s, width .2s;
 }
-/* A soft glow that slowly breathes. */
-#go::before {
-  content: "";
-  position: absolute;
-  inset: 4px;
-  z-index: -1;
-  border-radius: 28px;
-  background: var(--gradient);
-  filter: blur(14px);
-  opacity: .35;
-  animation: breathe 3.6s ease-in-out infinite;
-}
-@keyframes breathe { 50% { opacity: .6; scale: 1.1; } }
-.still #go::before { animation: none; }
-#go:hover { translate: 0 -2px; filter: brightness(1.12) drop-shadow(0 6px 10px rgb(0 0 0 / .4)); }
-#go:active { translate: 0 0; }
-#go:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 22px; }
-#go.stop { width: 66px; background-image: url("../img/stop.png"); }
-#go.stop::before { background: linear-gradient(135deg, #ff6b8a, #ff9a5a); opacity: .5; border-radius: 20px; }
+#go:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+#go.stop { background-image: url("../img/stop.png"); }
