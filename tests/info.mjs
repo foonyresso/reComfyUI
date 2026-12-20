@@ -78,4 +78,13 @@ meta = await readMeta(buffer(Buffer.concat([riff, exifChunk])));
 assert.equal(meta.source, "ComfyUI");
 assert.equal(meta.positive, "a cat");
 assert.equal(await readMeta(buffer(Buffer.from([0xff, 0xd8, 0xff, 0xd9]))), null);
+{
+  const text2 = "x\nSteps: 8, Sampler: euler, Model hash: abc123, VAE: ae, Denoising strength: 0.5, Clip skip: 2, Foo: bar, Lora hashes: \"l: 1f\"";
+  const m = await readMeta(buffer(png(text("parameters", text2), text("recomfy_time", "12.5"))));
+  assert.equal(m.settings.modelHash, "abc123");
+  assert.equal(m.settings.vae, "ae");
+  assert.equal(m.settings.clipSkip, "2");
+  assert.equal(m.settings.time, "12.5 s");
+  assert.deepEqual(m.extra, { Foo: "bar" });
+}
 console.log("info: ok");

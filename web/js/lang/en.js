@@ -240,4 +240,9 @@ export default {
   "Вибрати картинку": "Choose a picture",
   "Перетягни сюди картинку, встав її (Ctrl/Cmd+V) або натисни, щоб вибрати файл": "Drop a picture here, paste it (Ctrl/Cmd+V) or click to choose a file",
   "Тут з'явиться все, з чим створена картинка": "Everything the picture was made with will appear here",
+  "Хеш моделі": "Model hash",
+  "Хеш VAE": "VAE hash",
+  "Час генерації": "Generation time",
+  "Версія": "Version",
+  "Інші дані": "Other data",
 };

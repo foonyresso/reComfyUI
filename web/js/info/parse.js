@@ -69,6 +69,11 @@ function fromGraph(graph) {
   };
   const model = nodes.find(n => n.inputs.ckpt_name || n.inputs.unet_name);
   if (model) settings.model = model.inputs.ckpt_name ?? model.inputs.unet_name;
+  if (typeof i.denoise === "number" && i.denoise !== 1) settings.denoise = i.denoise;
+  const vae = nodes.find(n => typeof n.inputs.vae_name === "string");
+  if (vae) settings.vae = vae.inputs.vae_name;
+  const skip = nodes.find(n => "stop_at_clip_layer" in n.inputs);
+  if (skip) settings.clipSkip = -skip.inputs.stop_at_clip_layer;
   const loras = nodes.filter(n => typeof n.inputs.lora_name === "string").map(n => n.inputs.lora_name);
   if (loras.length) settings.loras = loras.join(", ");
   return { positive: text(i.positive), negative: text(i.negative), settings };
@@ -98,8 +103,14 @@ function fromParameters(text) {
     model: found.Model, sampler: found.Sampler, scheduler: found["Schedule type"], steps: found.Steps && Number(found.Steps),
     cfg: found["CFG scale"] && Number(found["CFG scale"]), seed: found.Seed && Number(found.Seed),
     width: width || undefined, height: height || undefined, loras: found["Lora hashes"],
+    modelHash: found["Model hash"], vae: found.VAE, vaeHash: found["VAE hash"], denoise: found["Denoising strength"],
+    clipSkip: found["Clip skip"], version: found.Version,
   };
-  return { positive, negative, settings, extra: found };
+  // Everything else in the line is kept and shown as it is.
+  const known = new Set(["Steps", "Sampler", "Schedule type", "CFG scale", "Seed", "Size", "Model", "Lora hashes", "Model hash",
+    "VAE", "VAE hash", "Denoising strength", "Clip skip", "Version"]);
+  const extra = Object.fromEntries(Object.entries(found).filter(([key]) => !known.has(key)));
+  return { positive, negative, settings, extra };
 }
 
 const clean = settings => Object.fromEntries(Object.entries(settings)
@@ -124,6 +135,9 @@ export function fromChunks(chunks) {
     Object.assign(meta.settings, own.settings);
   }
   meta.settings = clean(meta.settings);
+  meta.extra = clean(meta.extra ?? {});
+  const time = chunks.recomfy_time;
+  if (time !== undefined && !Number.isNaN(Number(time))) meta.settings.time = `${Number(time)} s`;
   meta.source = own ? "reComfyUI" : graph ? "ComfyUI" : "A1111";
   return meta;
 }

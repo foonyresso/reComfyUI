@@ -6,7 +6,8 @@ import { t } from "../lang/index.js";
 
 const LABELS = {
   model: "Модель", loras: "LoRA", sampler: "Семплер", scheduler: "Розклад (scheduler)", steps: "Кроки",
-  cfg: "CFG", seed: "Seed", size: "Розмір",
+  cfg: "CFG", seed: "Seed", size: "Розмір", modelHash: "Хеш моделі", vae: "VAE", vaeHash: "Хеш VAE",
+  denoise: "Denoise", clipSkip: "Clip skip", time: "Час генерації", version: "Версія",
 };
 
 function el(tag, className, text) {
@@ -68,15 +69,17 @@ export function createPanel(meta, { onClose, onSend } = {}) {
   if (s.width && s.height) s.size = `${s.width}×${s.height}`;
   delete s.width;
   delete s.height;
-  const rows = Object.entries(s).map(([key, value]) => [t(LABELS[key] ?? key), String(value)]);
-  if (rows.length) {
+  const list = (title, entries) => {
+    if (!entries.length) return;
     const grid = el("dl", "settings");
-    for (const [name, value] of rows) grid.append(el("dt", "", name), el("dd", "", value));
+    for (const [name, value] of entries) grid.append(el("dt", "", name), el("dd", "", value));
     const part = el("section", "block");
     part.append(el("div", "block-head"), grid);
-    part.firstChild.append(el("h3", "", t("Налаштування")));
+    part.firstChild.append(el("h3", "", title));
     body.append(part);
-  }
+  };
+  list(t("Налаштування"), Object.entries(s).map(([key, value]) => [t(LABELS[key] ?? key), String(value)]));
+  list(t("Інші дані"), Object.entries(meta.extra ?? {}).map(([key, value]) => [key, String(value)]));
   panel.append(body);
 
   const bar = el("div", "info-bar");
