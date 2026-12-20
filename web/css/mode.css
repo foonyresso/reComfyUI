@@ -1,6 +1,19 @@
-/* The t2i / i2i switch at the top of the left icon column. */
-#rail #mode { display: grid; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
-#rail #mode button { width: 100%; height: 26px; border-radius: 7px; font-size: 12px; font-weight: 600; }
-#rail #mode button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
-#rail #mode button:hover:not([aria-pressed="true"]) { color: var(--text); }
+/* The t2i / i2i switch at the top of the left icon column: two icons, a pill slides between them. */
+#rail #mode { position: relative; display: grid; gap: 2px; padding: 2px; border: 1px solid var(--line); border-radius: 12px; background: var(--bg); }
+#rail #mode::before {
+  content: "";
+  position: absolute;
+  inset: 2px 2px auto;
+  height: 34px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--accent) 45%, transparent), 0 0 12px color-mix(in srgb, var(--accent) 25%, transparent);
+  transition: translate .22s cubic-bezier(.4, 0, .2, 1);
+}
+[data-mode="i2i"] #rail #mode::before { translate: 0 36px; }
+.still #rail #mode::before { transition: none; }
+#rail #mode button { position: relative; width: 100%; height: 34px; border-radius: 9px; }
+#rail #mode button svg { width: 20px; height: 20px; opacity: .5; transition: opacity .2s; }
+#rail #mode button:hover svg { opacity: .85; }
+#rail #mode button[aria-pressed="true"] svg { opacity: 1; filter: drop-shadow(0 0 4px rgb(185 164 255 / .8)); }
 #rail hr { width: 24px; height: 1px; margin: 2px auto; border: 0; background: var(--line); }
