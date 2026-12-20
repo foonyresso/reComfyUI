@@ -43,7 +43,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
-| `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit), the editing toolbar |
+| `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
 | `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |

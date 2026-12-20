@@ -1,17 +1,17 @@
 // The image in the middle of the screen and the editing toolbar above it.
 const image = document.getElementById("image");
 const zoom = document.getElementById("zoom");
+const stage = document.getElementById("stage");
 let actual = sessionStorage.recomfyZoom === "actual";
 
-// 100% is one image pixel on one screen pixel. A bigger image is shrunk to leave
-// about 10% free at the sides and 20% above and below.
+// 100% is one image pixel on one screen pixel. A bigger image is shrunk to fit the stage.
 function fit() {
   const [width, height] = image.dataset.size ? image.dataset.size.split("x").map(Number)
     : [image.naturalWidth, image.naturalHeight];
   if (image.hidden || !width) return void (zoom.textContent = "100%");
   const w = width / devicePixelRatio;
   const h = height / devicePixelRatio;
-  const scale = actual ? 1 : Math.min(1, innerWidth * 0.8 / w, innerHeight * 0.6 / h);
+  const scale = actual ? 1 : Math.min(1, stage.clientWidth / w, stage.clientHeight / h);
   image.style.width = `${w * scale}px`;
   image.style.height = `${h * scale}px`;
   zoom.textContent = `${Math.round(scale * 100)}%`;

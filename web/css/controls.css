@@ -45,7 +45,7 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 
 #toolbar {
   position: fixed;
-  top: 12px;
+  top: var(--gap);
   left: 50%;
   translate: -50%;
   display: flex;
@@ -59,13 +59,13 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 #toolbar hr { flex: none; width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--line); }
 #toolbar #zoom { width: 52px; font-size: 12px; font-variant-numeric: tabular-nums; }
 
-#corner { position: fixed; top: 12px; right: 12px; display: flex; gap: 8px; }
+#corner { position: fixed; top: var(--gap); right: var(--gap); display: flex; gap: 8px; }
 #gear { width: 40px; height: 40px; background: var(--glass); border: 1px solid var(--line); }
 #window { padding: 0 12px; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
 #window:hover { color: var(--text); }
 @media (max-width: 1100px) { #window { display: none; } }
 
-#dock { position: fixed; left: 12px; top: 50%; translate: 0 -50%; }
+#dock { position: fixed; left: var(--gap); top: 50%; translate: 0 -50%; }
 #rail { display: flex; flex-direction: column; gap: 4px; padding: 5px; }
 #rail button { width: 38px; height: 38px; }
 #rail svg { width: 22px; height: 22px; }
@@ -84,7 +84,7 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 .panel.open { visibility: visible; opacity: 1; translate: 0 -50%; }
 .pinned .panel.open { border-color: rgb(185 164 255 / .45); }
 
-#preferences { position: fixed; top: 60px; right: 12px; translate: 0 -8px; }
+#preferences { position: fixed; top: calc(var(--gap) + 48px); right: var(--gap); translate: 0 -8px; }
 #preferences.open { visibility: visible; opacity: 1; translate: 0 0; }
 
 h2 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 13px; font-weight: 600; }
@@ -146,7 +146,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 [role="switch"]:disabled { opacity: .45; cursor: default; }
 [role="switch"]:focus-visible { outline: 1px solid var(--text); outline-offset: 2px; }
 
-#brand { position: fixed; top: 14px; left: 14px; display: flex; align-items: center; gap: 8px; font-size: 19px; pointer-events: none; }
+#brand { position: fixed; top: var(--gap); left: var(--gap); display: flex; align-items: center; gap: 8px; font-size: 19px; pointer-events: none; }
 #brand img { width: 34px; height: 36px; }
 @media (max-width: 1100px) { #brand span { display: none; } }
 @media (max-width: 800px) { #brand { display: none; } }
