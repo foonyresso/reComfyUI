@@ -10,7 +10,7 @@ const negativeField = document.querySelector('[data-key="negative"]');
 
 export const prefs = { highlight: true, complete: true, spaces: true, escape: true,
   ...JSON.parse(localStorage.recomfyBox ?? "{}") };
-let negative = sessionStorage.recomfyNegative === "1";
+let negative = localStorage.recomfyNegative === "1";
 
 export const positivePrompt = () => negative ? localStorage.recomfyPrompt ?? "" : box.value;
 
@@ -30,8 +30,8 @@ function paint() {
 function setMode(on, first = false) {
   if (!first && !negative) localStorage.recomfyPrompt = box.value;
   negative = on;
-  if (on) sessionStorage.recomfyNegative = "1";
-  else delete sessionStorage.recomfyNegative;
+  if (on) localStorage.recomfyNegative = "1";
+  else delete localStorage.recomfyNegative;
   form.classList.toggle("negative", on);
   negativeButton.setAttribute("aria-pressed", on);
   box.placeholder = on ? "Чого не має бути? (порожньо — автоматично)" : "Що намалювати?";

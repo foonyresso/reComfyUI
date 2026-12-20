@@ -13,8 +13,8 @@ function show(name, pin = false) {
   clearTimeout(timer);
   current = name;
   pinned = !!name && pin;
-  if (pinned) sessionStorage.recomfyPanel = name;
-  else delete sessionStorage.recomfyPanel;
+  if (pinned) localStorage.recomfyPanel = name;
+  else delete localStorage.recomfyPanel;
   for (const icon of icons) {
     const open = icon.dataset.panel === name;
     icon.setAttribute("aria-expanded", open);
@@ -53,4 +53,10 @@ addEventListener("keydown", event => {
   showPreferences(false);
 });
 
-if (sessionStorage.recomfyPanel) show(sessionStorage.recomfyPanel, true);
+if (localStorage.recomfyPanel) show(localStorage.recomfyPanel, true);
+
+// The logo starts the page again, opening animation included.
+document.getElementById("brand").addEventListener("click", () => {
+  delete sessionStorage.recomfySplash;
+  location.reload();
+});

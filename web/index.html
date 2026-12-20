@@ -8,6 +8,7 @@
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/splash.css">
+  <script src="js/state.js"></script>
   <!-- The opening animation plays once per tab, so a live reload does not repeat it. -->
   <script>
     if (sessionStorage.recomfySplash || JSON.parse(localStorage.recomfySettings ?? "{}").animations === false)
@@ -28,7 +29,7 @@
     </div>
     <p class="wordmark"><b>re</b>ComfyUI</p>
   </div>
-  <p id="brand" class="wordmark"><img src="img/mark.svg" alt=""><span><b>re</b>ComfyUI</span></p>
+  <button type="button" id="brand" class="wordmark" title="Перезапустити" aria-label="Перезапустити reComfyUI"><img src="img/mark.svg" alt=""><span><b>re</b>ComfyUI</span></button>
 
   <!-- Icons, and the gradient that the chosen one is drawn with. -->
   <svg class="sprite" aria-hidden="true">

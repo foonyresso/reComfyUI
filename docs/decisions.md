@@ -30,3 +30,8 @@ not in the browser, because Python reads it before any page is open.
 The `dynamicprompts` package would need installing into each user's ComfyUI Python and would run in
 Python, away from the page and its seed. About 150 lines of JavaScript cover the same syntax, and wildcard
 files live in ComfyUI's user folder so updates of the extension never touch them.
+
+## What the page remembers is also kept by ComfyUI
+The browser copy (`localStorage`) alone is lost with another port or browser, and may not reach the disk when the
+computer is switched off. `state.js` mirrors every `recomfy` key to the user folder, so features only have to use
+`localStorage`.

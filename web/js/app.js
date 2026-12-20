@@ -190,8 +190,8 @@ function shrink(small) {
   form.classList.toggle("small", small);
   promptBox.style.height = to;
   promptBox.scrollTop = 0;
-  if (small) sessionStorage.recomfySmall = "1";
-  else delete sessionStorage.recomfySmall;
+  if (small) localStorage.recomfySmall = "1";
+  else delete localStorage.recomfySmall;
 }
 
 function fit() {
@@ -223,7 +223,7 @@ image.addEventListener("error", () => {
 });
 
 fit();
-if (sessionStorage.recomfySmall) shrink(true);
+if (localStorage.recomfySmall) shrink(true);
 showLast();
 refreshButton();
 if (job) status("Малюю…");

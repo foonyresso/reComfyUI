@@ -2,7 +2,7 @@
 const image = document.getElementById("image");
 const zoom = document.getElementById("zoom");
 const stage = document.getElementById("stage");
-let actual = sessionStorage.recomfyZoom === "actual";
+let actual = localStorage.recomfyZoom === "actual";
 
 // 100% is one image pixel on one screen pixel. A bigger image is shrunk to fit the stage.
 function fit() {
@@ -19,7 +19,7 @@ function fit() {
 
 function setZoom(next) {
   actual = next;
-  sessionStorage.recomfyZoom = next ? "actual" : "fit";
+  localStorage.recomfyZoom = next ? "actual" : "fit";
   fit();
 }
 
@@ -32,9 +32,9 @@ document.getElementById("fit").addEventListener("click", () => setZoom(false));
 const tools = [...document.querySelectorAll("[data-tool]")];
 
 function choose(name) {
-  sessionStorage.recomfyTool = name;
+  localStorage.recomfyTool = name;
   for (const tool of tools) tool.setAttribute("aria-pressed", tool.dataset.tool === name);
 }
 
 for (const tool of tools) tool.addEventListener("click", () => choose(tool.dataset.tool));
-choose(sessionStorage.recomfyTool ?? "hand");
+choose(localStorage.recomfyTool ?? "hand");

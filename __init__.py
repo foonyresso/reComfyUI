@@ -23,6 +23,8 @@ NO_CACHE = {"Cache-Control": "no-store"}
 PREFERENCES = os.path.join(folder_paths.get_user_directory(), "reComfyUI.json")
 # Text files with one option per line, used as __name__ in prompts. In the user folder, so updates keep them.
 WILDCARDS = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "wildcards")
+# What the page remembers (settings, prompt, last image), see web/js/state.js.
+STATE = os.path.join(folder_paths.get_user_directory(), "reComfyUI-state.json")
 # Opens the window; the window itself waits until ComfyUI answers.
 LAUNCH = [sys.executable, os.path.join(HERE, "desktop", "launch.py"), f"--comfy-url=http://127.0.0.1:{args.port}"]
 
@@ -101,6 +103,31 @@ async def wildcards(request):
                 continue
             found[key] = [line for line in lines if line and not line.startswith("#")]
     return web.json_response(found, headers=NO_CACHE)
+
+
+@routes.get("/recomfy/api/state")
+async def state_read(request):
+    require_own_page(request)
+    try:
+        with open(STATE, encoding="utf-8") as f:
+            state = json.load(f)
+    except (OSError, ValueError):
+        state = {"saved": 0, "values": {}}
+    return web.json_response(state, headers=NO_CACHE)
+
+
+@routes.post("/recomfy/api/state")
+async def state_write(request):
+    require_own_page(request)
+    state = await request.json()
+    os.makedirs(os.path.dirname(STATE), exist_ok=True)
+    # Written aside first, so that switching the computer off cannot leave half a file.
+    with open(STATE + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(state, f)
+        f.flush()
+        os.fsync(f.fileno())
+    os.replace(STATE + ".tmp", STATE)
+    return web.json_response({"ok": True})
 
 
 @routes.get("/recomfy/api/desktop")

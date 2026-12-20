@@ -51,6 +51,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/prompt/` | The prompt box: `editor.js` (negative switch, box settings, Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag suggestions) |
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
 | `web/js/live.js` | Live refresh |
+| `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
 | `desktop/app/` | The Electron window (opens at 90% of the screen): `main.js`, and `waiting.html` shown until ComfyUI answers |
@@ -65,8 +66,9 @@ The user's design references: [docs/design/](docs/design/README.md).
   the websocket only makes the page feel faster.
 - Results are saved by ComfyUI's `SaveImage` in its output folder, under `reComfyUI/`.
 - Live refresh: the page asks for the file times in `web/`. Changed CSS is swapped in place, anything else
-  reloads the page. The prompt (`localStorage`) and a running generation (`sessionStorage`) survive it.
-  New features must survive a reload too.
+  reloads the page. A running generation (`sessionStorage`) survives it.
+  New features must survive a reload, an app restart and a reboot: keep what the user would miss in a
+  `localStorage` key that starts with `recomfy`, and `state.js` does the rest.
 - So put as much as possible in `web/`. Only `__init__.py` needs a ComfyUI restart.
 
 ## Dynamic prompts
@@ -100,7 +102,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 Works: image with a prompt line (it shrinks on Create and grows back on a click), Create/Stop, live preview and progress, automatic model choice, base settings
 (sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
-the logo, wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
+the logo (a click restarts the page), wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
 user folder) or ComfyUI is started with `--disable-auto-launch`.
 
