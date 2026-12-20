@@ -63,7 +63,7 @@ async function run(window) {
   if (process.platform === "linux") { execFileSync("xdotool", ["key", "shift"]); await sleep(500); }
 
   if (control) {
-    Menu.setApplicationMenu(Menu.buildFromTemplate([...(mac ? [{ role: "appMenu" }] : []), { role: "fileMenu" }]));
+    Menu.setApplicationMenu(Menu.buildFromTemplate([...(mac ? [{ role: "appMenu" }] : []), { label: "File", submenu: [{ role: "close" }] }]));
     await sleep(500);
     press("w");
     return report("an ordinary menu closes the window on W", await until(() => closed, 5));
