@@ -1,0 +1,16 @@
+/* The t2i / i2i switch at the top of the base settings. */
+#mode { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; margin: 0 0 12px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#mode button {
+  padding: 5px 0;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: background .15s, color .15s;
+}
+#mode button:hover { color: var(--text); }
+#mode button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+#mode button:focus-visible { outline: 1px solid var(--accent); }

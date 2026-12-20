@@ -1,0 +1,6 @@
+/* The i2i block of the base settings: shown only in i2i. */
+#i2i { display: none; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+[data-mode="i2i"] #i2i { display: grid; }
+#i2i label[hidden] { display: none; }
+#i2i .i2i-title { grid-column: 1 / -1; color: var(--text); font-size: 12px; font-weight: 600; }
+#i2i label:has(:disabled) { opacity: .55; }

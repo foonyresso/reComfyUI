@@ -3,3 +3,5 @@
 #panel-hires .hires-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }
 #panel-hires .hires-final { display: flex; flex-direction: column; gap: 4px; min-width: 0; color: var(--muted); font-size: 12px; }
 #panel-hires .hires-final output { padding: 6px 0; color: var(--text); font-size: 13px; white-space: nowrap; }
+#panel-hires .note { margin: 0 0 10px; color: var(--muted); font-size: 12px; }
+#panel-hires .note[hidden] { display: none; }

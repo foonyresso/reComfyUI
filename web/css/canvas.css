@@ -1,0 +1,3 @@
+/* The hand tool grabs the picture. js/canvas.js moves it. */
+[data-tool="hand"] #stage { cursor: grab; }
+body.panning, body.panning #stage { cursor: grabbing; user-select: none; }

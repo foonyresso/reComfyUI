@@ -4,6 +4,7 @@ import { activeSet } from "./models/store.js";
 import { takeLoraTags, mergeLoras } from "./prompt/loras.js";
 import { addHires } from "./hires/graph.js";
 import { addAdetailer } from "./adetailer/graph.js";
+import { addSource } from "./img2img/graph.js";
 
 export const SIZE = 1024;
 
@@ -107,13 +108,16 @@ export async function buildWorkflow(prompt, own = {}) {
   }
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
   graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: negative.text } };
-  graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
-    inputs: { width: number("width", SIZE), height: number("height", SIZE), batch_size: 1 } };
+  // i2i (`own.i2i`, made by img2img/prepare.js) starts from the source picture, t2i from an empty latent.
+  let start = { latent: ["latent", 0], denoise: 1 };
+  const size = own.i2i ? { width: own.i2i.width, height: own.i2i.height } : { width: number("width", SIZE), height: number("height", SIZE) };
+  if (own.i2i) start = addSource(graph, own.i2i, vae);
+  else graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage", inputs: { ...size, batch_size: 1 } };
   graph.sampler = { class_type: "KSampler", inputs: {
-    model, positive: ["positive", 0], negative: ["negative", 0], latent_image: ["latent", 0],
+    model, positive: ["positive", 0], negative: ["negative", 0], latent_image: start.latent,
     seed: own.seed === undefined || own.seed === "" ? Math.floor(Math.random() * 2 ** 48) : Number(own.seed), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
-    sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
-  graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, width: graph.latent.inputs.width, height: graph.latent.inputs.height }), vae } };
+    sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: start.denoise } };
+  graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, ...size }), vae } };
   const image = await addAdetailer(graph, own, ["decode", 0], { model, clip, vae, sampler: graph.sampler.inputs,
     prompt, negative: graph.negative.inputs.text });
   // `noSave`: the picture is only shown (ComfyUI keeps it in its temporary folder), such as a cell of a plot.

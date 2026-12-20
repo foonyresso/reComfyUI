@@ -9,6 +9,7 @@ const WAITING = [
   [/^lora/, "Додаю LoRA…"],
   [/^positive$|^negative$|^adetailer(Positive|Negative)/, "Читаю промпт…"],
   [/^latent$/, "Готую полотно…"],
+  [/^source/, "Готую картинку для i2i…"],
   [/^sampler$/, "Готую модель до генерації…"],
   [/^hiresModel$/, "Hires fix: завантажую апскейлер…"],
   [/^hiresDecode$/, "Hires fix: декодую першу картинку…"],

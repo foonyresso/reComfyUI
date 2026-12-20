@@ -32,3 +32,5 @@
 #toolbar svg { opacity: .78; }
 #toolbar hr { flex: none; width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--line); }
 #toolbar #zoom { width: 44px; font-size: 12px; font-variant-numeric: tabular-nums; }
+/* Editing tools work only in i2i; t2i has just the hand and the zoom. */
+[data-mode="t2i"] #toolbar [data-edit] { display: none; }

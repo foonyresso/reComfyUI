@@ -18,6 +18,7 @@ jobs:
       - run: node tests/info.mjs
       - run: node tests/batch.mjs
       - run: node tests/xyz.mjs
+      - run: node tests/img2img.mjs
 
   window:
     strategy:

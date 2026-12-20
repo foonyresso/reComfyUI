@@ -24,8 +24,13 @@ const tools = [...toolbar.querySelectorAll("[data-tool]")];
 
 function choose(name) {
   localStorage.recomfyTool = name;
+  document.body.dataset.tool = name;
   for (const tool of tools) tool.setAttribute("aria-pressed", tool.dataset.tool === name);
 }
 
 for (const tool of tools) tool.addEventListener("click", () => choose(tool.dataset.tool));
 choose(localStorage.recomfyTool ?? "hand");
+// Outside i2i only the hand is there.
+function checkMode() { if (document.body.dataset.mode !== "i2i") choose("hand"); }
+addEventListener("recomfy:mode", checkMode);
+checkMode();

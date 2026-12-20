@@ -10,10 +10,13 @@
   <link rel="stylesheet" href="css/status.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/toolbar.css">
+  <link rel="stylesheet" href="css/canvas.css">
   <link rel="stylesheet" href="css/tabs.css">
   <link rel="stylesheet" href="css/collapse.css">
   <link rel="stylesheet" href="css/go.css">
   <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/mode.css">
+  <link rel="stylesheet" href="css/img2img.css">
   <link rel="stylesheet" href="css/size.css">
   <link rel="stylesheet" href="css/seed.css">
   <link rel="stylesheet" href="css/hires.css">
@@ -172,19 +175,19 @@
     <button type="button" id="zoom" title="Масштаб: 100% або вмістити">100%</button>
     <button type="button" id="fit" title="Вмістити" aria-label="Вмістити"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
     <hr>
-    <button type="button" data-tool="hand" title="Рука (ще не працює)" aria-label="Рука"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg></button>
-    <button type="button" data-tool="pointer" title="Вибір (ще не працює)" aria-label="Вибір"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg></button>
-    <button type="button" data-tool="transform" title="Трансформація (ще не працює)" aria-label="Трансформація"><svg class="icon" aria-hidden="true"><use href="#i-transform"/></svg></button>
-    <button type="button" data-tool="crop" title="Обрізка (ще не працює)" aria-label="Обрізка"><svg class="icon" aria-hidden="true"><use href="#i-crop"/></svg></button>
-    <button type="button" data-tool="brush" title="Пензель (ще не працює)" aria-label="Пензель"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></button>
-    <button type="button" data-tool="eraser" title="Гумка (ще не працює)" aria-label="Гумка"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg></button>
-    <button type="button" data-tool="shape" title="Фігура (ще не працює)" aria-label="Фігура"><svg class="icon" aria-hidden="true"><use href="#i-shape"/></svg></button>
-    <button type="button" data-tool="gradient" title="Градієнт (ще не працює)" aria-label="Градієнт"><svg class="icon" aria-hidden="true"><use href="#i-gradient"/></svg></button>
-    <button type="button" data-tool="text" title="Текст (ще не працює)" aria-label="Текст"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg></button>
-    <button type="button" data-tool="lasso" title="Ласо (ще не працює)" aria-label="Ласо"><svg class="icon" aria-hidden="true"><use href="#i-lasso"/></svg></button>
-    <hr>
-    <button type="button" title="Скасувати (ще не працює)" aria-label="Скасувати" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
-    <button type="button" title="Повторити (ще не працює)" aria-label="Повторити" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
+    <button type="button" data-tool="hand" title="Рука: тягни картинку, колесо миші — масштаб" aria-label="Рука"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg></button>
+    <button type="button" data-edit data-tool="pointer" title="Вибір (ще не працює)" aria-label="Вибір"><svg class="icon" aria-hidden="true"><use href="#i-pointer"/></svg></button>
+    <button type="button" data-edit data-tool="transform" title="Трансформація (ще не працює)" aria-label="Трансформація"><svg class="icon" aria-hidden="true"><use href="#i-transform"/></svg></button>
+    <button type="button" data-edit data-tool="crop" title="Обрізка (ще не працює)" aria-label="Обрізка"><svg class="icon" aria-hidden="true"><use href="#i-crop"/></svg></button>
+    <button type="button" data-edit data-tool="brush" title="Пензель (ще не працює)" aria-label="Пензель"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></button>
+    <button type="button" data-edit data-tool="eraser" title="Гумка (ще не працює)" aria-label="Гумка"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg></button>
+    <button type="button" data-edit data-tool="shape" title="Фігура (ще не працює)" aria-label="Фігура"><svg class="icon" aria-hidden="true"><use href="#i-shape"/></svg></button>
+    <button type="button" data-edit data-tool="gradient" title="Градієнт (ще не працює)" aria-label="Градієнт"><svg class="icon" aria-hidden="true"><use href="#i-gradient"/></svg></button>
+    <button type="button" data-edit data-tool="text" title="Текст (ще не працює)" aria-label="Текст"><svg class="icon" aria-hidden="true"><use href="#i-text"/></svg></button>
+    <button type="button" data-edit data-tool="lasso" title="Ласо (ще не працює)" aria-label="Ласо"><svg class="icon" aria-hidden="true"><use href="#i-lasso"/></svg></button>
+    <hr data-edit>
+    <button type="button" data-edit title="Скасувати (ще не працює)" aria-label="Скасувати" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button type="button" data-edit title="Повторити (ще не працює)" aria-label="Повторити" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
     <hr>
     <button type="button" id="info" title="Інформація про картинку" aria-label="Інформація про картинку" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
     <a data-image download title="Зберегти" aria-label="Зберегти"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg></a>
@@ -257,11 +260,23 @@
     </nav>
     <section class="panel glass" id="panel-base" aria-label="Базові налаштування">
       <h2>Базові налаштування</h2>
+      <div id="mode" role="group" aria-label="Режим">
+        <button type="button" data-mode="t2i" aria-pressed="true" title="Текст у картинку: створює нове зображення">t2i</button>
+        <button type="button" data-mode="i2i" aria-pressed="false" title="Картинка в картинку: перемальовує зображення на екрані">i2i</button>
+      </div>
       <fieldset class="fields">
         <label class="wide">Семплер<select data-key="sampler"><option value="">Авто</option></select></label>
         <label class="wide">Розклад (scheduler)<select data-key="scheduler"><option value="">Авто</option></select></label>
         <label>Кроки<input type="number" data-key="steps" placeholder="Авто" min="1" max="150"></label>
         <label>CFG<input type="number" data-key="cfg" placeholder="Авто" min="0" max="30" step="0.1"></label>
+        <div id="i2i" role="group" aria-label="Налаштування i2i">
+          <span class="i2i-title">Перемальовування</span>
+          <label class="wide">Розмір<select data-key="i2iResize"><option value="">Resize to — задати розмір</option><option value="by">Resize by — множник</option></select></label>
+          <label>Множник<input type="number" data-key="i2iScale" placeholder="1" min="0.5" max="4" step="0.1"></label>
+          <label class="wide">Режим<select data-key="i2iFill"><option value="">Просто змінити розмір</option><option value="fill">Залити краї, яких не вистачає</option></select></label>
+          <label>Перехід країв, px<input type="number" data-key="i2iFeather" placeholder="40" min="0" max="512" step="8"></label>
+          <label class="wide">Denoise<input type="number" data-key="i2iDenoise" placeholder="0.6" min="0.01" max="1" step="0.05" data-fill-hint="Краї заливаються повністю: denoise не потрібен"></label>
+        </div>
         <div class="wide" id="size" role="group" aria-label="Розмір">
           <span class="size-title">Розмір</span>
           <div class="size-chips" id="size-ratios" aria-label="Пропорції"></div>
@@ -282,6 +297,7 @@
     </section>
     <section class="panel glass" id="panel-hires" aria-label="Hires fix">
       <h2>Hires fix</h2>
+      <p id="hires-i2i" class="note" hidden>У режимі i2i апскейлер вимкнений: розмір задають налаштування i2i.</p>
       <div class="fields">
         <label class="toggle">Увімкнути<input type="checkbox" role="switch" data-key="hiresOn"></label>
         <fieldset class="hires-fields" disabled>
@@ -399,6 +415,7 @@
   </footer>
   </div>
   <script type="module" src="js/lang/page.js"></script>
+  <script type="module" src="js/mode.js"></script>
   <script type="module" src="js/tabs.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/prompt/collapse.js"></script>
@@ -411,6 +428,7 @@
   <script type="module" src="js/hotkeys.js"></script>
   <script type="module" src="js/size.js"></script>
   <script type="module" src="js/seed.js"></script>
+  <script type="module" src="js/img2img/panel.js"></script>
   <script type="module" src="js/hires/panel.js"></script>
   <script type="module" src="js/adetailer/panel.js"></script>
   <script type="module" src="js/desktop.js"></script>
