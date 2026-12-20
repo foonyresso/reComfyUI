@@ -57,7 +57,7 @@ function render(focus = -1) {
     const close = Object.assign(document.createElement("button"), { type: "button", title: "Закрити поле" });
     close.setAttribute("aria-label", "Закрити поле");
     close.append(icon("close"));
-    close.addEventListener("click", () => { segments.splice(i, 1); save(); render(Math.max(0, i - 1)); });
+    close.addEventListener("click", () => animated(() => { segments.splice(i, 1); save(); render(Math.max(0, i - 1)); }));
     head.append(grip, close);
     const wrap = Object.assign(document.createElement("div"), { className: "editor" });
     const mirror = Object.assign(document.createElement("pre"), { className: "mirror" });
@@ -104,15 +104,38 @@ editors.addEventListener("input", event => {
   }
   paint(box);
 });
-editors.addEventListener("scroll", event => paint(event.target), true);
+editors.addEventListener("scroll", event => { if (event.target instanceof HTMLTextAreaElement) paint(event.target); }, true);
 // The negative prompt can also be edited in the base settings.
 negativeField.addEventListener("input", event => {
   if (negative && event.isTrusted) render();
 });
 
+// Runs `change` and lets the box grow or shrink to its new height instead of jumping.
+function animated(change) {
+  const from = form.offsetHeight;
+  form.style.transition = "none";
+  form.style.height = "";
+  change();
+  const to = form.offsetHeight;
+  if (from === to) return;
+  form.style.height = `${from}px`;
+  form.offsetHeight; // applies the start height
+  form.style.transition = "";
+  form.style.height = `${to}px`;
+  const done = event => {
+    if (event.target !== form) return;
+    form.style.height = "";
+    form.removeEventListener("transitionend", done);
+  };
+  form.addEventListener("transitionend", done);
+}
+
 function configure(open) {
-  form.classList.toggle("configuring", open);
-  gear.setAttribute("aria-pressed", open);
+  if (form.classList.contains("configuring") === open) return;
+  animated(() => {
+    form.classList.toggle("configuring", open);
+    gear.setAttribute("aria-pressed", open);
+  });
   if (!open) editors.querySelector("textarea")?.focus();
 }
 
@@ -126,12 +149,14 @@ function setMode(on) {
   render(0);
 }
 
-negativeButton.addEventListener("click", () => setMode(!negative));
+negativeButton.addEventListener("click", () => animated(() => setMode(!negative)));
 splitButton.addEventListener("click", () => {
   configure(false);
-  segments.push("");
-  save();
-  render(segments.length - 1);
+  animated(() => {
+    segments.push("");
+    save();
+    render(segments.length - 1);
+  });
 });
 gear.addEventListener("click", () => configure(!form.classList.contains("configuring")));
 
