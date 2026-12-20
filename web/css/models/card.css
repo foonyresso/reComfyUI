@@ -1,11 +1,11 @@
 /* The card of one model (a dialog over the page). */
 #model-card {
-  width: min(1180px, 100% - 32px); height: min(760px, 100% - 32px); max-width: none; max-height: none; padding: 0; overflow: hidden;
+  width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); max-width: none; max-height: none; padding: 0; overflow: hidden;
   background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / .55);
 }
 #model-card[open] { display: block; }
 #model-card::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur(3px); }
-#model-card .content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) 360px; height: 100%; }
+#model-card .content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 26vw, 460px); height: 100%; }
 #model-card .content > .note, #model-card .content > h2 { grid-column: 1 / -1; margin: 18px; }
 #model-card .content > .key-notice { grid-column: 1 / -1; margin: 0 18px; }
 #model-card .close { position: absolute; top: 8px; right: 10px; z-index: 2; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
@@ -15,9 +15,9 @@
 #model-card .tabs button { padding: 6px 14px; border: 0; border-radius: 8px; background: var(--hover); color: var(--text); font: inherit; cursor: pointer; }
 #model-card .tabs button[aria-selected="true"] { background: var(--accent); color: var(--on-accent); }
 #model-card .strip { display: flex; gap: 8px; overflow-x: auto; }
-#model-card .strip img { flex: none; height: 360px; border-radius: 10px; }
+#model-card .strip img { flex: none; height: min(62dvh, 760px); border-radius: 10px; }
 #model-card .text { margin: 0; color: var(--muted); white-space: pre-line; overflow-wrap: anywhere; }
-#model-card .gallery { columns: 3 220px; column-gap: 8px; }
+#model-card .gallery { columns: 4 240px; column-gap: 8px; }
 #model-card .gallery figure { position: relative; margin: 0 0 8px; break-inside: avoid; }
 #model-card .gallery img { display: block; width: 100%; border-radius: 10px; }
 #model-card .gallery button { position: absolute; right: 8px; bottom: 8px; width: 28px; height: 28px; border: 0; border-radius: 8px; background: rgb(0 0 0 / .6); color: #fff; cursor: pointer; }

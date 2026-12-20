@@ -81,10 +81,15 @@ function side(kind, name, data, known = true) {
     })));
   }
   if (!known) return box;
-  box.append(el("h3", { textContent: t("Ліцензія") }));
-  box.append(el("div", { className: "licence" }, ...licence(data).map(r => el("p", { className: r.good ? "good" : "bad", textContent: t(r.text) }))));
-  box.append(el("p", { className: "note", textContent: t("Дані з Civitai: перед комерційним використанням перевір сторінку моделі.") }));
+  if (!data.license) { if (data.modelId) box.append(el("p", { className: "note", textContent: t("Умови ліцензії дивись на сторінці моделі на Civitai.") })); }
+  else box.append(el("h3", { textContent: t("Ліцензія") }),
+    el("div", { className: "licence" }, ...licence(data).map(r => el("p", { className: r.good ? "good" : "bad", textContent: t(r.text) }))),
+    el("p", { className: "note", textContent: t("Дані з Civitai: перед комерційним використанням перевір сторінку моделі.") }));
   box.append(el("h3", { textContent: t("Деталі") }));
+  return finish(box, data);
+}
+
+function finish(box, data) {
   const size = data.sizeKB ? `${(data.sizeKB / 1024).toFixed(data.sizeKB > 10240 ? 0 : 1)} ${t("МБ")}` : null;
   const date = data.published ? new Date(data.published).toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }) : null;
   box.append(...[row("Тип", data.type), row("Базова модель", data.baseModel), row("Версія", data.version), row("Статус", data.status === "Published" ? t("Опубліковано") : data.status),

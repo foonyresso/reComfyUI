@@ -316,4 +316,5 @@ export default {
   "Прибрати з активного набору": "Remove from the active set",
   "«Авто» означає, що програма вибере сама. Додавай моделі кнопкою «+» на плитці.": "\"Auto\" lets the program choose. Add models with the \"+\" on a tile.",
   "Рахую хеш і шукаю на Civitai…": "Hashing and looking up on Civitai…",
+  "Умови ліцензії дивись на сторінці моделі на Civitai.": "See the licence terms on the model's Civitai page.",
 };

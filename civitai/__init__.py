@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import os
+from urllib.parse import quote
 
 import aiohttp
 from aiohttp import web
@@ -145,7 +146,69 @@ def shape(version, model):
     }
 
 
+PREVIEWS = (".preview.png", ".preview.jpeg", ".preview.jpg", ".preview.webp", ".png", ".jpeg", ".jpg", ".webp")
+# Next to a model, tools like Civitai Model Manager leave `<name>.cm-info.json` and `<name>.preview.*`.
+SIDECAR = ".cm-info.json"
+
+
+def listed_path(kind, name):
+    """The file of a model that ComfyUI lists, or None. Only listed names, never a path from the page."""
+    if name not in listing().get(kind, []):
+        return None
+    return folder_paths.get_full_path(folder_of(kind), name)
+
+
+def preview_of(path):
+    base = os.path.splitext(path)[0]
+    return next((base + ext for ext in PREVIEWS if os.path.isfile(base + ext)), None)
+
+
+def image_type(data):
+    """The extension of a preview often lies (a PNG named .jpeg), so the type comes from the content."""
+    if data.startswith(b"\x89PNG"):
+        return "image/png"
+    if data.startswith(b"\xff\xd8"):
+        return "image/jpeg"
+    if data[:4] == b"RIFF" and data[8:12] == b"WEBP":
+        return "image/webp"
+    return "application/octet-stream"
+
+
+def from_sidecar(kind, name, path):
+    """What the files next to the model already say, so Civitai need not be asked. None when there is nothing."""
+    local = read_json(os.path.splitext(path)[0] + SIDECAR, None)
+    preview = preview_of(path)
+    if not isinstance(local, dict) and not preview:
+        return None
+    local = local if isinstance(local, dict) else {}
+    stats = local.get("Stats") or {}
+    meta = local.get("FileMetadata") or {}
+    nsfw = 4 if local.get("Nsfw") else 0
+    model_id = local.get("ModelId")
+    return {
+        "found": True, "local": True,
+        "modelId": model_id, "versionId": local.get("VersionId"),
+        "name": local.get("ModelName"), "version": local.get("VersionName"), "type": local.get("ModelType"),
+        "baseModel": local.get("BaseModel"), "author": local.get("AuthorUsername"),
+        "sizeKB": os.path.getsize(path) / 1024, "format": meta.get("format"),
+        "downloads": stats.get("downloadCount"), "likes": stats.get("thumbsUpCount"),
+        "words": local.get("TrainedWords") or [], "tags": local.get("Tags") or [],
+        "description": local.get("ModelDescription") or "", "license": None,
+        "images": [{"url": f"api/models/preview?kind={kind}&name={quote(name)}", "nsfw": nsfw, "video": False, "meta": {}}] if preview else [],
+    }
+
+
 def setup(routes, require_own_page):
+    @routes.get("/recomfy/api/models/preview")
+    async def preview(request):
+        path = listed_path(request.query.get("kind", ""), request.query.get("name", ""))
+        found = preview_of(path) if path else None
+        if not found:
+            raise web.HTTPNotFound()
+        with open(found, "rb") as f:
+            data = f.read()
+        return web.Response(body=data, content_type=image_type(data), headers={"Cache-Control": "max-age=3600"})
+
     @routes.get("/recomfy/api/models")
     async def models_list(request):
         return web.json_response(listing(), headers=NO_CACHE)
@@ -175,8 +238,12 @@ def setup(routes, require_own_page):
     async def info(request):
         """What Civitai knows about one model file: {"found": false}, {"error": "key"|"network"} or the details."""
         kind, name = request.query.get("kind", ""), request.query.get("name", "")
-        if name not in listing().get(kind, []):  # only files ComfyUI lists, never a path
+        path = listed_path(kind, name)  # only files ComfyUI lists, never a path
+        if not path:
             raise web.HTTPNotFound()
+        local = from_sidecar(kind, name, path)
+        if local:
+            return web.json_response(local, headers=NO_CACHE)
         digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
         if not digest:
             raise web.HTTPNotFound()
