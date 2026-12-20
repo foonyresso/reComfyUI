@@ -5,7 +5,7 @@ It uses ComfyUI's own backend and changes nothing in ComfyUI itself. It is meant
 Windows, macOS and Linux, and it is planned to grow large, with many separate features.
 
 Read this file first. Why things are the way they are: [docs/decisions.md](docs/decisions.md).
-The look and the user's design sheets: [docs/design.md](docs/design.md).
+The user's design references (not built yet): [docs/design/](docs/design/README.md).
 
 ## Hard rules
 
@@ -37,15 +37,13 @@ The look and the user's design sheets: [docs/design.md](docs/design.md).
 | --- | --- |
 | `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window |
 | `web/index.html` | The page |
-| `web/css/base.css` | Colours (variables at the top) and layout |
-| `web/css/loader.css` | Ring, progress bar, sparks; also used by the window's waiting screen |
+| `web/css/base.css` | The look; colours are variables at the top |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/live.js` | Live refresh |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
-| `web/img/` | Logo and icon, SVG |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
-| `desktop/app/` | The Electron window: `main.js`, its icon, and `waiting.html` shown until ComfyUI answers |
+| `desktop/app/` | The Electron window: `main.js`, and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
 | `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
 

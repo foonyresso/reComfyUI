@@ -1,9 +1,8 @@
 import { buildWorkflow } from "./workflow.js";
 
 const $ = id => document.getElementById(id);
-const [form, promptBox, go, statusLine, image, full, empty, sparks] =
-  ["form", "prompt", "go", "status", "image", "full", "empty", "sparks"].map($);
-const look = document.body.classList; // what css/loader.css shows
+const [form, promptBox, go, bar, statusLine, image, full, empty] =
+  ["form", "prompt", "go", "bar", "status", "image", "full", "empty"].map($);
 
 // Kept for this tab, so a live reload in the middle of a generation loses nothing.
 const clientId = sessionStorage.recomfyClient ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -22,11 +21,7 @@ function refreshButton() {
   const busy = sending || job;
   go.textContent = busy ? "Зупинити" : "Створити";
   go.classList.toggle("stop", !!busy);
-  look.toggle("busy", !!busy);
-  if (!busy) {
-    look.remove("measured", "preview");
-    document.body.style.removeProperty("--p");
-  }
+  if (!busy) bar.style.width = 0;
 }
 
 function setJob(id) {
@@ -40,7 +35,6 @@ function show(url, isPreview = false) {
   image.src = url;
   if (isPreview) full.removeAttribute("href");
   else full.href = url;
-  look.toggle("preview", isPreview);
   full.hidden = false;
   empty.hidden = true;
   if (previewUrl && previewUrl !== url) URL.revokeObjectURL(previewUrl);
@@ -66,7 +60,6 @@ async function start() {
   const prompt = promptBox.value.trim();
   if (!prompt) return promptBox.focus();
   sending = true;
-  look.remove("done");
   stopAsked = false;
   refreshButton();
   status("Готую модель…");
@@ -118,7 +111,6 @@ async function check() {
         setJob(null);
         showLast();
         status();
-        look.add("done");
       } else if (error) fail(`Помилка: ${error[1].exception_message}`);
       else { setJob(null); showLast(); status("Зупинено"); }
       return;
@@ -150,8 +142,7 @@ function connect() {
     if (message.data?.prompt_id !== job) return;
     if (message.type === "progress" && !stopAsked) {
       const part = message.data.value / message.data.max;
-      look.add("measured");
-      document.body.style.setProperty("--p", part);
+      bar.style.width = `${part * 100}%`;
       status(part < 1 ? `Малюю… ${Math.round(part * 100)}%` : "Майже готово…");
     } else if (/^execution_(success|error|interrupted)$/.test(message.type)) check();
   };
@@ -179,8 +170,6 @@ image.addEventListener("error", () => {
   delete localStorage.recomfyLast; // the file was deleted from the output folder
   showLast();
 });
-
-sparks.addEventListener("animationend", () => look.remove("done"));
 
 promptBox.value = localStorage.recomfyPrompt ?? "";
 fit();

@@ -29,7 +29,7 @@ const server = http.createServer((request, response) => {
   if (url === "/recomfy/api/files") return response.end("{}");
   const file = path.join(WEB, url.replace(/^\/recomfy\//, "") || "index.html");
   if (!url.startsWith("/recomfy/") || !fs.existsSync(file)) return response.writeHead(404).end();
-  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" }[path.extname(file)];
+  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" }[path.extname(file)];
   response.writeHead(200, { "Content-Type": type }).end(fs.readFileSync(file));
 });
 
@@ -59,11 +59,14 @@ async function run(window) {
   page.focus();
   report("window is in front", await until(() => window.isFocused()));
 
-  // On a virtual screen the window says it is in front a moment before keys really get to it.
+  // On GitHub's Mac and virtual Linux screen the window says it is in front a moment before keys really get to it.
   // Wait with a harmless key, so that the real ones are each pressed only once.
-  if (process.platform === "linux") {
+  if (mac || process.platform === "linux") {
     await js(`addEventListener("keydown",e=>{if(e.key==="Shift")window.ready=true},true);0`);
-    await until(async () => { execFileSync("xdotool", ["key", "shift"]); await sleep(200); return js("window.ready"); });
+    await until(async () => {
+      if (mac) execFileSync("osascript", ["-e", 'tell application "System Events" to key code 56']);
+      else execFileSync("xdotool", ["key", "shift"]);
+      await sleep(200); return js("window.ready"); });
   }
 
   if (control) {
