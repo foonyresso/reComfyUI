@@ -1,0 +1,3 @@
+/* Hires fix panel. */
+#panel-hires .hires-fields:disabled { opacity: .55; }
+#panel-hires .hires-fields { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; margin: 0; padding: 0; border: 0; }

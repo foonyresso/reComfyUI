@@ -1,0 +1,31 @@
+// Hires fix as ComfyUI nodes: enlarge the first pass, then sample it again with a lower denoise.
+// Returns the link that the final VAEDecode should read.
+import { options } from "../workflow.js";
+
+export const LATENT = "Latent";
+const round8 = n => Math.max(8, Math.round(n / 8) * 8);
+
+export async function addHires(graph, own, { vae, width, height }) {
+  const first = graph.sampler.inputs;
+  if (!own.hiresOn) return ["sampler", 0];
+  const scale = Math.min(4, Math.max(1, Number(own.hiresScale) || 2));
+  const size = { width: round8(width * scale), height: round8(height * scale) };
+  const models = await options("UpscaleModelLoader", "model_name");
+  let latent;
+  if (models.includes(own.hiresUpscaler)) {
+    graph.hiresModel = { class_type: "UpscaleModelLoader", inputs: { model_name: own.hiresUpscaler } };
+    graph.hiresDecode = { class_type: "VAEDecode", inputs: { samples: ["sampler", 0], vae } };
+    graph.hiresImage = { class_type: "ImageUpscaleWithModel", inputs: { upscale_model: ["hiresModel", 0], image: ["hiresDecode", 0] } };
+    graph.hiresSize = { class_type: "ImageScale", inputs: { image: ["hiresImage", 0], upscale_method: "lanczos", ...size, crop: "disabled" } };
+    graph.hiresLatent = { class_type: "VAEEncode", inputs: { pixels: ["hiresSize", 0], vae } };
+    latent = ["hiresLatent", 0];
+  } else {
+    graph.hiresLatent = { class_type: "LatentUpscale", inputs: { samples: ["sampler", 0], upscale_method: "bislerp", ...size, crop: "disabled" } };
+    latent = ["hiresLatent", 0];
+  }
+  const number = (value, fallback) => Number(value) > 0 ? Number(value) : fallback;
+  graph.hiresSampler = { class_type: "KSampler", inputs: {
+    ...first, latent_image: latent, steps: Math.round(number(own.hiresSteps, first.steps)), cfg: number(own.hiresCfg, first.cfg),
+    denoise: Math.min(1, number(own.hiresDenoise, 0.5)) } };
+  return ["hiresSampler", 0];
+}

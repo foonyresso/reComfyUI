@@ -11,6 +11,9 @@ const MAIN = ["sampler", "scheduler", "steps", "cfg", "seed", "size", "denoise",
 const MODELS = ["model", "modelHash", "vae", "vaeHash", "loras"];
 const WIRED = ["sampler", "scheduler", "steps", "cfg", "seed"]; // the fields the generator has
 
+// The A1111 keys of the Hires group that the Hires fix panel has a field for.
+const HIRES_SEND = { "Hires upscale": "hiresScale", "Hires upscaler": "hiresUpscaler", "Hires steps": "hiresSteps", "Hires CFG Scale": "hiresCfg" };
+
 // Groups of the extra keys, by what they start with.
 const PREFIXES = [["hires", "Hires fix", /^Hires/i], ["adetailer", "ADetailer", /^ADetailer/i], ["controlnet", "ControlNet", /^ControlNet/i]];
 
@@ -31,8 +34,13 @@ export function buildGroups(meta, label = text => text) {
     { id: "models", title: label("Моделі"), items: from(MODELS) },
   ];
   const rest = Object.entries(meta.extra ?? {});
-  for (const [id, title, pattern] of PREFIXES)
-    groups.push({ id, title, items: rest.filter(([key]) => pattern.test(key)).map(([name, value]) => ({ name, value: String(value) })) });
+  for (const [id, title, pattern] of PREFIXES) {
+    const items = rest.filter(([key]) => pattern.test(key)).map(([name, value]) => ({ name, value: String(value), send: HIRES_SEND[name] && { settings: { hiresOn: true, [HIRES_SEND[name]]: value } } }));
+    // The denoise of the second pass is read as the image's denoise: the Hires group shows it too.
+    if (id === "hires" && items.length && settings.denoise !== undefined)
+      items.push({ name: label(LABELS.denoise), value: String(settings.denoise), send: { settings: { hiresOn: true, hiresDenoise: settings.denoise } } });
+    groups.push({ id, title, items });
+  }
   const taken = PREFIXES.map(p => p[2]);
   groups.push({ id: "other", title: label("Інші дані"),
     items: rest.filter(([key]) => !taken.some(p => p.test(key))).map(([name, value]) => ({ name, value: String(value) })) });

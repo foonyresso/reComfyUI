@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="css/progress.css">
   <link rel="stylesheet" href="css/size.css">
   <link rel="stylesheet" href="css/seed.css">
+  <link rel="stylesheet" href="css/hires.css">
   <link rel="stylesheet" href="css/splash.css">
   <link rel="stylesheet" href="css/sysstats.css">
   <link rel="stylesheet" href="css/settings/window.css">
@@ -270,13 +271,19 @@
       </fieldset>
     </section>
     <section class="panel glass" id="panel-hires" aria-label="Hires fix">
-      <h2>Hires fix<span>скоро</span></h2>
-      <fieldset class="fields" disabled>
-        <label class="toggle">Увімкнути<input type="checkbox" role="switch" disabled></label>
-        <label class="wide">Апскейлер<select><option>Latent</option></select></label>
-        <label class="wide">Збільшення<input type="range" value="33"></label>
-        <label class="wide">Denoise<input type="range" value="40"></label>
-      </fieldset>
+      <h2>Hires fix</h2>
+      <div class="fields">
+        <label class="toggle">Увімкнути<input type="checkbox" role="switch" data-key="hiresOn"></label>
+        <fieldset class="hires-fields" disabled>
+          <label class="wide">Апскейлер<select data-key="hiresUpscaler"><option value="Latent">Latent</option></select></label>
+          <label class="wide">Збільшення
+            <input type="number" data-key="hiresScale" min="1" max="4" step="0.1" placeholder="2">
+          </label>
+          <label>Кроки<input type="number" data-key="hiresSteps" placeholder="Авто" min="1" max="150"></label>
+          <label>Denoise<input type="number" data-key="hiresDenoise" placeholder="0.5" min="0.01" max="1" step="0.05"></label>
+          <label>CFG<input type="number" data-key="hiresCfg" placeholder="Авто" min="0" max="30" step="0.1"></label>
+        </fieldset>
+      </div>
     </section>
     <section class="panel glass" id="panel-face" aria-label="ADetailer">
       <h2>ADetailer<span>скоро</span></h2>
@@ -373,6 +380,7 @@
   <script type="module" src="js/hotkeys.js"></script>
   <script type="module" src="js/size.js"></script>
   <script type="module" src="js/seed.js"></script>
+  <script type="module" src="js/hires/panel.js"></script>
   <script type="module" src="js/desktop.js"></script>
   <script type="module" src="js/settings/window.js"></script>
   <script type="module" src="js/settings/general.js"></script>

@@ -1,6 +1,7 @@
 // Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
 import { t } from "./lang/index.js";
 import { activeSet } from "./models/store.js";
+import { addHires } from "./hires/graph.js";
 
 export const SIZE = 1024;
 
@@ -95,7 +96,7 @@ export async function buildWorkflow(prompt, own = {}) {
     model, positive: ["positive", 0], negative: ["negative", 0], latent_image: ["latent", 0],
     seed: number("seed", Math.floor(Math.random() * 2 ** 48)), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
     sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
-  graph.decode = { class_type: "VAEDecode", inputs: { samples: ["sampler", 0], vae } };
+  graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, width: graph.latent.inputs.width, height: graph.latent.inputs.height }), vae } };
   graph.save = await saveNode(own);
   return graph;
 }

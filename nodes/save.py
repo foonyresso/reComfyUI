@@ -75,6 +75,29 @@ def text_of(prompt, link):
     return text if isinstance(text, str) else ""
 
 
+def hires_values(prompt, first, base_size):
+    """A1111 keys of the second pass, when the workflow has one."""
+    second = (prompt or {}).get("hiresSampler", {}).get("inputs")
+    if not second:
+        return ""
+    step = prompt.get(second["latent_image"][0], {}).get("inputs", {})
+    upscaler, base = "Latent", None
+    if step.get("pixels"):
+        sized = prompt.get(step["pixels"][0], {}).get("inputs", {})
+        loader = prompt.get("hiresModel", {}).get("inputs", {})
+        upscaler = os.path.splitext(os.path.basename(loader.get("model_name", "")))[0] or "Latent"
+        step = sized
+    latent = prompt.get(first["latent_image"][0], {}).get("inputs", {}) if isinstance(first.get("latent_image"), list) else {}
+    values = ""
+    if latent.get("width") and step.get("width"):
+        values += f", Hires upscale: {round(step['width'] / latent['width'], 2):g}"
+    values += f", Hires steps: {second['steps']}, Hires upscaler: {upscaler}"
+    values += f", Denoising strength: {second['denoise']}"
+    if second["cfg"] != first["cfg"]:
+        values += f", Hires CFG Scale: {second['cfg']}"
+    return values
+
+
 def parameters(prompt):
     """The settings as A1111 writes them: prompt, "Negative prompt:" and a line of values."""
     for node in (prompt or {}).values():
@@ -100,6 +123,7 @@ def parameters(prompt):
             hashed = ", ".join(f"{os.path.splitext(os.path.basename(n))[0]}: {h}" for n, h in loras if h)
             if hashed:
                 values += f', Lora hashes: "{hashed}"'
+        values += hires_values(prompt, s, size)
         lines.append(values)
         return "\n".join(lines)
     return ""
