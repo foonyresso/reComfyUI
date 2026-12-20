@@ -248,4 +248,10 @@ export default {
   "Без промпту": "Without prompt",
   "Передати все": "Send all",
   "Основне": "Main",
+  "Пропорції. Ще раз — більший розмір з тими ж пропорціями": "Aspect ratio. Click again for a bigger size with the same ratio",
+  "Довша сторона": "Longer side",
+  "Поміняти орієнтацію": "Swap orientation",
+  "Випадковий seed": "Random seed",
+  "Взяти seed із зображення на екрані": "Take the seed of the picture on screen",
+  "Seed із зображення": "Seed from the picture",
 };

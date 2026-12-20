@@ -1,0 +1,17 @@
+/* Seed row: the field and two buttons (random, take from the image on screen). */
+#seed { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: end; }
+#seed button {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: transparent;
+  color: var(--muted);
+  cursor: pointer;
+}
+#seed button:hover { color: var(--text); }
+#seed button:disabled { opacity: .4; cursor: default; }
+#seed .icon { width: 16px; height: 16px; }

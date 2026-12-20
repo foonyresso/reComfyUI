@@ -1,8 +1,10 @@
 // Size picker. A ratio chip sets the shape, a size chip sets the longer side.
 // Click the active ratio again to step the longer side up to the next size that fits in 1%.
+import { t } from "./lang/index.js";
+
 const RATIOS = [[1, 1], [4, 3], [3, 2], [8, 5], [16, 9], [21, 9]];
 const LONGS = [512, 768, 1024, 1152, 1280, 1344, 1536, 2048];
-const STEP = 64, MAX = 4096, TOLERANCE = 0.01;
+const STEP = 64, SHORT_STEP = 8, MAX = 4096, TOLERANCE = 0.01;
 
 const [wField, hField] = ["width", "height"].map(key => document.querySelector(`[data-key="${key}"]`));
 const ratioBox = document.getElementById("size-ratios");
@@ -16,10 +18,10 @@ const write = (w, h) => {
   }
 };
 
-// The short side for a long side, a multiple of 64 within 1% of the ratio, or null.
+// The short side for a long side (a multiple of 64): a multiple of 8 within 1% of the ratio, or null.
 function fit([a, b], long) {
   const exact = long * b / a;
-  const short = Math.max(STEP, Math.round(exact / STEP) * STEP);
+  const short = Math.max(SHORT_STEP, Math.round(exact / SHORT_STEP) * SHORT_STEP);
   return Math.abs(short - exact) / exact <= TOLERANCE ? short : null;
 }
 // Any long side works as a fallback: the short side rounds to 8.
@@ -50,9 +52,13 @@ function mark() {
 }
 
 for (const ratio of RATIOS) {
-  const button = Object.assign(document.createElement("button"), { type: "button", textContent: ratio.join(":") });
+  const button = document.createElement("button");
+  button.type = "button";
+  const shape = document.createElement("i"); // a rectangle of this shape
+  shape.style.aspectRatio = ratio.join(" / ");
+  button.append(shape, ratio.join(":"));
   button.dataset.ratio = ratio.join(":");
-  button.title = "Пропорції. Ще раз — більший розмір з тими ж пропорціями";
+  button.title = t("Пропорції. Ще раз — більший розмір з тими ж пропорціями");
   button.addEventListener("click", () => {
     const long = longSide();
     const active = activeRatio();
@@ -67,7 +73,7 @@ for (const ratio of RATIOS) {
 for (const long of LONGS) {
   const button = Object.assign(document.createElement("button"), { type: "button", textContent: long });
   button.dataset.long = long;
-  button.title = "Довша сторона";
+  button.title = t("Довша сторона");
   button.addEventListener("click", () => {
     const ratio = activeRatio();
     if (ratio) apply(ratio, long);

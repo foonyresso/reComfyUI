@@ -1,10 +1,14 @@
 /* Size picker: ratio chips, long-side chips, width and height with a swap button. */
 #size { display: flex; flex-direction: column; gap: 8px; }
-.size-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.size-chips { gap: 4px; }
+.size-chips { display: grid; grid-template-columns: repeat(6, 1fr); }
+#size-long { grid-template-columns: repeat(4, 1fr); }
+#size-ratios button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0 5px; border-radius: 8px; }
+#size-ratios i { display: block; height: 15px; border: 1.5px solid currentColor; border-radius: 3px; }
 .size-chips button {
-  padding: 3px 8px;
+  padding: 3px 0;
   border: 1px solid var(--line);
-  border-radius: 99px;
+  border-radius: 8px;
   background: transparent;
   color: var(--muted);
   font: inherit;
