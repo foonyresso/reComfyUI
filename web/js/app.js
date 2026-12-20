@@ -5,6 +5,7 @@ import { settings } from "./options.js";
 import * as progress from "./progress.js";
 import { status, startTimer, resumeTimer, stopTimer, clearTimer } from "./status.js";
 import { t } from "./lang/index.js";
+import { onAdetailer, takePreview, stopLive } from "./adetailer/live.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, go, image, empty] = ["form", "editors", "go", "image", "empty"].map($);
@@ -63,6 +64,7 @@ async function show(url, isPreview = false) {
   const turn = ++shown;
   const size = isPreview ? await previewSize(url) : "";
   if (isPreview && (!job || turn !== shown)) return URL.revokeObjectURL(url);
+  if (!isPreview) stopLive(); // the finished picture, or the last one again
   image.dataset.size = size;
   image.src = url;
   image.hidden = false;
@@ -200,9 +202,11 @@ function connect() {
       const view = new DataView(data);
       if (view.getUint32(0) !== 1 || settings().preview === false) return;
       const type = view.getUint32(4) === 2 ? "image/png" : "image/jpeg";
-      return show(URL.createObjectURL(new Blob([data.slice(8)], { type })), true);
+      const url = URL.createObjectURL(new Blob([data.slice(8)], { type }));
+      return takePreview(url) || show(url, true);
     }
     const message = JSON.parse(data);
+    if (message.type === "recomfy.adetailer") return onAdetailer(message.data);
     if (message.data?.prompt_id !== job) return;
     if (message.type === "progress" && !stopAsked) {
       const part = message.data.value / message.data.max;

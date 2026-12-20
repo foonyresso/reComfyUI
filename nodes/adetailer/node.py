@@ -12,7 +12,7 @@ import comfy.samplers
 import folder_paths
 import nodes
 
-from . import yolo
+from . import live, yolo
 
 FOLDER = "ultralytics"
 MERGE = ["none", "merge", "merge_invert"]
@@ -166,10 +166,12 @@ class ReComfyDetailer:
                 union = torch.stack(masks).amax(0)
                 masks = [1 - union if merge == "merge_invert" else union]
             print(f"[reComfyUI] ADetailer {detector}: {len(found)} found")
+            live.start(picture, found, detector)
             for i, mask in enumerate(masks):
                 comfy.model_management.throw_exception_if_processing_interrupted()
                 picture = self.repaint(picture, mask, model, vae, positive, negative, mask_blur, denoise, only_masked,
                                        padding, width or w, height or h, seed + i, steps, cfg, sampler_name, scheduler)
+                live.update(picture)
             results.append(picture)
         return (torch.cat(results),)
 
@@ -186,6 +188,7 @@ class ReComfyDetailer:
             x1, y1, x2, y2 = 0, 0, w, h
             tw, th = w, h
         tw, th = max(64, round(tw / 16) * 16), max(64, round(th / 16) * 16)
+        live.crop((x1, y1, x2, y2))
         part = resize(picture[:, y1:y2, x1:x2, :3], tw, th)
         part_mask = F.interpolate(soft[y1:y2, x1:x2][None, None], size=(th, tw), mode="bilinear", align_corners=False)
         latent = nodes.VAEEncode().encode(vae, part)[0]
