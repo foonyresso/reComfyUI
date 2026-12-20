@@ -62,8 +62,8 @@ async function knowsInput(node, input) {
 // Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
 // it does not know the node yet, and then the plain PNG saving is used.
 async function saveNode(own, images) {
-  const prefix = "reComfyUI/img";
-  if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: prefix } };
+  const prefix = "reComfyUI/txt2img-images";
+  if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: "reComfyUI/img" } };
   const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 80)));
   const inputs = { images, filename_prefix: prefix, format: own.format || "webp", quality, metadata: own.metadata ?? true };
   // The author is only sent when the running node knows it (ComfyUI has not been restarted since the update otherwise).

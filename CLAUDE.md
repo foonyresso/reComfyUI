@@ -102,7 +102,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 - The page talks to ComfyUI directly: `POST /prompt` to start, `/ws` for progress and previews,
   `/history/<id>` for the result, `/queue` and `/interrupt` to stop. `/history` is the source of truth;
   the websocket only makes the page feel faster.
-- Results are saved by our `ReComfySave` node (`nodes/save.py`) in ComfyUI's output folder, under `reComfyUI/`.
+- Results are saved by our `ReComfySave` node (`nodes/save.py`) in ComfyUI's output folder as `reComfyUI/txt2img-images/<YYYY-MM-DD>/<YYYY-MM-DD_HH-MM-SS>.<ext>`: a folder for each day, names by the time the generation finished.
 - Live refresh: the page asks for the file times in `web/`. Changed CSS is swapped in place, anything else
   reloads the page. A running generation (`sessionStorage`) survives it.
   New features must survive a reload, an app restart and a reboot: keep what the user would miss in a

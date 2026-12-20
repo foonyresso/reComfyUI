@@ -7,6 +7,7 @@ import datetime
 import hashlib
 import json
 import os
+import time
 
 import numpy as np
 from PIL import Image
@@ -210,7 +211,7 @@ class ReComfySave:
         return {
             "required": {
                 "images": ("IMAGE",),
-                "filename_prefix": ("STRING", {"default": "reComfyUI/img"}),
+                "filename_prefix": ("STRING", {"default": "reComfyUI/txt2img-images"}),
                 "format": (FORMATS, {"default": "webp"}),
                 "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
@@ -220,14 +221,21 @@ class ReComfySave:
         }
 
     def save(self, images, filename_prefix, format, quality, metadata, author="", prompt=None, extra_pnginfo=None):
-        output = folder_paths.get_output_directory()
-        folder, name, counter, subfolder, _ = folder_paths.get_save_image_path(
-            filename_prefix, output, images[0].shape[1], images[0].shape[0])
+        # A new folder for every day, as in Forge. The files are named by the time the generation finished.
+        output = os.path.realpath(folder_paths.get_output_directory())
+        subfolder = os.path.join(filename_prefix, time.strftime("%Y-%m-%d"))
+        folder = os.path.realpath(os.path.join(output, subfolder))
+        if folder != output and not folder.startswith(output + os.sep):
+            raise ValueError("The folder must be inside ComfyUI's output folder")
+        os.makedirs(folder, exist_ok=True)
         text = parameters(prompt, author) if metadata else ""
         results = []
         for tensor in images:
             image = Image.fromarray(np.clip(255.0 * tensor.cpu().numpy(), 0, 255).astype(np.uint8))
-            file = f"{name}_{counter:05}_.{EXTENSIONS[format]}"
+            stamp = time.strftime("%Y-%m-%d_%H-%M-%S", time.localtime())
+            file, number = f"{stamp}.{EXTENSIONS[format]}", 1
+            while os.path.exists(os.path.join(folder, file)):  # two images in the same second
+                file, number = f"{stamp}_{number}.{EXTENSIONS[format]}", number + 1
             path = os.path.join(folder, file)
             if format == "png":
                 info = PngInfo()
@@ -239,6 +247,5 @@ class ReComfySave:
                 image.save(path, pnginfo=info, compress_level=4)
             else:
                 image.save(path, format.upper(), quality=quality, exif=exif_of(text))  # JPEG has no alpha, the image has none either
-            results.append({"filename": file, "subfolder": subfolder, "type": "output"})
-            counter += 1
+            results.append({"filename": file, "subfolder": subfolder.replace(os.sep, "/"), "type": "output"})
         return {"ui": {"images": results}}
