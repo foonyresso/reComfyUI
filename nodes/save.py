@@ -3,6 +3,7 @@
 ComfyUI's own SaveImage only writes PNG. JPEG and WebP get the same text as the Stable Diffusion WebUI (A1111)
 puts in the EXIF "UserComment", so other programs can read it. PNG gets it as the "parameters" text chunk.
 """
+import hashlib
 import json
 import os
 
@@ -14,6 +15,57 @@ import folder_paths
 
 FORMATS = ["webp", "jpeg", "png"]
 EXTENSIONS = {"webp": "webp", "jpeg": "jpg", "png": "png"}
+
+
+MODEL_FOLDERS = ["checkpoints", "diffusion_models", "unet"]
+HASHES = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "hashes.json")
+
+
+def file_hash(kind, name):
+    """First 10 characters of the SHA-256 of a model file, as A1111 writes them. Remembered per file, since reading takes a while."""
+    kinds = [kind] if isinstance(kind, str) else kind
+    path = next((p for p in (folder_paths.get_full_path(k, name) for k in kinds) if p), None)
+    if not path:
+        return None
+    stat = os.stat(path)
+    key = f"{kinds[0]}/{name}/{stat.st_size}/{stat.st_mtime_ns}"
+    try:
+        with open(HASHES, encoding="utf-8") as f:
+            known = json.load(f)
+    except (OSError, ValueError):
+        known = {}
+    if key not in known:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for block in iter(lambda: f.read(1 << 20), b""):
+                digest.update(block)
+        known[key] = digest.hexdigest()[:10]
+        try:
+            os.makedirs(os.path.dirname(HASHES), exist_ok=True)
+            with open(HASHES + ".tmp", "w", encoding="utf-8") as f:
+                json.dump(known, f)
+            os.replace(HASHES + ".tmp", HASHES)
+        except OSError:
+            pass  # the hash is still right, only not remembered
+    return known[key]
+
+
+def models_of(prompt, link):
+    """Follows the model link of the sampler through LoRA loaders: (model name, hash, [(lora name, hash)], vae name)."""
+    loras, model, found = [], None, None
+    while isinstance(link, list) and link[0] in prompt:
+        node = prompt[link[0]]
+        inputs = node.get("inputs", {})
+        if node.get("class_type", "").startswith("LoraLoader"):
+            loras.append((inputs.get("lora_name"), file_hash("loras", inputs.get("lora_name", ""))))
+            link = inputs.get("model")
+            continue
+        name = inputs.get("ckpt_name") or inputs.get("unet_name")
+        if name:
+            model, found = name, file_hash(MODEL_FOLDERS, name)
+        break
+    vae = next((n["inputs"].get("vae_name") for n in prompt.values() if n.get("class_type") == "VAELoader"), None)
+    return model, found, loras, vae
 
 
 def text_of(prompt, link):
@@ -35,8 +87,20 @@ def parameters(prompt):
             size = f", Size: {latent['width']}x{latent['height']}"
         lines = [text_of(prompt, s.get("positive"))]
         lines.append(f"Negative prompt: {text_of(prompt, s.get('negative'))}")
-        lines.append(f"Steps: {s['steps']}, Sampler: {s['sampler_name']}, Schedule type: {s['scheduler']}, "
-                     f"CFG scale: {s['cfg']}, Seed: {s['seed']}{size}")
+        values = (f"Steps: {s['steps']}, Sampler: {s['sampler_name']}, Schedule type: {s['scheduler']}, "
+                  f"CFG scale: {s['cfg']}, Seed: {s['seed']}{size}")
+        model, found, loras, vae = models_of(prompt, s.get("model"))
+        if found:
+            values += f", Model hash: {found}"
+        if model:
+            values += f", Model: {os.path.splitext(os.path.basename(model))[0]}"
+        if vae:
+            values += f", VAE: {os.path.splitext(os.path.basename(vae))[0]}"
+        if loras:
+            hashed = ", ".join(f"{os.path.splitext(os.path.basename(n))[0]}: {h}" for n, h in loras if h)
+            if hashed:
+                values += f', Lora hashes: "{hashed}"'
+        lines.append(values)
         return "\n".join(lines)
     return ""
 
