@@ -1,4 +1,4 @@
-// The "analysing" effect: small green code rains over the picture while a line reads it from top to bottom and leaves a blue hologram behind it. Canvas only, so it stays cheap.
+// The "analysing" effect: small green code rains over the picture while a line reads it from top to bottom and leaves a green hologram behind it. Canvas only, so it stays cheap.
 const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF<>/{}[]=+*";
 const CELL = 9;
 const lines = 3; // a dark line every few pixels, as on a hologram
@@ -38,14 +38,14 @@ export function scan(rect, ms = 1200) {
     const line = Math.min(1, spent / ms) * height;
     ctx.clearRect(0, 0, width, height);
 
-    // Behind the line: a blue glow that is strongest at the line and fades upwards, thin dark lines across it.
+    // Behind the line: a green glow that is strongest at the line and fades upwards, thin dark lines across it.
     const glow = ctx.createLinearGradient(0, 0, 0, line);
-    glow.addColorStop(0, "rgb(10 40 140 / .30)");
-    glow.addColorStop(.75, "rgb(30 100 220 / .45)");
-    glow.addColorStop(1, "rgb(130 230 255 / .7)");
+    glow.addColorStop(0, "rgb(0 40 15 / .32)");
+    glow.addColorStop(.75, "rgb(10 110 45 / .42)");
+    glow.addColorStop(1, "rgb(120 255 160 / .7)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, line);
-    ctx.fillStyle = "rgb(0 8 40 / .38)";
+    ctx.fillStyle = "rgb(0 15 5 / .38)";
     for (let y = 0; y < line; y += lines) ctx.fillRect(0, y, width, 1);
 
     // The code: the first letter is the brightest, the next ones are dimmer and fade out.
@@ -74,9 +74,9 @@ export function scan(rect, ms = 1200) {
     ctx.restore();
 
     // The line itself: thin and bright.
-    ctx.shadowColor = "rgb(140 235 255)";
+    ctx.shadowColor = "rgb(130 255 170)";
     ctx.shadowBlur = 10;
-    ctx.fillStyle = "rgb(210 250 255)";
+    ctx.fillStyle = "rgb(220 255 230)";
     ctx.fillRect(0, Math.max(0, line - 1), width, 2);
     ctx.shadowBlur = 0;
   };
