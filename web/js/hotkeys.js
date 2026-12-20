@@ -10,6 +10,12 @@ function toggleFullscreen() {
   else document.documentElement.requestFullscreen().catch(() => {});
 }
 
+// Enter from the keyboard: closes the open menus and starts the generation (never stops a running one).
+export function startFromKeyboard() {
+  show(null);
+  if (!document.getElementById("go").classList.contains("stop")) form.requestSubmit();
+}
+
 addEventListener("keydown", event => {
   if (event.isComposing || event.ctrlKey || event.metaKey) return;
   const enter = event.code === "Enter" || event.code === "NumpadEnter";
@@ -22,6 +28,5 @@ addEventListener("keydown", event => {
   if (!enter || event.altKey || event.shiftKey || event.defaultPrevented) return;
   if (event.target.closest?.(typing) || document.querySelector("dialog[open]")) return;
   event.preventDefault();
-  show(null);
-  if (!document.getElementById("go").classList.contains("stop")) form.requestSubmit(); // Enter never stops a running job
+  startFromKeyboard();
 });

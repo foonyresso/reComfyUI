@@ -3,6 +3,7 @@ import { readMeta } from "./parse.js";
 import { createPanel } from "./panel.js";
 import { scan, animationsOn } from "./scan.js";
 import { sendToGenerator } from "./send.js";
+import { startFromKeyboard } from "../hotkeys.js";
 
 const image = document.getElementById("image");
 const button = document.getElementById("info");
@@ -27,7 +28,7 @@ async function metaOf(src) {
 
 // The card sits on the picture, or on the middle of it when the picture is small.
 function place(card, rect) {
-  const width = Math.min(760, Math.max(rect.width - 24, 560), innerWidth - 24);
+  const width = Math.min(920, Math.max(rect.width - 24, 640), innerWidth - 24);
   const height = Math.min(Math.max(rect.height - 24, 360), innerHeight - 24);
   const left = Math.min(Math.max(12, rect.left + (rect.width - width) / 2), innerWidth - width - 12);
   const top = Math.min(Math.max(12, rect.top + (rect.height - height) / 2), innerHeight - height - 12);
@@ -55,3 +56,18 @@ async function show() {
 button.addEventListener("click", () => (open ? closeInfo() : show()));
 addEventListener("keydown", event => { if (event.code === "Escape") closeInfo(); });
 addEventListener("resize", closeInfo);
+// A click anywhere outside the card closes it.
+addEventListener("pointerdown", event => {
+  if (open && !open.card?.contains(event.target) && !button.contains(event.target)) closeInfo();
+}, true);
+// Enter closes it too, and starts the generation as it does everywhere else. From a button of the card the
+// page's own Enter handler does not run (it leaves buttons alone), so the start is asked for here.
+addEventListener("keydown", event => {
+  if (!open || !["Enter", "NumpadEnter"].includes(event.code) || event.altKey || event.shiftKey || event.ctrlKey || event.metaKey) return;
+  const inside = open.card?.contains(event.target) || button.contains(event.target);
+  closeInfo();
+  if (!inside) return; // the usual handler takes it from here
+  event.preventDefault();
+  document.activeElement?.blur();
+  startFromKeyboard();
+}, true);

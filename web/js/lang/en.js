@@ -440,4 +440,5 @@ export default {
   "Скачати {0}": "Download {0}",
   "{0} ще не скачано. Поки працює {1}.": "{0} is not downloaded yet. {1} is used for now.",
   "{0} ще не скачано. Без неї цей прохід пропускається.": "{0} is not downloaded yet. Without it this pass is skipped.",
+  "Метадані": "Metadata",
 };
