@@ -5,31 +5,46 @@
   left: 50%;
   translate: -50%;
   display: flex;
-  gap: 2px;
+  gap: 29px;
   height: 40px;
   width: max-content;
   max-width: calc(100% - 420px);
-  padding: 4px;
   overflow-x: auto;
   scrollbar-width: none;
 }
 @media (max-width: 1100px) { #tabs { max-width: calc(100% - 130px); } }
+/* Plain words with a line between them; the open section is bolder and lighter. */
 #tabs button {
+  position: relative;
   flex: none;
-  padding: 0 11px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
   border: 0;
-  border-radius: 8px;
   background: none;
   color: var(--muted);
   font: inherit;
-  font-size: 13px;
+  font-size: 15px;
   white-space: nowrap;
   cursor: pointer;
-  transition: background .15s, color .15s;
+  transition: color .15s;
 }
-#tabs button:hover { background: var(--hover); color: var(--text); }
+/* Keeps the width of the bold word, so that the row does not move when another section is opened. */
+#tabs button::after { content: attr(data-label); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
+#tabs button + button::before {
+  content: "";
+  position: absolute;
+  left: -15px;
+  top: 12px;
+  bottom: 12px;
+  width: 1px;
+  background: color-mix(in srgb, var(--muted) 45%, transparent);
+}
+#tabs button:hover { color: var(--text); }
 #tabs button:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
-#tabs button[aria-selected="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
+#tabs button[aria-selected="true"] { color: var(--text); font-weight: 700; }
 
 /* Starts under the row of tabs and covers the whole generation screen. */
 #page {

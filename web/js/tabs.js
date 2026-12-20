@@ -25,6 +25,8 @@ addEventListener("click", event => {
   if (button) show(button.dataset.view);
 });
 addEventListener("recomfy:view", event => show(event.detail));
+// The bold width of each word, see tabs.css. The text is already translated here.
+for (const tab of tabs.children) tab.dataset.label = tab.textContent;
 // The mouse wheel moves the row when the window is too narrow for all of it.
 tabs.addEventListener("wheel", event => { tabs.scrollLeft += event.deltaY; }, { passive: true });
 
