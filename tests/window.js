@@ -59,8 +59,12 @@ async function run(window) {
   page.focus();
   report("window is in front", await until(() => window.isFocused()));
 
-  // The very first xdotool key on a fresh virtual screen gets lost, so let it be a harmless one.
-  if (process.platform === "linux") { execFileSync("xdotool", ["key", "shift"]); await sleep(500); }
+  // On a virtual screen the window says it is in front a moment before keys really get to it.
+  // Wait with a harmless key, so that the real ones are each pressed only once.
+  if (process.platform === "linux") {
+    await js(`addEventListener("keydown",e=>{if(e.key==="Shift")window.ready=true},true);0`);
+    await until(async () => { execFileSync("xdotool", ["key", "shift"]); await sleep(200); return js("window.ready"); });
+  }
 
   if (control) {
     Menu.setApplicationMenu(Menu.buildFromTemplate([...(mac ? [{ role: "appMenu" }] : []), { label: "File", submenu: [{ role: "close" }] }]));
