@@ -1,0 +1,93 @@
+[
+  {
+    "id": "danbooru",
+    "title": "Теги Danbooru (аніме)",
+    "folder": "tags",
+    "file": "danbooru.csv",
+    "size": 3518020,
+    "sha256": "f936684fa0b041e9a55d35f2052588e28d95eef8672be6829241f8b1a7214732",
+    "required": true,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/danbooru.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/danbooru.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "danbooru-e621",
+    "title": "Теги Danbooru та e621 разом",
+    "folder": "tags",
+    "file": "danbooru_e621_merged.csv",
+    "size": 6024803,
+    "sha256": "aa9eab8435562f86d7ac0d81f2f7bedcba9f6b93a806010708702406bba85e18",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/danbooru_e621_merged.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/danbooru_e621_merged.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "e621",
+    "title": "Теги e621",
+    "folder": "tags",
+    "file": "e621.csv",
+    "size": 2681621,
+    "sha256": "b6b36579f1843d04c5c81fb054828806aadce494dc417c80d492e4b3ebf73e46",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/e621.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/e621.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "e621-sfw",
+    "title": "Теги e621 без дорослих",
+    "folder": "tags",
+    "file": "e621_sfw.csv",
+    "size": 711674,
+    "sha256": "fc3b96384a6d60d1077f43a629f11cff93a56ec71b76aaab017259b86f76f2b2",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/e621_sfw.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/e621_sfw.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "derpibooru",
+    "title": "Теги Derpibooru",
+    "folder": "tags",
+    "file": "derpibooru.csv",
+    "size": 2641417,
+    "sha256": "02a0dbc220bc35b2bf6c74b3e240b124ca8241b9f51a40adcb91561f5c1ec80b",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/derpibooru.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/derpibooru.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "english",
+    "title": "Англійський словник",
+    "folder": "tags",
+    "file": "EnglishDictionary.csv",
+    "size": 2161520,
+    "sha256": "310697721a7b47a9253a60682b92b95cba1dde21661d22619e55967874305ee3",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/EnglishDictionary.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/EnglishDictionary.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  },
+  {
+    "id": "quality",
+    "title": "Теги якості",
+    "folder": "tags",
+    "file": "extra-quality-tags.csv",
+    "size": 175,
+    "sha256": "dd1e3246f9a0548615bb47530369ace101788a0dd665e54eaa20736a91197e61",
+    "required": false,
+    "url": "https://raw.githubusercontent.com/DominikDoom/a1111-sd-webui-tagcomplete/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/extra-quality-tags.csv",
+    "page": "https://github.com/DominikDoom/a1111-sd-webui-tagcomplete/blob/2706e306f65fb1d3f4a150e6eb57b874ab8ee240/tags/extra-quality-tags.csv",
+    "source": "github.com/DominikDoom/a1111-sd-webui-tagcomplete",
+    "license": "MIT"
+  }
+]

@@ -31,6 +31,15 @@ The `dynamicprompts` package would need installing into each user's ComfyUI Pyth
 Python, away from the page and its seed. About 150 lines of JavaScript cover the same syntax, and wildcard
 files live in ComfyUI's user folder so updates of the extension never touch them.
 
+## Tag files are downloaded, not committed
+They are tens of megabytes and not ours. `downloads/catalog.json` points at one fixed commit of
+a1111-sd-webui-tagcomplete (MIT) with a SHA-256 for each file, so what arrives is what was looked at.
+Nothing is downloaded until the user presses the button, and the address is shown beside it.
+
+## Translation is keyed by the Ukrainian text
+No key names to invent or keep in step: the page stays readable as written, and `t()` returns the text itself
+when a dictionary lacks it.
+
 ## What the page remembers is also kept by ComfyUI
 The browser copy (`localStorage`) alone is lost with another port or browser, and may not reach the disk when the
 computer is switched off. `state.js` mirrors every `recomfy` key to the user folder, so features only have to use

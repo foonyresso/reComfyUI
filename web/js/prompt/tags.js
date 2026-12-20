@@ -1,5 +1,6 @@
 // Tag suggestions from the CSV files in the extension's tags folder, and the choice of files.
 import { loadWildcards } from "../dynamic.js";
+import { t, locale } from "../lang/index.js";
 import { parseTags, merge, search, currentToken, insertion, TYPES } from "./tagfile.js";
 
 const list = document.getElementById("tag-files");
@@ -19,8 +20,8 @@ async function load(name) {
 
 async function refresh() {
   tags = merge(await Promise.all(names.filter(n => !off.has(n)).map(load)));
-  hint.textContent = !names.length ? "Поклади CSV-файли тегів у папку tags у папці reComfyUI."
-    : tags.length ? `Тегів: ${tags.length.toLocaleString("uk")}` : "Жодного файлу не обрано.";
+  hint.textContent = !names.length ? t("Файлів тегів немає. Скачай їх у налаштуваннях, вкладка «Файли».")
+    : tags.length ? t("Тегів: {0}", tags.length.toLocaleString(locale)) : t("Жодного файлу не обрано.");
 }
 
 function drawFiles() {
@@ -60,7 +61,7 @@ export async function setupTags(container, prefs) {
       name.textContent = tag.type === "wild" ? tag.name : tag.name.replace(/_/g, " ");
       item.append(name);
       if (alias) item.append(Object.assign(document.createElement("em"), { textContent: alias }));
-      if (tag.count) item.append(Object.assign(document.createElement("small"), { textContent: tag.count.toLocaleString("uk") }));
+      if (tag.count) item.append(Object.assign(document.createElement("small"), { textContent: tag.count.toLocaleString(locale) }));
       item.addEventListener("pointerdown", event => { event.preventDefault(); accept(i); });
       return item;
     }));
@@ -118,10 +119,15 @@ export async function setupTags(container, prefs) {
     store();
   });
 
+  // A file was downloaded or deleted.
+  addEventListener("recomfy-files", () => { loaded.clear(); readNames(); });
+  await readNames();
+}
+
+async function readNames() {
   try {
     names = await (await fetch("api/tags")).json();
   } catch { names = []; }
-  off = new Set([...off].filter(n => names.includes(n)));
   drawFiles();
   await refresh();
 }

@@ -1,0 +1,7 @@
+/* The Samplers tab: two columns of switches. */
+#lists { display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; align-items: start; }
+#lists .toggle { overflow-wrap: anywhere; padding: 4px 0; }
+#lists h3 { margin-top: 0; }
+#lists h3 button { padding: 0 2px; border: 0; background: none; color: var(--accent); font: inherit; font-weight: 400; cursor: pointer; }
+#lists h3 button:first-of-type { margin-left: auto; }
+@media (max-width: 700px) { #lists { grid-template-columns: 1fr; } }

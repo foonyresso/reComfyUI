@@ -1,4 +1,4 @@
-/* The toolbar, the left menus and the settings window. */
+/* The toolbar, the left menus, the switches and the buttons of the prompt box. */
 .glass {
   background: var(--glass);
   border: 1px solid var(--line);
@@ -36,12 +36,12 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 :is(#toolbar button, #toolbar a, #rail button, #gear, #window):focus-visible { outline: 1px solid var(--accent); }
 #toolbar button:disabled, #toolbar a:not([href]) { opacity: .35; cursor: default; }
 #toolbar [aria-pressed="true"], #rail [aria-expanded="true"], #gear[aria-expanded="true"] {
-  background: rgb(185 164 255 / .16);
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
   color: var(--text);
 }
 #toolbar svg, #rail svg, #gear svg { opacity: .78; }
 :is(button, a[href]):hover:not(:disabled) > svg.icon { opacity: 1; }
-[aria-pressed="true"] > svg.icon, [aria-expanded="true"] > svg.icon { opacity: 1; filter: drop-shadow(0 0 4px rgb(185 164 255 / .8)); }
+[aria-pressed="true"] > svg.icon, [aria-expanded="true"] > svg.icon { opacity: 1; filter: drop-shadow(0 0 4px color-mix(in srgb, var(--accent) 80%, transparent)); }
 
 #toolbar {
   position: fixed;
@@ -70,7 +70,7 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 #rail button { width: 38px; height: 38px; }
 #rail svg { width: 22px; height: 22px; }
 
-.panel, #preferences {
+.panel {
   width: 280px;
   max-height: calc(100dvh - 140px);
   padding: 14px;
@@ -82,13 +82,10 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 /* #dock is moved with `translate`, which would stop a blur inside it from seeing the image. */
 .panel { position: absolute; left: calc(100% + 8px); top: 50%; translate: -8px -50%; background: var(--panel); }
 .panel.open { visibility: visible; opacity: 1; translate: 0 -50%; }
-.pinned .panel.open { border-color: rgb(185 164 255 / .45); }
-
-#preferences { position: fixed; top: calc(var(--gap) + 48px); right: var(--gap); translate: 0 -8px; }
-#preferences.open { visibility: visible; opacity: 1; translate: 0 0; }
+.pinned .panel.open { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
 
 h2 { display: flex; justify-content: space-between; align-items: center; margin: 0 0 12px; font-size: 13px; font-weight: 600; }
-.panel h2 span, #preferences span {
+.panel h2 span {
   padding: 1px 7px;
   border: 1px solid var(--line);
   border-radius: 99px;
@@ -117,7 +114,7 @@ fieldset:disabled { opacity: .55; }
 .fields :is(select, input, textarea):focus-visible { outline: 1px solid var(--accent); }
 input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 
-.fields label.toggle, #preferences .toggle {
+.fields label.toggle {
   display: flex;
   flex-direction: row;
   justify-content: space-between;
@@ -126,8 +123,6 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
   color: var(--text);
   font-size: 13px;
 }
-#preferences .toggle { padding: 7px 0; }
-#preferences .toggle span { margin-left: auto; }
 
 [role="switch"] {
   appearance: none;
@@ -137,7 +132,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
   margin: 0;
   padding: 2px;
   border-radius: 99px;
-  background: rgb(255 255 255 / .14);
+  background: var(--track);
   cursor: pointer;
 }
 [role="switch"]::before { content: ""; display: block; width: 14px; height: 14px; border-radius: 50%; background: #fff; transition: translate .15s; }
@@ -165,7 +160,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 #negative[aria-pressed="true"] { background: rgb(255 107 138 / .18); }
 #negative svg { stroke: var(--negative); }
 #box-gear { flex: none; align-self: flex-start; }
-#box-gear[aria-pressed="true"] { background: rgb(185 164 255 / .16); }
+#box-gear[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 
 /* One size for every tab, so the box does not jump when the tab changes. */
 #box-settings { display: none; flex: 1; min-width: 0; height: min(340px, calc(100dvh - 130px)); padding: 4px 6px; overflow-y: auto; }
@@ -195,8 +190,8 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 #suggest li[aria-selected] { background: var(--hover); }
 #suggest em { color: var(--muted); font-size: 12px; }
 #suggest small { margin-left: auto; color: var(--muted); font-size: 11px; }
-#suggest .type-artist span { color: #ffc3a8; }
-#suggest .type-copyright span { color: #d9a4ff; }
-#suggest .type-character span { color: #8ee7a8; }
-#suggest .type-meta span { color: #ffd98e; }
-#suggest .type-wild span { color: #8ee7f2; }
+#suggest .type-artist span { color: var(--hl-up); }
+#suggest .type-copyright span { color: var(--tag-copyright); }
+#suggest .type-character span { color: var(--hl-extra); }
+#suggest .type-meta span { color: var(--tag-meta); }
+#suggest .type-wild span { color: var(--hl-down); }

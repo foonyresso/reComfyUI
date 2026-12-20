@@ -11,7 +11,14 @@
   <link rel="stylesheet" href="css/go.css">
   <link rel="stylesheet" href="css/progress.css">
   <link rel="stylesheet" href="css/splash.css">
+  <link rel="stylesheet" href="css/settings/window.css">
+  <link rel="stylesheet" href="css/settings/interface.css">
+  <link rel="stylesheet" href="css/settings/lists.css">
+  <link rel="stylesheet" href="css/settings/files.css">
+  <link rel="stylesheet" href="css/notice.css">
+  <link rel="stylesheet" href="css/theme.css">
   <script src="js/state.js"></script>
+  <script src="js/theme.js"></script>
   <!-- The opening animation plays once per tab, so a live reload does not repeat it. -->
   <script>
     if (sessionStorage.recomfySplash || JSON.parse(localStorage.recomfySettings ?? "{}").animations === false)
@@ -96,15 +103,45 @@
 
   <div id="corner">
     <button id="window" type="button" class="glass" hidden>Відкрити у вікні</button>
-    <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
+    <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </div>
-  <section id="preferences" class="glass" aria-label="Налаштування">
-    <h2>Налаштування</h2>
-    <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
-    <label class="toggle">Показувати, як малюється<input type="checkbox" role="switch" data-key="preview" checked></label>
-    <label class="toggle">Анімації<input type="checkbox" role="switch" data-key="animations" checked></label>
-    <label class="toggle">Звук, коли готово <span>скоро</span><input type="checkbox" role="switch" disabled></label>
-  </section>
+  <dialog id="settings" aria-labelledby="settings-title">
+    <header>
+      <h2 id="settings-title">Налаштування</h2>
+      <button type="button" data-close title="Закрити" aria-label="Закрити"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="general">Загальні</button>
+      <button type="button" role="tab" data-tab="interface">Інтерфейс</button>
+      <button type="button" role="tab" data-tab="lists">Семплери</button>
+      <button type="button" role="tab" data-tab="files">Файли</button>
+    </div>
+    <div class="pane" data-pane="general">
+      <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
+      <label class="toggle">Показувати, як малюється<input type="checkbox" role="switch" data-key="preview" checked></label>
+      <label class="toggle">Анімації<input type="checkbox" role="switch" data-key="animations" checked></label>
+      <label class="toggle">Звук, коли готово <span class="soon">скоро</span><input type="checkbox" role="switch" disabled></label>
+    </div>
+    <div class="pane" data-pane="interface" hidden>
+      <label class="row">Мова<select id="look-language"><option value="uk">Українська</option><option value="en">English</option></select></label>
+      <label class="row">Тема<select data-look="theme"><option value="">Темна</option><option value="black">Чорна</option><option value="light">Світла</option></select></label>
+      <label class="row">Панелі<select data-look="panels"><option value="">Напівпрозорі</option><option value="solid">Суцільні</option></select></label>
+      <div class="row">Колір акценту<div id="look-accents"></div></div>
+    </div>
+    <div class="pane" data-pane="lists" hidden>
+      <p class="note">Вимкнені не показуються у списках базових налаштувань.</p>
+      <div id="lists"></div>
+    </div>
+    <div class="pane" data-pane="files" hidden>
+      <p id="files-off" class="note" hidden>Список файлів доступний на комп'ютері з ComfyUI після його перезапуску.</p>
+      <h3>Файли на диску</h3>
+      <ul id="files-here"></ul>
+      <h3>Можна скачати</h3>
+      <ul id="files-catalog"></ul>
+      <h3>Журнал</h3>
+      <ul id="files-log"></ul>
+    </div>
+  </dialog>
 
   <div id="dock">
     <nav id="rail" class="glass" aria-label="Меню">
@@ -206,11 +243,18 @@
       </button>
     </div>
   </footer>
+  <script type="module" src="js/lang/page.js"></script>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/prompt/collapse.js"></script>
   <script type="module" src="js/canvas.js"></script>
   <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/desktop.js"></script>
+  <script type="module" src="js/settings/window.js"></script>
+  <script type="module" src="js/settings/general.js"></script>
+  <script type="module" src="js/settings/interface.js"></script>
+  <script type="module" src="js/settings/lists.js"></script>
+  <script type="module" src="js/settings/files.js"></script>
+  <script type="module" src="js/downloads/notice.js"></script>
   <script type="module" src="js/live.js"></script>
 </body>
 </html>

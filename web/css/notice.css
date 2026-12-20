@@ -1,0 +1,11 @@
+/* The "file is missing" card at the right edge. */
+#missing { position: fixed; right: var(--gap); top: 50%; translate: 0 -50%; z-index: 3; width: min(300px, 100% - 2 * var(--gap)); max-height: calc(100dvh - 140px); padding: 14px; overflow-y: auto; background: var(--panel); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+#missing h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
+#missing p { margin: 0 0 8px; font-size: 13px; }
+#missing p:empty { display: none; }
+#missing .source { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+#missing a { color: var(--accent); }
+#missing .buttons { display: flex; gap: 8px; }
+#missing button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+#missing .get { flex: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }
+#missing button:disabled { opacity: .5; cursor: default; }

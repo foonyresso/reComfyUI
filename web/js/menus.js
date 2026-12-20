@@ -1,10 +1,8 @@
-// The menus at the left edge and the settings window.
+// The menus at the left edge. The settings window is settings/window.js.
 // Hovering a left icon only peeks: the panel hides when the mouse leaves. A click pins it until
 // a click somewhere else, another icon, or Escape.
 const dock = document.getElementById("dock");
 const icons = [...dock.querySelectorAll("[data-panel]")];
-const gear = document.getElementById("gear");
-const preferences = document.getElementById("preferences");
 let current = null;
 let pinned = false;
 let timer = 0;
@@ -37,21 +35,8 @@ dock.addEventListener("pointerleave", event => {
 for (const panel of dock.querySelectorAll(".panel"))
   panel.addEventListener("pointerdown", () => show(current, true));
 
-function showPreferences(open) {
-  preferences.classList.toggle("open", open);
-  gear.setAttribute("aria-expanded", open);
-}
-gear.addEventListener("click", () => showPreferences(!preferences.classList.contains("open")));
-
-addEventListener("pointerdown", event => {
-  if (!dock.contains(event.target)) show(null);
-  if (!preferences.contains(event.target) && !gear.contains(event.target)) showPreferences(false);
-});
-addEventListener("keydown", event => {
-  if (event.code !== "Escape") return;
-  show(null);
-  showPreferences(false);
-});
+addEventListener("pointerdown", event => { if (!dock.contains(event.target)) show(null); });
+addEventListener("keydown", event => { if (event.code === "Escape") show(null); });
 
 if (localStorage.recomfyPanel) show(localStorage.recomfyPanel, true);
 

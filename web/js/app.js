@@ -3,6 +3,7 @@ import { expand, loadWildcards } from "./dynamic.js";
 import { positivePrompt, prefs } from "./prompt/editor.js";
 import { settings } from "./options.js";
 import * as progress from "./progress.js";
+import { t } from "./lang/index.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, go, statusLine, image, empty] =
@@ -24,7 +25,7 @@ function status(text = "", isError = false) {
 
 function refreshButton() {
   const busy = sending || job;
-  go.title = busy ? "Зупинити" : "Створити";
+  go.title = t(busy ? "Зупинити" : "Створити");
   go.setAttribute("aria-label", go.title);
   go.classList.toggle("stop", !!busy);
   progress.busy(!!busy);
@@ -82,7 +83,7 @@ async function start() {
   stopAsked = false;
   document.activeElement?.blur();
   refreshButton();
-  status("Готую модель…");
+  status(t("Готую модель…"));
   try {
     const own = { ...settings() }; // a copy: the seed and negative filled in below must not become settings
     sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
@@ -91,25 +92,25 @@ async function start() {
     const options = { seed: own.seed, wildcards: await loadWildcards(true), missing: [] };
     const text = prefs.dynamic ? expand(prompt, options) : prompt;
     if (own.negative && prefs.dynamic) own.negative = expand(own.negative, options);
-    if (options.missing.length) status(`Немає списку: ${options.missing.map(n => `__${n}__`).join(", ")}`);
+    if (options.missing.length) status(t("Немає списку: {0}", options.missing.map(n => `__${n}__`).join(", ")));
     const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(text, own) });
     const answer = await response.json();
     if (!response.ok) {
       const detail = Object.values(answer.node_errors ?? {})[0]?.errors?.[0];
-      throw new Error(detail ? `${detail.message}: ${detail.details}` : answer.error?.message ?? "ComfyUI не прийняв завдання");
+      throw new Error(detail ? `${detail.message}: ${detail.details}` : answer.error?.message ?? t("ComfyUI не прийняв завдання"));
     }
     sending = false;
     setJob(answer.prompt_id);
     if (stopAsked) await stop();
   } catch (error) {
     sending = false;
-    fail(error instanceof TypeError ? "ComfyUI не відповідає. Перевір, чи він запущений." : error.message);
+    fail(error instanceof TypeError ? t("ComfyUI не відповідає. Перевір, чи він запущений.") : error.message);
   }
 }
 
 async function stop() {
   stopAsked = true;
-  status("Зупиняю…");
+  status(t("Зупиняю…"));
   if (!job) return;
   const id = job;
   try {
@@ -139,15 +140,15 @@ async function check() {
         setJob(null);
         showLast();
         status();
-      } else if (error) fail(`Помилка: ${error[1].exception_message}`);
-      else { setJob(null); showLast(); status("Зупинено"); }
+      } else if (error) fail(t("Помилка: {0}", error[1].exception_message));
+      else { setJob(null); showLast(); status(t("Зупинено")); }
       return;
     }
     const waiting = [...queue.queue_running, ...queue.queue_pending].some(item => item[1] === id);
-    if (!waiting) { setJob(null); showLast(); status(stopAsked ? "Зупинено" : "Завдання зникло. Спробуй ще раз.", !stopAsked); }
-    else if (!stopAsked && queue.queue_pending.some(item => item[1] === id)) status("Чекаю на чергу…");
+    if (!waiting) { setJob(null); showLast(); status(t(stopAsked ? "Зупинено" : "Завдання зникло. Спробуй ще раз."), !stopAsked); }
+    else if (!stopAsked && queue.queue_pending.some(item => item[1] === id)) status(t("Чекаю на чергу…"));
   } catch {
-    status("ComfyUI не відповідає. Чекаю…", true);
+    status(t("ComfyUI не відповідає. Чекаю…"), true);
   } finally {
     checking = false;
   }
@@ -171,7 +172,7 @@ function connect() {
     if (message.type === "progress" && !stopAsked) {
       const part = message.data.value / message.data.max;
       progress.done(part);
-      status(part < 1 ? `Малюю… ${Math.round(part * 100)}%` : "Майже готово…");
+      status(part < 1 ? t("Малюю… {0}%", Math.round(part * 100)) : t("Майже готово…"));
     } else if (/^execution_(success|error|interrupted)$/.test(message.type)) check();
   };
 }
@@ -206,6 +207,6 @@ image.addEventListener("error", () => {
 fit();
 showLast();
 refreshButton();
-if (job) status("Малюю…");
+if (job) status(t("Малюю…"));
 connect();
 setInterval(check, 2000);

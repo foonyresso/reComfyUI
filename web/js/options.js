@@ -1,5 +1,4 @@
 // Every field with data-key is remembered in this browser. An empty field means "automatic".
-import { options } from "./workflow.js";
 
 const fields = [...document.querySelectorAll("[data-key]")];
 const saved = JSON.parse(localStorage.recomfySettings ?? "{}");
@@ -28,27 +27,3 @@ for (const field of fields) {
     apply(field);
   });
 }
-
-for (const [key, input] of [["sampler", "sampler_name"], ["scheduler", "scheduler"]]) {
-  const select = document.querySelector(`[data-key="${key}"]`);
-  options("KSampler", input).then(names => {
-    select.append(...names.map(name => new Option(name)));
-    apply(select);
-  }).catch(() => {});
-}
-
-// "Open with ComfyUI" is read by ComfyUI itself when it starts, so it is kept there, not in the browser.
-const autostart = document.getElementById("autostart");
-
-async function ask(init) {
-  const response = await fetch("api/autostart", init);
-  if (!response.ok) throw new Error(response.status);
-  return (await response.json()).enabled;
-}
-
-ask().then(enabled => { autostart.checked = enabled; autostart.disabled = false; })
-  .catch(() => { autostart.closest("label").title = "Доступно на комп'ютері з ComfyUI після його перезапуску"; });
-autostart.addEventListener("change", () => {
-  ask({ method: "POST", headers: { "X-reComfyUI": "1" }, body: JSON.stringify({ enabled: autostart.checked }) })
-    .catch(() => { autostart.checked = !autostart.checked; });
-});

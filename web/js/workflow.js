@@ -1,4 +1,5 @@
 // Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
+import { t } from "./lang/index.js";
 
 export const SIZE = 1024;
 
@@ -37,7 +38,7 @@ async function findModel() {
     if (unet && clip && vae) return { ...family, name: unet, unet, clip, vae };
   }
   if (checkpoints.length) return { ...CHECKPOINT, name: checkpoints[0], checkpoint: checkpoints[0] };
-  throw new Error("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI.");
+  throw new Error(t("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI."));
 }
 
 // `own` holds what the user typed in the base settings. An empty field keeps the model's own value.

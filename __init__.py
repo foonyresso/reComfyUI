@@ -16,6 +16,8 @@ import folder_paths
 from comfy.cli_args import args
 from server import PromptServer
 
+from . import downloads
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
 TAGS = os.path.join(HERE, "tags")
@@ -162,6 +164,9 @@ async def tags_file(request):
     if name not in tag_files():  # only names from the list, never a path
         raise web.HTTPNotFound()
     return web.FileResponse(os.path.join(TAGS, name), headers=NO_CACHE)
+
+
+downloads.setup(routes, require_own_page)
 
 
 @routes.get("/recomfy/{path:.*}")

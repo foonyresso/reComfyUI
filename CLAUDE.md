@@ -50,18 +50,23 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `comfy/button.js` | The reComfy button in the left sidebar of ComfyUI's own interface: opens the window, or the page in a tab |
 | `web/index.html` | The page |
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
-| `web/css/controls.css` | The toolbar, the left menus and the settings window |
+| `web/css/controls.css` | The toolbar, the left menus, the switches and the buttons of the prompt box |
+| `web/js/settings/`, `web/css/settings/` | The settings window in the middle of the screen: `window.js` (frame and tabs), then one module per tab: `general.js` (autostart; the other switches are `data-key` fields), `interface.js` (language, theme, panels, accent), `lists.js` (which samplers and schedulers are offered), `files.js` (files on the disk with delete, downloads, log) |
+| `web/js/downloads/`, `web/css/notice.css` | `store.js` (asks ComfyUI what is downloaded), `parts.js`, `notice.js` (the card at the right when a needed file is missing) |
+| `downloads/` | Python side of downloads: `catalog.json` (address, size, SHA-256, source and licence of every file that can be got) and the routes. Only catalog addresses are fetched; the log is `reComfyUI/downloads.json` in ComfyUI's user folder |
+| `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
+| `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |
 | `web/css/go.css` | The Create/Stop button |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
-| `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
-| `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
+| `web/js/menus.js` | Left menus (hover peeks, click pins), the logo's restart |
+| `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions) |
-| `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
+| `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The files are not in git: downloaded from the settings or put there by hand. `__init__.py` lists and serves them |
 | `web/js/prompt/collapse.js`, `web/css/collapse.css` | The prompt box folds to two lines and a fading third (height only) at the start, on Create and on a click elsewhere, and opens on a click in it |
 | `web/js/progress.js`, `web/css/progress.css` | Progress: light running along the edge of the prompt box |
 | `web/js/live.js` | Live refresh |
@@ -108,7 +113,8 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 ## Conventions
 
-- Text the user sees is Ukrainian for now; code, comments, docs and commits are English.
+- Text the user sees is written in Ukrainian and translated through `web/js/lang/`: a new string goes into `en.js`
+  too, and a string made in JavaScript goes through `t()`. Code, comments, docs and commits are English.
 - Plain JavaScript modules and Python's standard library: no build step, nothing for the user to install.
 - Everything goes to `main`. No other branches.
 
@@ -116,7 +122,8 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 Works: image with a prompt box that folds while unused, Create/Stop, live preview and progress, automatic model choice, base settings
 (sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
-the logo (a click restarts the page), wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
+the logo (a click restarts the page), wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації"), the settings window (general, interface: Ukrainian or English, dark, black or light
+theme, panels, accent; samplers and schedulers; files), downloads of tag files and the missing-file card.
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
 user folder) or ComfyUI is started with `--disable-auto-launch`.
 
@@ -124,7 +131,7 @@ Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetaile
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
 Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate picture button beside the box (`web/img/icons/`; the other buttons are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
-Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
+Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows
 the real port. Nobody has tried the window by hand on a Mac or on Linux.

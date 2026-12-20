@@ -10,7 +10,7 @@
   clip-path: inset(0 calc(100% - var(--done, 0) * 100%) 0 0);
   transition: clip-path .25s linear;
 }
-#progress::before { box-shadow: inset 0 0 18px 2px rgb(185 164 255 / .6); animation: progress-breathe 1.2s ease-in-out infinite alternate; }
+#progress::before { box-shadow: inset 0 0 18px 2px color-mix(in srgb, var(--accent) 60%, transparent); animation: progress-breathe 1.2s ease-in-out infinite alternate; }
 #progress::after {
   padding: 2px;
   background: var(--gradient);

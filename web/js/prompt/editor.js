@@ -4,6 +4,7 @@ import { changeWeight } from "./weights.js";
 import { highlight } from "./highlight.js";
 import { setupTags } from "./tags.js";
 import { loadWildcards } from "../dynamic.js";
+import { t } from "../lang/index.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, splitButton, negativeButton, gear] = ["form", "editors", "split", "negative", "box-gear"].map($);
@@ -51,11 +52,11 @@ function render(focus = -1) {
     part.dataset.i = i;
     const head = document.createElement("div");
     head.className = "seg-head";
-    const grip = Object.assign(document.createElement("span"), { className: "grip", title: "Перетягни, щоб поміняти місцями" });
+    const grip = Object.assign(document.createElement("span"), { className: "grip", title: t("Перетягни, щоб поміняти місцями") });
     grip.append(icon("grip"));
     grip.addEventListener("pointerdown", () => { part.draggable = true; });
-    const close = Object.assign(document.createElement("button"), { type: "button", title: "Закрити поле" });
-    close.setAttribute("aria-label", "Закрити поле");
+    const close = Object.assign(document.createElement("button"), { type: "button", title: t("Закрити поле") });
+    close.setAttribute("aria-label", t("Закрити поле"));
     close.append(icon("close"));
     close.addEventListener("click", () => animated(() => { segments.splice(i, 1); save(); render(Math.max(0, i - 1)); }));
     head.append(grip, close);
@@ -63,8 +64,8 @@ function render(focus = -1) {
     const mirror = Object.assign(document.createElement("pre"), { className: "mirror" });
     mirror.setAttribute("aria-hidden", "true");
     const box = Object.assign(document.createElement("textarea"), { rows: 1, value: text, spellcheck: false });
-    box.setAttribute("aria-label", negative ? "Негативний промпт" : "Промпт");
-    box.placeholder = negative ? "Чого не має бути? (порожньо — автоматично)" : i ? "Далі…" : "Що намалювати?";
+    box.setAttribute("aria-label", t(negative ? "Негативний промпт" : "Промпт"));
+    box.placeholder = t(negative ? "Чого не має бути? (порожньо — автоматично)" : i ? "Далі…" : "Що намалювати?");
     wrap.append(mirror, box);
     part.append(head, wrap);
     part.addEventListener("dragstart", event => { dragged = i; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", ""); });
@@ -86,7 +87,7 @@ function render(focus = -1) {
   boxes.forEach(paint);
   if (focus >= 0) boxes[Math.min(focus, boxes.length - 1)].focus();
   splitButton.disabled = negative || segments.length >= MAX;
-  splitButton.title = negative ? "Поля є лише у звичайному промпті" : segments.length >= MAX ? "Найбільше чотири поля" : "Додати ще одне поле промпту";
+  splitButton.title = t(negative ? "Поля є лише у звичайному промпті" : segments.length >= MAX ? "Найбільше чотири поля" : "Додати ще одне поле промпту");
   // Heights are set by app.js when it hears an input.
   editors.dispatchEvent(new Event("input"));
 }
@@ -209,8 +210,8 @@ for (const input of document.querySelectorAll("[data-pref]")) {
 
 loadWildcards().then(found => {
   const count = Object.keys(found).length;
-  $("wild-hint").textContent = count ? `Знайдено списків: ${count}.`
-    : "Списків ще немає. Поклади .txt файли (один варіант у рядку) у папку reComfyUI/wildcards в папці користувача ComfyUI.";
+  $("wild-hint").textContent = count ? t("Знайдено списків: {0}.", count)
+    : t("Списків ще немає. Поклади .txt файли (один варіант у рядку) у папку reComfyUI/wildcards в папці користувача ComfyUI.");
 });
 
 setupTags(editors, prefs);

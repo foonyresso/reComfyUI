@@ -1,0 +1,10 @@
+/* The Files tab. */
+:is(#files-here, #files-catalog, #files-log) { margin: 0; padding: 0; list-style: none; font-size: 13px; }
+:is(#files-here, #files-catalog) li { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+:is(#files-here, #files-catalog) li > div { display: flex; flex: 1; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+:is(#files-here, #files-catalog) :is(span, code, a) { color: var(--muted); font-size: 12px; }
+:is(#files-here, #files-catalog) a { color: var(--accent); }
+:is(#files-here, #files-catalog) button { flex: none; padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+:is(#files-here, #files-catalog) button:disabled { opacity: .5; cursor: default; }
+#files-here button.danger:hover { border-color: var(--error); color: var(--error); }
+#files-log li { padding: 2px 0; color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }

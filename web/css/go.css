@@ -14,7 +14,7 @@
   cursor: pointer;
   transition: scale .12s ease, filter .12s ease;
 }
-#go:hover { scale: 1.04; filter: brightness(1.15) drop-shadow(0 0 10px rgb(185 164 255 / .55)); }
+#go:hover { scale: 1.04; filter: brightness(1.15) drop-shadow(0 0 10px color-mix(in srgb, var(--accent) 55%, transparent)); }
 #go:active { scale: .95; }
 #go:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 #go.stop { background-image: url("../img/icons/stop.webp"); }

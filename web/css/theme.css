@@ -1,0 +1,37 @@
+/* The looks chosen in the settings (js/theme.js). Colour variables, and the icons' gradient. */
+:root[data-theme="black"] {
+  --bg: #000;
+  --panel: #0e0f12;
+  --glass: rgb(17 18 22 / .88);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #e9ebf0;
+  --panel: #fff;
+  --glass: rgb(255 255 255 / .86);
+  --line: rgb(0 0 0 / .12);
+  --hover: rgb(0 0 0 / .06);
+  --track: rgb(0 0 0 / .22);
+  --text: #1b1e26;
+  --muted: #5d6270;
+  --accent: #6d4fe0;
+  --error: #c0392b;
+  --negative: #d63a5e;
+  --hl-up: #b4531f;
+  --hl-down: #0e7c8c;
+  --hl-extra: #1e7f45;
+  --tag-copyright: #8a3fc0;
+  --tag-meta: #8a6500;
+  --text-shadow: transparent;
+  --wordmark: #1b1e26;
+}
+/* The opening animation stays dark, with the logo's own colours. */
+:root[data-theme="light"] #splash { --wordmark: #f4f1ec; }
+:root[data-panels="solid"] { --glass: var(--panel); }
+:root[data-accent] {
+  --accent: var(--accent-pick);
+  --gradient: linear-gradient(120deg, color-mix(in srgb, var(--accent) 60%, white), var(--accent));
+}
+/* A picked colour is darkened on white, so that icons and links stay readable. */
+:root[data-accent][data-theme="light"] { --accent: color-mix(in srgb, var(--accent-pick) 62%, black); }
+:root[data-accent] #glow stop, :root[data-theme="light"] #glow stop { stop-color: var(--accent); }
