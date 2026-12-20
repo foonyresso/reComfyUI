@@ -152,6 +152,12 @@ def shape(version, model):
     }
 
 
+def picture_key(url):
+    """The part of a Civitai picture address that names the picture, the same in every answer and every size."""
+    parts = url.split("/")
+    return parts[-3] if len(parts) >= 3 and parts[-2].startswith("width=") else url
+
+
 def shape_image(i):
     """One Civitai picture: the address, the author and reactions (when Civitai sends them), and how it was made."""
     meta = i.get("meta") or {}
@@ -166,6 +172,7 @@ def shape_image(i):
     return {
         "url": i.get("url"), "width": i.get("width"), "height": i.get("height"), "nsfw": i.get("nsfwLevel") or 0,
         "video": i.get("type") == "video", "id": i.get("id"), "user": i.get("username"), "created": i.get("createdAt"),
+        "reactions": bool(i.get("stats")),
         "stats": {k: stats.get(k) for k in ("likeCount", "heartCount", "laughCount", "cryCount", "tippedAmountCount", "commentCount") if stats.get(k)},
         "resources": resources[:20],
         "meta": {k: v for k, v in meta.items() if isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v)) < 8000},
@@ -352,13 +359,19 @@ def setup(routes, require_own_page):
                 own = await ask(session, f"model-versions/{version}")
                 if isinstance(own, dict):
                     result["versionImages"] = [shape_image(i) for i in own.get("images", []) if i.get("url")]
-                others = await ask(session, f"images?modelVersionId={version}&limit=60&sort=Most%20Reactions&period=AllTime")
+                others = await ask(session, f"images?modelVersionId={version}&limit=100&sort=Most%20Reactions&period=AllTime")
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return web.json_response({"error": "network"}, headers=NO_CACHE)
         if own == "key" or others == "key":
             result["error"] = "key"
         elif isinstance(others, dict):
             result["images"] = [shape_image(i) for i in others.get("items", []) if i.get("url")]
+            # The model's own pictures carry no author or reactions; the same pictures are among all the version's pictures.
+            known = {picture_key(i["url"]): i for i in result["images"]}
+            for own_image in result["versionImages"]:
+                same = known.get(picture_key(own_image["url"]))
+                if same:
+                    own_image.update({k: same[k] for k in ("id", "user", "created", "stats", "reactions") if k in same})
         if not result.get("error"):
             write_json(cached, result)
         return web.json_response(result, headers=NO_CACHE)

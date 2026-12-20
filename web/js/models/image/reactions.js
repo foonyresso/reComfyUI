@@ -7,7 +7,7 @@ const SOMETIMES = [["laughCount", "😂"], ["cryCount", "😢"], ["commentCount"
 const compact = new Intl.NumberFormat(locale, { notation: "compact", maximumFractionDigits: 1 });
 
 export function reactionsBar(image) {
-  if (!image.user && !image.stats) return null; // a picture that is not from Civitai's gallery has none
+  if (!image.reactions) return null; // Civitai sent no reactions for this picture: no zeros made up
   const entries = [...ALWAYS, ...SOMETIMES.filter(([key]) => image.stats?.[key])];
   const bar = document.createElement("div");
   bar.className = "image-reactions";
