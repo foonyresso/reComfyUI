@@ -371,20 +371,6 @@ def setup(routes, require_own_page):
         if local and (answer.get("error") or not answer.get("found")):
             answer = local  # Civitai could not help: the picture beside the model is still something
         return web.json_response(answer, headers=NO_CACHE)
-        try:
-            async with aiohttp.ClientSession() as session:
-                version = await ask(session, f"model-versions/by-hash/{digest}")
-                if version == "key":
-                    return web.json_response({"error": "key"}, headers=NO_CACHE)
-                if version is None:
-                    answer = {"found": False}
-                else:
-                    model = await ask(session, f"models/{version.get('modelId')}")
-                    answer = shape(version, None if model == "key" else model)
-        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
-            return web.json_response({"error": "network"}, headers=NO_CACHE)
-        write_json(cached, answer)
-        return web.json_response(answer, headers=NO_CACHE)
 
 
 from . import covers  # noqa: E402  (it uses the helpers above)
