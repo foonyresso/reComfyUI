@@ -30,14 +30,20 @@ def gpu():
 
 
 def gpu_load():
-    """GPU load in percent from nvidia-smi, or None."""
+    """{"load": percent, "temp": degrees C} from one nvidia-smi call, or None. Either value may be missing."""
     if not SMI:
         return None
     try:
-        out = subprocess.run([SMI, "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "-i", "0"],
+        out = subprocess.run([SMI, "--query-gpu=utilization.gpu,temperature.gpu", "--format=csv,noheader,nounits", "-i", "0"],
                              capture_output=True, text=True, timeout=3).stdout
-        return float(out.strip().splitlines()[0])
-    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        found = {}
+        for key, value in zip(("load", "temp"), out.strip().splitlines()[0].split(",")):
+            try:
+                found[key] = float(value)
+            except ValueError:
+                pass  # "[N/A]"
+        return found or None
+    except (OSError, IndexError, subprocess.SubprocessError):
         return None
 
 
