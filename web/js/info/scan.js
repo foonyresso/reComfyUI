@@ -1,6 +1,7 @@
-// The "analysing" effect: small green code rains over the picture while a line reads it from top to bottom and leaves a green hologram behind it. Canvas only, so it stays cheap.
+// The "analysing" effect: small green code lights up in place (letters do not move) while a line reads it from top to bottom and leaves a green hologram behind it. Canvas only, so it stays cheap.
 const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF<>/{}[]=+*";
 const CELL = 9;
+const DENSITY = 0.45; // the share of places that carry a letter
 const lines = 3; // a dark line every few pixels, as on a hologram
 const glyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
@@ -22,16 +23,14 @@ export function scan(rect, ms = 1200) {
   ctx.font = `${CELL}px monospace`;
   ctx.textBaseline = "top";
   const { width, height } = rect;
-  // Each column: where it starts, how fast it falls, how long its tail is, and its own letters.
-  // Two streams in every column, so the code is dense.
-  const columns = Array.from({ length: Math.ceil(width / CELL) * 2 }, (_, i) => {
-    const tail = 12 + Math.floor(Math.random() * 16);
-    return { x: (i >> 1) * CELL, offset: Math.random() * (height + tail * CELL), speed: 180 + Math.random() * 260, tail,
-      letters: Array.from({ length: tail }, glyph) };
-  });
+  // Letters stand still. Each lights up where the line has been, and now and then turns into another letter.
+  const cells = [];
+  const cols = Math.ceil(width / CELL), rows = Math.ceil(height / CELL);
+  for (let r = 0; r < rows; r++)
+    for (let c = 0; c < cols; c++)
+      if (Math.random() < DENSITY) cells.push({ x: c * CELL, y: r * CELL, letter: glyph(), flash: 0, change: 0, off: 0, ready: false });
   const started = performance.now();
   let frame = 0;
-  let lastShuffle = 0;
 
   const draw = now => {
     const spent = now - started;
@@ -48,11 +47,6 @@ export function scan(rect, ms = 1200) {
     ctx.fillStyle = "rgb(0 15 5 / .38)";
     for (let y = 0; y < line; y += lines) ctx.fillRect(0, y, width, 1);
 
-    // The code: the first letter is the brightest, the next ones are dimmer and fade out.
-    if (now - lastShuffle > 90) {
-      lastShuffle = now;
-      for (const column of columns) column.letters[Math.floor(Math.random() * column.tail)] = glyph();
-    }
     // The code runs only over what the line has already read.
     ctx.save();
     ctx.beginPath();
@@ -60,16 +54,25 @@ export function scan(rect, ms = 1200) {
     ctx.clip();
     ctx.shadowColor = "rgb(0 40 25 / .9)"; // a dark halo, so the code reads on a light picture too
     ctx.shadowBlur = 4;
-    for (const column of columns) {
-      const cycle = height + column.tail * CELL;
-      const head = (column.offset + spent / 1000 * column.speed) % cycle;
-      for (let k = 0; k < column.tail; k++) {
-        const y = head - k * CELL;
-        if (y < -CELL || y > height) continue;
-        if (k === 0) ctx.fillStyle = "rgb(235 255 240)";
-        else ctx.fillStyle = `rgb(70 255 150 / ${(1 - k / column.tail) ** 1.1})`;
-        ctx.fillText(column.letters[k], column.x, y);
+    for (const cell of cells) {
+      if (cell.y > line) continue;
+      if (!cell.ready) { // first light a moment after the line passes
+        cell.ready = true;
+        cell.flash = now + Math.random() * 250;
+        cell.change = cell.flash + 200 + Math.random() * 900;
       }
+      if (now < cell.flash) continue;
+      if (now >= cell.change) {
+        cell.letter = glyph();
+        cell.flash = now;
+        cell.change = now + 200 + Math.random() * 1000;
+        // some places go dark for a while, so the picture keeps flickering
+        cell.off = Math.random() < .25 ? now + 150 + Math.random() * 500 : 0;
+      }
+      if (now < cell.off) continue;
+      const fresh = Math.max(0, 1 - (now - cell.flash) / 350); // just changed: white, then green
+      ctx.fillStyle = fresh > .4 ? `rgb(235 255 240 / ${.7 + fresh * .3})` : `rgb(70 255 150 / ${(.55 + fresh * .5).toFixed(2)})`;
+      ctx.fillText(cell.letter, cell.x, cell.y);
     }
     ctx.restore();
 
