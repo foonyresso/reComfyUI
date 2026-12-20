@@ -30,6 +30,7 @@
 #toolbar button:disabled, #toolbar a:not([href]) { opacity: .35; cursor: default; }
 #toolbar [aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
 #toolbar svg { opacity: .78; }
+#toolbar [data-done] svg { stroke: var(--hl-extra); opacity: 1; }
 #toolbar hr { flex: none; width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--line); }
 #toolbar #zoom { width: 44px; font-size: 12px; font-variant-numeric: tabular-nums; }
 /* Editing tools work only in i2i; t2i has just the hand and the zoom. */

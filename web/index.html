@@ -101,6 +101,7 @@
     <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15.500 4.500L20 9l-4.500 4.500M20 9H9.500a5.500 5.500 0 0 0 0 11H13"/></symbol>
     <symbol id="i-full" viewBox="0 0 24 24"><image href="img/icons/fit-full.png" width="24" height="24"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><image href="img/icons/fit.png" width="24" height="24"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6a2.500 2.500 0 0 0-2.500-2.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><image href="img/icons/save.png" width="24" height="24"/></symbol>
     <symbol id="i-open" viewBox="0 0 24 24"><image href="img/icons/open.png" width="24" height="24"/></symbol>
     <symbol id="i-base" viewBox="0 0 24 24"><image href="img/icons/base.png" width="24" height="24"/></symbol>
@@ -259,7 +260,8 @@
     <hr>
     <button type="button" id="info" title="Інформація про картинку" aria-label="Інформація про картинку" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
     <a data-image download title="Зберегти" aria-label="Зберегти"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg></a>
-    <a data-image target="_blank" title="Відкрити в повному розмірі" aria-label="Відкрити в повному розмірі"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a>
+    <a id="copy" data-image title="Копіювати картинку" aria-label="Копіювати картинку"><svg class="icon" aria-hidden="true"><use href="#i-copy"/></svg></a>
+    <a id="reveal" data-image title="Показати у папці" aria-label="Показати у папці"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a>
   </nav>
 
   <div id="corner">
@@ -489,6 +491,8 @@
   <script type="module" src="js/prompt/collapse.js"></script>
   <script type="module" src="js/canvas.js"></script>
   <script type="module" src="js/toolbar.js"></script>
+  <script type="module" src="js/reveal.js"></script>
+  <script type="module" src="js/copyimage.js"></script>
   <script type="module" src="js/editor/index.js"></script>
   <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/scripts.js"></script>
