@@ -19,7 +19,8 @@ export function closeInfo() {
 
 async function metaOf(src) {
   try {
-    const response = await fetch(src);
+    // Fresh from the disk: the browser may hold the copy from before the generation time was written into the file.
+    const response = await fetch(src, { cache: "no-store" });
     return await readMeta(await response.arrayBuffer());
   } catch { return null; }
 }
