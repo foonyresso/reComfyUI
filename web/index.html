@@ -283,9 +283,8 @@
         <label class="toggle">Увімкнути<input type="checkbox" role="switch" data-key="hiresOn"></label>
         <fieldset class="hires-fields" disabled>
           <label class="wide">Апскейлер<select data-key="hiresUpscaler"><option value="Latent">Latent</option></select></label>
-          <label class="wide">Збільшення
-            <input type="number" data-key="hiresScale" min="1" max="4" step="0.1" placeholder="2">
-          </label>
+          <label>Збільшення<input type="number" data-key="hiresScale" min="1" max="4" step="0.1" placeholder="2"></label>
+          <div class="hires-final">Кінцевий розмір<output id="hires-final"></output></div>
           <label>Кроки<input type="number" data-key="hiresSteps" placeholder="Авто" min="1" max="150"></label>
           <label>Denoise<input type="number" data-key="hiresDenoise" placeholder="0.5" min="0.01" max="1" step="0.05"></label>
           <label>CFG<input type="number" data-key="hiresCfg" placeholder="Авто" min="0" max="30" step="0.1"></label>

@@ -102,6 +102,7 @@ export default {
   "Увімкнути": "Enable",
   "Апскейлер": "Upscaler",
   "Збільшення": "Upscale by",
+  "Кінцевий розмір": "Final size",
   "Що шукати": "What to find",
   "Обличчя": "Face",
   "Руки": "Hands",
