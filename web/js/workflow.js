@@ -54,14 +54,21 @@ async function findModel(chosen, tagLoras = []) {
   throw new Error(t("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI."));
 }
 
+async function knowsInput(node, input) {
+  const spec = (await (await fetch(`/object_info/${node}`)).json())[node]?.input ?? {};
+  return input in (spec.required ?? {}) || input in (spec.optional ?? {});
+}
+
 // Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
 // it does not know the node yet, and then the plain PNG saving is used.
 async function saveNode(own, images) {
   const prefix = "reComfyUI/img";
   if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: prefix } };
   const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 80)));
-  return { class_type: "ReComfySave", inputs: { images, filename_prefix: prefix,
-    format: own.format || "webp", quality, metadata: own.metadata ?? true } };
+  const inputs = { images, filename_prefix: prefix, format: own.format || "webp", quality, metadata: own.metadata ?? true };
+  // The author is only sent when the running node knows it (ComfyUI has not been restarted since the update otherwise).
+  if (own.author?.trim() && await knowsInput("ReComfySave", "author")) inputs.author = own.author.trim();
+  return { class_type: "ReComfySave", inputs };
 }
 
 // `own` holds what the user typed in the base settings. An empty field keeps the model's own value.

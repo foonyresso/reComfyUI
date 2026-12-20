@@ -68,3 +68,5 @@
 .info-card summary.group-head { cursor: pointer; }
 .info-card .plain > .group-head { cursor: default; padding-left: 0; }
 .info-card .plain .text { margin-left: 0; }
+.info-card .note { flex: none; margin: 0; padding: 8px 16px; border-top: 1px solid var(--line); color: var(--hl-extra); font-size: 12px; }
+.info-card .group.info .row { grid-template-columns: minmax(110px, max-content) 1fr; }

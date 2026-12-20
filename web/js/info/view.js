@@ -25,7 +25,7 @@ async function load(blob) {
   side.replaceChildren(Object.assign(document.createElement("p"), { className: "hint", textContent: t("Читаю…") }));
   const meta = await readMeta(await blob.arrayBuffer()).catch(() => null);
   if (mine !== token) return;
-  side.replaceChildren(createPanel(meta, { onSend: (data, whole) => { sendToGenerator(data); if (whole) dispatchEvent(new CustomEvent("recomfy:view", { detail: "generate" })); } }));
+  side.replaceChildren(createPanel(meta, { onSend: (data, whole) => { const said = sendToGenerator(data); if (whole) dispatchEvent(new CustomEvent("recomfy:view", { detail: "generate" })); return said; } }));
 }
 
 const target = {

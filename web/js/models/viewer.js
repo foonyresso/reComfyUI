@@ -56,12 +56,13 @@ function render() {
     onClose: close,
     // The arrows and buttons of the card put things into the generator, which lives on the first tab.
     onSend: (parts, whole) => {
-      sendToGenerator(parts);
+      const said = sendToGenerator(parts);
       if (whole) {
         document.getElementById("model-card").close();
         close();
         dispatchEvent(new CustomEvent("recomfy:view", { detail: "generate" }));
       }
+      return said;
     },
   });
   // Civitai's own blocks above, then the shared card (prompt, negative, settings) that PNG Info uses.

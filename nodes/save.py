@@ -3,6 +3,7 @@
 ComfyUI's own SaveImage only writes PNG. JPEG and WebP get the same text as the Stable Diffusion WebUI (A1111)
 puts in the EXIF "UserComment", so other programs can read it. PNG gets it as the "parameters" text chunk.
 """
+import datetime
 import hashlib
 import json
 import os
@@ -12,6 +13,8 @@ from PIL import Image
 from PIL.PngImagePlugin import PngInfo
 
 import folder_paths
+
+from ..updates import local_version
 
 FORMATS = ["webp", "jpeg", "png"]
 EXTENSIONS = {"webp": "webp", "jpeg": "jpg", "png": "png"}
@@ -148,8 +151,10 @@ def adetailer_values(prompt, first):
     return values
 
 
-def parameters(prompt):
-    """The settings as A1111 writes them: prompt, "Negative prompt:" and a line of values."""
+def parameters(prompt, author=""):
+    """The settings as A1111 writes them: prompt, "Negative prompt:" and a line of values.
+    At the end: when it was made, who by (the nickname from the settings), and the program ("Version" is the key the
+    other interfaces use for theirs, so a reader tells them apart)."""
     for node in (prompt or {}).values():
         if node.get("class_type") != "KSampler":
             continue
@@ -175,6 +180,10 @@ def parameters(prompt):
                 values += f', Lora hashes: "{hashed}"'
         values += hires_values(prompt, s, size)
         values += adetailer_values(prompt, s)
+        values += f", Created: {datetime.datetime.now():%Y-%m-%d %H:%M:%S}"
+        if author.strip():
+            values += f", Author: {quoted(author.strip())}"
+        values += f", Version: reComfyUI {local_version() or ''}".rstrip()
         lines.append(values)
         return "\n".join(lines)
     return ""
@@ -206,14 +215,15 @@ class ReComfySave:
                 "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
             },
+            "optional": {"author": ("STRING", {"default": ""})},
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    def save(self, images, filename_prefix, format, quality, metadata, prompt=None, extra_pnginfo=None):
+    def save(self, images, filename_prefix, format, quality, metadata, author="", prompt=None, extra_pnginfo=None):
         output = folder_paths.get_output_directory()
         folder, name, counter, subfolder, _ = folder_paths.get_save_image_path(
             filename_prefix, output, images[0].shape[1], images[0].shape[0])
-        text = parameters(prompt) if metadata else ""
+        text = parameters(prompt, author) if metadata else ""
         results = []
         for tensor in images:
             image = Image.fromarray(np.clip(255.0 * tensor.cpu().numpy(), 0, 255).astype(np.uint8))

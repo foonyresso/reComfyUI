@@ -441,4 +441,10 @@ export default {
   "{0} ще не скачано. Поки працює {1}.": "{0} is not downloaded yet. {1} is used for now.",
   "{0} ще не скачано. Без неї цей прохід пропускається.": "{0} is not downloaded yet. Without it this pass is skipped.",
   "Метадані": "Metadata",
+  "Створено": "Created",
+  "Автор (нікнейм у файлі)": "Author (nickname in the file)",
+  "Не вказано": "Not set",
+  "Немає на цьому комп'ютері: {0}. Відкриваю сторінку, де його можна взяти.": "{0} is not on this computer. Opening the page where it can be got.",
+  "Додано в набір моделей: {0}": "Added to the model set: {0}",
+  "Немає на цьому комп'ютері: {0}. Стрілка біля самого рядка відкриє сторінку.": "Not on this computer: {0}. The arrow on its own row opens its page.",
 };

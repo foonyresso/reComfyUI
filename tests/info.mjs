@@ -26,7 +26,8 @@ for (const file of [png(text("parameters", a1111)), png(ztxt("parameters", a1111
   assert.equal(meta.source, "A1111");
   assert.equal(meta.positive, "1girl, (red:1.2)\nsecond line");
   assert.equal(meta.negative, "bad hands, blurry");
-  assert.deepEqual(meta.settings, { model: "foo", sampler: "Euler a", scheduler: "Karras", steps: 28, cfg: 6.5, seed: 123, width: 832, height: 1216, loras: "a: 1, b: 2" });
+  assert.deepEqual(meta.settings, { model: "foo", sampler: "Euler a", scheduler: "Karras", steps: 28, cfg: 6.5, seed: 123, width: 832, height: 1216 });
+  assert.deepEqual(meta.loras, [{ name: "a", hash: "1" }, { name: "b", hash: "2" }]);
 }
 
 // ComfyUI graph plus our own chunk
@@ -64,13 +65,14 @@ const tiffOf = entries => { // little endian, one table, values after it
   return Buffer.concat([top, ...rows, Buffer.alloc(4), ...parts]);
 };
 const comment = Buffer.concat([Buffer.from("UNICODE\0"), Buffer.from(a1111, "utf16le")]);
-const exifJpeg = tiffOf([[0x9286, 1, comment]]);
+const exifJpeg = tiffOf([[0x010e, 2, Buffer.from("recomfy_time:12.5\0")], [0x9286, 1, comment]]);
 const app1 = Buffer.concat([Buffer.from("Exif\0\0"), exifJpeg]);
 const len = Buffer.alloc(2); len.writeUInt16BE(app1.length + 2);
 const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1]), len, app1, Buffer.from([0xff, 0xd9])]);
 meta = await readMeta(buffer(jpg));
 assert.equal(meta.positive, "1girl, (red:1.2)\nsecond line");
 assert.equal(meta.settings.steps, 28);
+assert.equal(meta.settings.time, "12.5 s");
 const tags = tiffOf([[0x010f, 2, Buffer.from("prompt:" + JSON.stringify(graph) + "\0")]]);
 const riff = Buffer.alloc(12); riff.write("RIFF"); riff.write("WEBP", 8);
 const exifChunk = Buffer.concat([Buffer.from("EXIF"), Buffer.from(new Uint32Array([tags.length]).buffer), tags, tags.length & 1 ? Buffer.alloc(1) : Buffer.alloc(0)]);
@@ -91,8 +93,20 @@ assert.equal(await readMeta(buffer(Buffer.from([0xff, 0xd8, 0xff, 0xd9]))), null
   const { buildGroups } = await import("../web/js/info/groups.js");
   const g = buildGroups({ positive: "p", negative: "", settings: { steps: 8, width: 64, height: 32, modelHash: "x" },
     extra: { "Hires steps": "5", "ADetailer model": "face", Foo: "1" } });
-  assert.deepEqual(g.map(x => x.id), ["prompt", "main", "models", "hires", "adetailer", "other"]);
+  assert.deepEqual(g.map(x => x.id), ["prompt", "main", "hires", "adetailer", "other"]);
   assert.deepEqual(g[1].send, { settings: { steps: 8, width: 64, height: 32 } });
-  assert.equal(g[2].send, undefined);
+  const { interfaceOf } = await import("../web/js/info/groups.js");
+  assert.equal(interfaceOf("neo-2.32"), "Forge Neo 2.32");
+  assert.equal(interfaceOf("reComfyUI 1.2.3"), "reComfyUI 1.2.3");
+  assert.equal(interfaceOf("", "ComfyUI"), "ComfyUI");
+  // Models: each LoRA on its own row, no hashes; "made" group is shown only, without anything to send
+  const m2 = buildGroups({ positive: "", negative: "", settings: { model: "m", modelHash: "abc", created: "2026-01-02 03:04:05", time: "9 s", author: "me", version: "neo-2.32" },
+    loras: [{ name: "L1", hash: "h1" }, { name: "L2", hash: "h2" }] });
+  const models = m2.find(x => x.id === "models");
+  assert.deepEqual(models.items.map(i => i.value), ["m", "L1", "L2"]);
+  assert.equal(models.send.pull.length, 3);
+  const made = m2.find(x => x.id === "made");
+  assert.equal(made.send, undefined);
+  assert.deepEqual(made.items.map(i => i.value), ["Forge Neo 2.32", "2026-01-02 03:04:05", "9 s", "me"]);
 }
 console.log("info: ok");

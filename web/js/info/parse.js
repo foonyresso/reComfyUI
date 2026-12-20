@@ -44,6 +44,9 @@ export async function pngText(buffer) {
   return out;
 }
 
+// A file name without its folder and extension, as A1111 writes model and LoRA names.
+export const stem = name => String(name).split(/[\\/]/).pop().replace(/\.(safetensors|ckpt|pt|pth|bin|gguf)$/i, "");
+
 const json = text => { try { return JSON.parse(text); } catch { return null; } };
 
 // ComfyUI's "prompt" chunk: follow the sampler back to its two text nodes.
@@ -74,9 +77,8 @@ function fromGraph(graph) {
   if (vae) settings.vae = vae.inputs.vae_name;
   const skip = nodes.find(n => "stop_at_clip_layer" in n.inputs);
   if (skip) settings.clipSkip = -skip.inputs.stop_at_clip_layer;
-  const loras = nodes.filter(n => typeof n.inputs.lora_name === "string").map(n => n.inputs.lora_name);
-  if (loras.length) settings.loras = loras.join(", ");
-  return { positive: text(i.positive), negative: text(i.negative), settings };
+  const loras = nodes.filter(n => typeof n.inputs.lora_name === "string").map(n => ({ name: stem(n.inputs.lora_name) }));
+  return { positive: text(i.positive), negative: text(i.negative), settings, loras };
 }
 
 // "Steps: 20, Sampler: Euler a, Model: x, Lora hashes: "a: 1, b: 2"" -> pairs, honouring quotes.
@@ -102,15 +104,20 @@ function fromParameters(text) {
   const settings = {
     model: found.Model, sampler: found.Sampler, scheduler: found["Schedule type"], steps: found.Steps && Number(found.Steps),
     cfg: found["CFG scale"] && Number(found["CFG scale"]), seed: found.Seed && Number(found.Seed),
-    width: width || undefined, height: height || undefined, loras: found["Lora hashes"],
-    modelHash: found["Model hash"], vae: found.VAE, vaeHash: found["VAE hash"], denoise: found["Denoising strength"],
+    width: width || undefined, height: height || undefined,
+    created: found.Created, author: found.Author, modelHash: found["Model hash"], vae: found.VAE, vaeHash: found["VAE hash"], denoise: found["Denoising strength"],
     clipSkip: found["Clip skip"], version: found.Version,
   };
   // Everything else in the line is kept and shown as it is.
-  const known = new Set(["Steps", "Sampler", "Schedule type", "CFG scale", "Seed", "Size", "Model", "Lora hashes", "Model hash",
+  // "Lora hashes" is "name: hash, name: hash": each LoRA on its own, with the hash kept only for finding it online.
+  const loras = (found["Lora hashes"] ?? "").split(/,\s*/).filter(Boolean).map(pair => {
+    const at = pair.lastIndexOf(": ");
+    return at < 0 ? { name: pair } : { name: pair.slice(0, at), hash: pair.slice(at + 2) };
+  });
+  const known = new Set(["Created", "Author", "Steps", "Sampler", "Schedule type", "CFG scale", "Seed", "Size", "Model", "Lora hashes", "Model hash",
     "VAE", "VAE hash", "Denoising strength", "Clip skip", "Version"]);
   const extra = Object.fromEntries(Object.entries(found).filter(([key]) => !known.has(key)));
-  return { positive, negative, settings, extra };
+  return { positive, negative, settings, extra, loras };
 }
 
 const clean = settings => Object.fromEntries(Object.entries(settings)

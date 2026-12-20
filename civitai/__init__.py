@@ -350,6 +350,22 @@ def setup(routes, require_own_page):
         digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
         return web.json_response({"ok": bool(digest)}, headers=NO_CACHE)
 
+    @routes.get("/recomfy/api/civitai/byhash")
+    async def by_hash(request):
+        """Where a model that is not on this computer lives on Civitai, found by the short hash a picture carries:
+        {"found": true, "modelId", "versionId"} or {"found": false}."""
+        digest = request.query.get("hash", "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{8,64}", digest):
+            raise web.HTTPBadRequest()
+        try:
+            async with aiohttp.ClientSession() as session:
+                version = await ask(session, f"model-versions/by-hash/{digest[:10] if len(digest) < 64 else digest}")
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"found": False, "error": "network"}, headers=NO_CACHE)
+        if not isinstance(version, dict):
+            return web.json_response({"found": False}, headers=NO_CACHE)
+        return web.json_response({"found": True, "modelId": version.get("modelId"), "versionId": version.get("id")}, headers=NO_CACHE)
+
     @routes.get("/recomfy/api/civitai/gallery")
     async def gallery(request):
         """The pictures of a model version: {"versionImages": the ones its author put on the model, in his order,

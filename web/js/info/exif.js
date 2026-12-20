@@ -28,7 +28,7 @@ function tiff(bytes, out) {
   };
   walk(u32(4), 0);
   for (const [kind, text] of strings) {
-    const tagged = text.match(/^(prompt|workflow|recomfy):([\s\S]*)$/);
+    const tagged = text.match(/^(prompt|workflow|recomfy_time|recomfy):([\s\S]*)$/);
     if (tagged) out[tagged[1]] = tagged[2];
     else if (kind === "comment" || /Steps: /.test(text)) out.parameters ??= text;
   }

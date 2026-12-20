@@ -40,25 +40,26 @@ function copyButton(text) {
 }
 
 // The arrow: puts this part into the generator. Dimmed when the generator has nowhere to put it yet.
-function sendButton(parts, onSend, title) {
-  const node = iconButton("send", parts ? title : t("Поки нема куди передати"), button => {
-    onSend(parts, false);
+function sendButton(parts, onSend, tell, title) {
+  const node = iconButton("send", parts ? title : t("Поки нема куди передати"), async button => {
     button.classList.add("done");
     setTimeout(() => button.classList.remove("done"), 1000);
+    const said = await onSend(parts, false); // a line about what happened, when there is one
+    if (said) tell(said);
   }, "send");
   node.disabled = !parts || !onSend;
   return node;
 }
 
 // A spoiler: closed until the user opens it.
-function group(g, onSend) {
-  const box = el(g.open ? "section" : "details", g.open ? "group plain" : "group");
+function group(g, onSend, tell) {
+  const box = el(g.open ? "section" : "details", `${g.open ? "group plain" : "group"}${g.info ? " info" : ""}`);
   const head = el(g.open ? "div" : "summary", "group-head");
   head.append(el("h3", "", g.title));
   const tools = el("span", "tools");
   tools.addEventListener("click", event => event.preventDefault()); // buttons do not open or close a spoiler
   if (g.text) tools.append(copyButton(() => g.text));
-  tools.append(sendButton(g.send, onSend, t("Передати в генератор")));
+  if (!g.info) tools.append(sendButton(g.send, onSend, tell, t("Передати в генератор")));
   head.append(tools);
   box.append(head);
   if (g.text) box.append(el("p", "text", g.text));
@@ -66,7 +67,8 @@ function group(g, onSend) {
     const grid = el("div", "rows");
     for (const row of g.items) {
       const line = el("div", "row");
-      line.append(el("span", "name", row.name), el("span", "value", row.value), sendButton(row.send, onSend, t("Передати в генератор")));
+      line.append(el("span", "name", row.name), el("span", "value", row.value));
+      if (!g.info) line.append(sendButton(row.send, onSend, tell, t("Передати в генератор")));
       grid.append(line);
     }
     box.append(grid);
@@ -96,8 +98,20 @@ export function createPanel(meta, { onClose, onSend } = {}) {
     panel.append(body);
     return panel;
   }
-  for (const g of buildGroups(meta, t)) body.append(group(g, onSend));
-  panel.append(body);
+  // One line under the list for what a send did ("added to the set", "not on this computer").
+  const note = el("p", "note");
+  note.hidden = true;
+  let hide = 0;
+  const tell = text => {
+    note.textContent = text;
+    note.hidden = false;
+    clearTimeout(hide);
+    hide = setTimeout(() => { note.hidden = true; }, 7000);
+  };
+  const groups = buildGroups(meta, t);
+  for (const g of groups.filter(g => !g.info)) body.append(group(g, onSend, tell));
+  for (const g of groups.filter(g => g.info)) body.append(group(g, onSend, tell));
+  panel.append(body, note);
 
   const bar = el("div", "info-bar");
   const copyAll = button("", async node => {
@@ -110,8 +124,9 @@ export function createPanel(meta, { onClose, onSend } = {}) {
   bar.append(copyAll);
   if (onSend) {
     const { positive, negative, settings } = meta;
-    bar.append(button(t("Без промпту"), () => onSend({ settings }, true)),
-      button(t("Передати все"), () => onSend({ positive, negative, settings }, true), "primary"));
+    const pull = groups.find(g => g.id === "models")?.send?.pull; // the files are taken into the Models tab too
+    bar.append(button(t("Без промпту"), () => onSend({ settings, pull }, true)),
+      button(t("Передати все"), () => onSend({ positive, negative, settings, pull }, true), "primary"));
   }
   panel.append(bar);
   return panel;

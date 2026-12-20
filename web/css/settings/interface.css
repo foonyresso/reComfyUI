@@ -1,6 +1,7 @@
 /* The Interface tab. */
 #settings .row { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 0; font-size: 13px; }
 #settings .row select { width: 200px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+#settings .row input:is([type="text"], [type="number"]) { width: 200px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
 #look-accents { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: 8px; }
 #look-accents button { width: 24px; height: 24px; padding: 0; border: 1px solid var(--line); border-radius: 50%; cursor: pointer; }
 #look-accents button[value=""] { background: linear-gradient(120deg, #8ee7f2, #b9a4ff 55%, #ffc3a8); }
