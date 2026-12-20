@@ -167,7 +167,7 @@ export default {
   "Перетягни, щоб поміняти місцями": "Drag to reorder",
   "Закрити поле": "Close field",
   "Промпт": "Prompt",
-  "Чого не має бути? (порожньо — автоматично)": "What should not be there? (empty means automatic)",
+  "Чого не має бути? (порожньо — нічого не додається)": "What should not be there? (empty means nothing is added)",
   "Далі…": "Then…",
   "Що намалювати?": "What to draw?",
   "Поля є лише у звичайному промпті": "Only the normal prompt has several fields",

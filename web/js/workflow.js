@@ -8,18 +8,15 @@ export const SIZE = 1024;
 // Model files that come without a text encoder and VAE. First match wins.
 const FAMILIES = [
   { match: /anima.*turbo/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
-    steps: 8, cfg: 1.4, sampler: "euler_ancestral", scheduler: "beta",
-    negative: "worst quality, low quality, blurry, jpeg artifacts" },
+    steps: 8, cfg: 1.4, sampler: "euler_ancestral", scheduler: "beta" },
   { match: /anima/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
-    steps: 30, cfg: 4, sampler: "er_sde", scheduler: "beta",
-    negative: "worst quality, low quality, blurry, jpeg artifacts" },
+    steps: 30, cfg: 4, sampler: "er_sde", scheduler: "beta" },
   { match: /z.?image|zturbo/i, clip: /qwen_?3_4b.*safetensors/i, clipType: "lumina2", vae: /flux1ae|z-image|^ae\./i,
-    steps: 9, cfg: 1, sampler: "euler", scheduler: "beta", negative: "" },
+    steps: 9, cfg: 1, sampler: "euler", scheduler: "beta" },
 ];
 
 // Regular all-in-one checkpoints.
-const CHECKPOINT = { steps: 25, cfg: 6, sampler: "euler_ancestral", scheduler: "normal",
-  negative: "worst quality, low quality, blurry, jpeg artifacts" };
+const CHECKPOINT = { steps: 25, cfg: 6, sampler: "euler_ancestral", scheduler: "normal" };
 
 export async function options(node, input) {
   const response = await fetch(`/object_info/${node}`);
@@ -89,7 +86,7 @@ export async function buildWorkflow(prompt, own = {}) {
     [model, clip] = [[`lora${i}`, 0], [`lora${i}`, 1]];
   });
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
-  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: own.negative || m.negative } };
+  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: own.negative ?? "" } };
   graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
     inputs: { width: number("width", SIZE), height: number("height", SIZE), batch_size: 1 } };
   graph.sampler = { class_type: "KSampler", inputs: {

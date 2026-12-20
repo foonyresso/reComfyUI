@@ -68,7 +68,7 @@ function render(focus = -1) {
     mirror.setAttribute("aria-hidden", "true");
     const box = Object.assign(document.createElement("textarea"), { rows: 1, value: text, spellcheck: false });
     box.setAttribute("aria-label", t(negative ? "Негативний промпт" : "Промпт"));
-    box.placeholder = t(negative ? "Чого не має бути? (порожньо — автоматично)" : i ? "Далі…" : "Що намалювати?");
+    box.placeholder = t(negative ? "Чого не має бути? (порожньо — нічого не додається)" : i ? "Далі…" : "Що намалювати?");
     wrap.append(mirror, box);
     part.append(head, wrap);
     part.addEventListener("dragstart", event => { dragged = i; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", ""); });
