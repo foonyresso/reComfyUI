@@ -36,6 +36,8 @@ export default {
   "Редагування": "Editing",
   "Масштаб: 100% або вмістити": "Zoom: 100% or fit",
   "Вмістити": "Fit",
+  "Повний розмір (100%)": "Full size (100%)",
+  "Повний розмір": "Full size",
   "Рука (ще не працює)": "Hand (not working yet)",
   "Рука": "Hand",
   "Трансформація (ще не працює)": "Transform (not working yet)",
