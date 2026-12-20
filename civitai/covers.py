@@ -46,7 +46,7 @@ def scan():
 
 def cover_address(version):
     first = next((i for i in version.get("images", []) if i.get("type", "image") == "image" and i.get("url")), None)
-    return re.sub(r"width=\d+", "width=1024", first["url"]) if first else None
+    return re.sub(r"width=\d+|original=true", "width=1024", first["url"]) if first else None
 
 
 async def fetch_cover(session, kind, name, replace):

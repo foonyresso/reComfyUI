@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import os
+import re
 import threading
 import time
 from urllib.parse import quote
@@ -153,9 +154,9 @@ def shape(version, model):
 
 
 def picture_key(url):
-    """The part of a Civitai picture address that names the picture, the same in every answer and every size."""
-    parts = url.split("/")
-    return parts[-3] if len(parts) >= 3 and parts[-2].startswith("width=") else url
+    """The uuid in a Civitai picture address, which names the picture in every answer, size and file name."""
+    found = re.search(r"/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})/", url)
+    return found.group(1) if found else url
 
 
 def shape_image(i):
@@ -350,7 +351,7 @@ def setup(routes, require_own_page):
         version = request.query.get("version", "")
         if not version.isdigit():
             raise web.HTTPBadRequest()
-        cached = os.path.join(CACHE, f"pictures-{version}.json")
+        cached = os.path.join(CACHE, f"pictures2-{version}.json")
         if os.path.isfile(cached) and time.time() - os.path.getmtime(cached) < 86400:
             return web.json_response(read_json(cached, {}), headers=NO_CACHE)
         result = {"versionImages": [], "images": []}
@@ -359,7 +360,7 @@ def setup(routes, require_own_page):
                 own = await ask(session, f"model-versions/{version}")
                 if isinstance(own, dict):
                     result["versionImages"] = [shape_image(i) for i in own.get("images", []) if i.get("url")]
-                others = await ask(session, f"images?modelVersionId={version}&limit=100&sort=Most%20Reactions&period=AllTime")
+                others = await ask(session, f"images?modelVersionId={version}&limit=100&sort=Most%20Reactions&period=AllTime&nsfw=X&withMeta=true")
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return web.json_response({"error": "network"}, headers=NO_CACHE)
         if own == "key" or others == "key":
