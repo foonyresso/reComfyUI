@@ -1,8 +1,9 @@
-// The "analysing" effect: small green code lights up in place (letters do not move) while a line reads it from top to bottom and leaves a green hologram behind it. Canvas only, so it stays cheap.
-const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF<>/{}[]=+*";
-const CELL = 14;
-const DENSITY = 0.2; // the share of places that carry a letter
-const lines = 3; // a dark line every few pixels, as on a hologram
+// The "analysing" effect, as in the film: a line reads the picture from top to bottom, and over what it has
+// read the code rains. Each letter stays in its own place: a white head runs down a column, lights the letters in
+// turn, and they fade behind it. Letters change now and then. Canvas only, so it stays cheap.
+const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEFZTHSMY<>^=*+:.";
+const W = 13; // the place of one letter
+const H = 17;
 const glyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
 export function animationsOn() {
@@ -20,68 +21,62 @@ export function scan(rect, ms = 1200) {
   document.body.append(canvas);
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
-  ctx.font = `bold ${CELL - 2}px monospace`;
+  ctx.font = `${H - 2}px monospace`;
   ctx.textBaseline = "top";
   const { width, height } = rect;
-  // Letters stand still. Each lights up where the line has been, and now and then turns into another letter.
-  const cells = [];
-  const cols = Math.ceil(width / CELL), rows = Math.ceil(height / CELL);
-  for (let r = 0; r < rows; r++)
-    for (let c = 0; c < cols; c++)
-      if (Math.random() < DENSITY) cells.push({ x: c * CELL, y: r * CELL, letter: glyph(), flash: 0, change: 0, off: 0, ready: false });
+  const cols = Math.ceil(width / W), rows = Math.ceil(height / H);
+  // Every column has its own stream: speed, length of the glowing tail, and where it is on its way (it starts mid-way).
+  const letters = Array.from({ length: cols }, () => Array.from({ length: rows }, glyph));
+  const streams = Array.from({ length: cols }, () => {
+    const tail = 18 + Math.floor(Math.random() * 24);
+    const cycle = rows + tail + Math.floor(Math.random() * rows * .6);
+    return { speed: 9 + Math.random() * 14, tail, cycle, phase: Math.random() * cycle };
+  });
   const started = performance.now();
   let frame = 0;
+  let lastChange = 0;
 
   const draw = now => {
     const spent = now - started;
     const line = Math.min(1, spent / ms) * height;
     ctx.clearRect(0, 0, width, height);
 
-    // Behind the line the picture is darkened, as a Matrix screen is, with a green light at the line.
-    ctx.fillStyle = "rgb(0 14 5 / .62)";
+    // Behind the line the picture dims, so the letters read on any picture.
+    ctx.fillStyle = "rgb(0 6 2 / .72)";
     ctx.fillRect(0, 0, width, line);
-    const edge = Math.min(line, 90);
-    const glow = ctx.createLinearGradient(0, line - edge, 0, line);
-    glow.addColorStop(0, "rgb(60 255 140 / 0)");
-    glow.addColorStop(1, "rgb(60 255 140 / .45)");
-    ctx.fillStyle = glow;
-    ctx.fillRect(0, line - edge, width, edge);
-    ctx.fillStyle = "rgb(0 20 8 / .3)";
-    for (let y = 0; y < line; y += lines) ctx.fillRect(0, y, width, 1);
 
-    // The code runs only over what the line has already read.
+    if (now - lastChange > 70) { // a few letters turn into others
+      lastChange = now;
+      for (let i = 0; i < cols * rows * .015; i++) letters[Math.floor(Math.random() * cols)][Math.floor(Math.random() * rows)] = glyph();
+    }
     ctx.save();
     ctx.beginPath();
     ctx.rect(0, 0, width, line);
     ctx.clip();
-    ctx.shadowColor = "rgb(0 255 100)"; // the letters glow on the dark picture
-    ctx.shadowBlur = 6;
-    for (const cell of cells) {
-      if (cell.y > line) continue;
-      if (!cell.ready) { // first light a moment after the line passes
-        cell.ready = true;
-        cell.flash = now + Math.random() * 250;
-        cell.change = cell.flash + 200 + Math.random() * 900;
+    for (let i = 0; i < streams.length; i++) {
+      const c = i, s = streams[i];
+      const head = (s.phase + spent / 1000 * s.speed) % s.cycle; // the row of the white letter
+      for (let age = 0; age < s.tail; age++) {
+        const row = Math.floor(head) - age;
+        if (row < 0 || row >= rows) continue;
+        const k = 1 - age / s.tail; // 1 at the head, 0 at the end of the tail
+        if (age === 0) ctx.fillStyle = "rgb(225 255 230)";
+        else ctx.fillStyle = `rgb(${Math.round(20 * k)} ${Math.round(150 + 105 * k)} ${Math.round(40 + 70 * k)} / ${(0.3 + 0.7 * k ** 1.3).toFixed(2)})`;
+        ctx.fillText(letters[c][row], c * W, row * H);
       }
-      if (now < cell.flash) continue;
-      if (now >= cell.change) {
-        cell.letter = glyph();
-        cell.flash = now;
-        cell.change = now + 200 + Math.random() * 1000;
-        // some places go dark for a while, so the picture keeps flickering
-        cell.off = Math.random() < .25 ? now + 150 + Math.random() * 500 : 0;
-      }
-      if (now < cell.off) continue;
-      const fresh = Math.max(0, 1 - (now - cell.flash) / 350); // just changed: white, then green
-      ctx.fillStyle = fresh > .4 ? `rgb(235 255 240 / ${.7 + fresh * .3})` : `rgb(50 255 120 / ${(.7 + fresh * .3).toFixed(2)})`;
-      ctx.fillText(cell.letter, cell.x, cell.y);
     }
     ctx.restore();
 
-    // The line itself: thin and bright.
-    ctx.shadowColor = "rgb(130 255 170)";
+    // The line itself: thin, green, with a light above it.
+    const edge = Math.min(line, 50);
+    const glow = ctx.createLinearGradient(0, line - edge, 0, line);
+    glow.addColorStop(0, "rgb(60 255 140 / 0)");
+    glow.addColorStop(1, "rgb(60 255 140 / .35)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, line - edge, width, edge);
+    ctx.shadowColor = "rgb(80 255 150)";
     ctx.shadowBlur = 10;
-    ctx.fillStyle = "rgb(220 255 230)";
+    ctx.fillStyle = "rgb(200 255 220)";
     ctx.fillRect(0, Math.max(0, line - 1), width, 2);
     ctx.shadowBlur = 0;
   };
