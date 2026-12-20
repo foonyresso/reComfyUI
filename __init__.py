@@ -33,6 +33,28 @@ LAUNCH = [sys.executable, os.path.join(HERE, "desktop", "launch.py"), f"--comfy-
 routes = PromptServer.instance.routes
 
 
+async def _quiet_reset_noise(app):
+    """On Windows asyncio logs a harmless ConnectionResetError each time a browser drops a connection. Hide only that one."""
+    if sys.platform != "win32":
+        return
+    loop = asyncio.get_running_loop()
+    previous = loop.get_exception_handler()
+
+    def handler(loop, context):
+        error = context.get("exception")
+        if isinstance(error, ConnectionResetError) and "_call_connection_lost" in str(context.get("message", "")):
+            return
+        if previous:
+            previous(loop, context)
+        else:
+            loop.default_exception_handler(context)
+
+    loop.set_exception_handler(handler)
+
+
+PromptServer.instance.app.on_startup.append(_quiet_reset_noise)
+
+
 @routes.get("/recomfy")
 async def redirect(request):
     raise web.HTTPFound(request.path + "/")

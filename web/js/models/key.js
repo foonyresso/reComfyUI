@@ -2,7 +2,7 @@
 // The key lives on the server (Python), and the page can only set or clear it.
 import { t } from "../lang/index.js";
 
-export const KEY_PAGE = "https://civitai.com/user/account";
+export const KEY_PAGE = "https://civitai.com/user/account/security";
 const header = { "X-reComfyUI": "1" };
 
 export const keyIsSet = () => fetch("api/civitai/key", { headers: header }).then(r => r.json()).then(d => d.set).catch(() => false);
