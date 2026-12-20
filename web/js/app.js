@@ -75,6 +75,8 @@ async function start() {
   if (!prompt) return promptBox.focus();
   sending = true;
   stopAsked = false;
+  shrink(true);
+  promptBox.blur();
   refreshButton();
   status("Готую модель…");
   try {
@@ -164,7 +166,28 @@ function connect() {
   };
 }
 
+// Small is one line in a narrow box. Kept over a live reload.
+function shrink(small) {
+  if (form.classList.contains("small") === small) return;
+  const from = `${promptBox.offsetHeight}px`;
+  // The height the text will need is measured at the final width, before anything moves.
+  form.style.transition = promptBox.style.transition = "none";
+  form.classList.toggle("small", small);
+  promptBox.style.height = "auto";
+  const to = `${small ? promptBox.offsetHeight : promptBox.scrollHeight}px`;
+  form.classList.toggle("small", !small);
+  promptBox.style.height = from;
+  promptBox.offsetHeight; // applies the starting size, so that the change from it is animated
+  form.style.transition = promptBox.style.transition = "";
+  form.classList.toggle("small", small);
+  promptBox.style.height = to;
+  promptBox.scrollTop = 0;
+  if (small) sessionStorage.recomfySmall = "1";
+  else delete sessionStorage.recomfySmall;
+}
+
 function fit() {
+  if (form.classList.contains("small")) return;
   promptBox.style.height = "auto";
   promptBox.style.height = `${promptBox.scrollHeight}px`;
 }
@@ -176,6 +199,10 @@ form.addEventListener("submit", event => {
 });
 promptBox.addEventListener("input", () => { localStorage.recomfyPrompt = promptBox.value; fit(); });
 addEventListener("resize", fit);
+form.addEventListener("pointerdown", event => {
+  if (!go.contains(event.target)) shrink(false);
+});
+promptBox.addEventListener("beforeinput", () => shrink(false));
 promptBox.addEventListener("keydown", event => {
   if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
   event.preventDefault();
@@ -189,6 +216,7 @@ image.addEventListener("error", () => {
 
 promptBox.value = localStorage.recomfyPrompt ?? "";
 fit();
+if (sessionStorage.recomfySmall) shrink(true);
 showLast();
 refreshButton();
 if (job) status("Малюю…");

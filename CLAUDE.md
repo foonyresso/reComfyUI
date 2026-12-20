@@ -87,7 +87,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 ## State
 
-Works: image with a prompt line, Create/Stop, live preview and progress, automatic model choice, base settings
+Works: image with a prompt line (it shrinks on Create and grows back on a click), Create/Stop, live preview and progress, automatic model choice, base settings
 (sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
 the logo, wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's

@@ -58,7 +58,13 @@ footer {
   gap: 8px;
   padding: 7px;
   border-radius: 16px;
+  max-width: 100%;
+  margin: 0 auto;
+  transition: max-width .25s ease;
 }
+/* While a picture is being made the prompt gets out of the way; a click in it brings it back. */
+#form.small { max-width: min(300px, 100%); }
+#form.small #prompt { overflow: hidden; white-space: nowrap; cursor: pointer; }
 #form:focus-within { border-color: var(--accent); }
 
 #prompt {
@@ -73,6 +79,7 @@ footer {
   color: inherit;
   font: inherit;
   font-size: 15px;
+  transition: height .25s ease;
 }
 #prompt::placeholder { color: var(--muted); }
 
