@@ -1,5 +1,6 @@
 /* Seed row: the field and two buttons (random, take from the image on screen). */
-#seed { display: grid; grid-template-columns: 1fr auto auto; gap: 6px; align-items: end; }
+#seed { display: grid; grid-template-columns: 1fr auto auto; gap: 8px 6px; align-items: center; }
+#seed .seed-title { grid-column: 1 / -1; color: var(--text); font-size: 12px; font-weight: 600; }
 #seed button {
   display: grid;
   place-items: center;
