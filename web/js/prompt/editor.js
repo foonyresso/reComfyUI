@@ -13,7 +13,7 @@ const MAX = 4;
 export const prefs = { highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
   ...JSON.parse(localStorage.recomfyBox ?? "{}") };
 
-let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [localStorage.recomfyPrompt ?? ""];
+let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [""];
 let negative = sessionStorage.recomfyNegative === "1";
 let dragged = -1;
 
@@ -24,7 +24,7 @@ const texts = () => negative ? [negativeField.value] : segments;
 
 function save() {
   localStorage.recomfySegments = JSON.stringify(segments);
-  localStorage.recomfyPrompt = positivePrompt();
+  delete localStorage.recomfyPrompt; // the key of the one-line prompt box
 }
 
 function paint(box) {

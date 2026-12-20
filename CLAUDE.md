@@ -30,6 +30,14 @@ The user's design references: [docs/design/](docs/design/README.md).
      system's temporary folder. Only `desktop/runtime/` and `__pycache__/` may appear by themselves.
    - Delete what is no longer used in the same commit.
 6. **Keep these docs true.** A change that adds, moves or removes something updates this file in the same commit.
+7. **Every block and element of the interface is a separate piece.** The user asked for this after a leftover of an
+   old design squeezed the text of the prompt box.
+   - A block has its own module and its own style file (`web/css/<block>.css`), and its selectors start with the
+     block's id or class. A block that needs several files gets its own folder.
+   - A block does not change another block's elements. They talk through exports and events.
+   - Replacing or removing a block takes everything of the old one with it (HTML, CSS, JS, stored keys, pictures,
+     docs) in the same commit. Then check that every element that stays still has its style and its script.
+   - `base.css`, `controls.css` and `app.js` still mix blocks: move a block out when you change it.
 
 ## Where things are
 
