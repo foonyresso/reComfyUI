@@ -1,7 +1,11 @@
 """PC load for the line in the corner of the page: processor, memory and the video card's memory.
 
-Only numbers, nothing is stored. psutil comes with ComfyUI; ComfyUI's own model_management knows the video memory.
+The video card's load comes from nvidia-smi when it exists. Only numbers, nothing is stored. psutil comes with ComfyUI; ComfyUI's own model_management knows the video memory.
 """
+import asyncio
+import shutil
+import subprocess
+
 from aiohttp import web
 
 try:
@@ -9,6 +13,7 @@ try:
 except ImportError:  # the line then simply stays empty
     psutil = None
 
+SMI = shutil.which("nvidia-smi")  # NVIDIA only; without it the load is simply not shown
 NO_CACHE = {"Cache-Control": "no-store"}
 
 
@@ -24,6 +29,18 @@ def gpu():
         return None
 
 
+def gpu_load():
+    """GPU load in percent from nvidia-smi, or None."""
+    if not SMI:
+        return None
+    try:
+        out = subprocess.run([SMI, "--query-gpu=utilization.gpu", "--format=csv,noheader,nounits", "-i", "0"],
+                             capture_output=True, text=True, timeout=3).stdout
+        return float(out.strip().splitlines()[0])
+    except (OSError, ValueError, IndexError, subprocess.SubprocessError):
+        return None
+
+
 def read():
     if psutil is None:
         return {}
@@ -32,10 +49,12 @@ def read():
         "cpu": psutil.cpu_percent(interval=None),
         "ram": {"used": memory.total - memory.available, "total": memory.total},
         "gpu": gpu(),
+        "gpu_load": gpu_load(),
     }
 
 
 def setup(routes):
     @routes.get("/recomfy/api/stats")
     async def stats(request):
-        return web.json_response(read(), headers=NO_CACHE)
+        # nvidia-smi takes a moment, so it runs beside the server's loop
+        return web.json_response(await asyncio.to_thread(read), headers=NO_CACHE)

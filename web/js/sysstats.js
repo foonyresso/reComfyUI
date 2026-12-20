@@ -27,6 +27,7 @@ function show(data) {
   const parts = [];
   if (typeof data.cpu === "number") parts.push(part(`CPU ${Math.round(data.cpu)}%`, false));
   if (data.ram) parts.push(part(`RAM ${gb(data.ram.used)}/${gb(data.ram.total)} GB`, data.ram.used / data.ram.total >= WARN));
+  if (typeof data.gpu_load === "number") parts.push(part(`GPU ${Math.round(data.gpu_load)}%`, false));
   if (data.gpu) parts.push(part(`VRAM ${gb(data.gpu.used)}/${gb(data.gpu.total)} GB`, false));
   line.replaceChildren(...parts);
   line.hidden = !parts.length;
