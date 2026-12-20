@@ -59,6 +59,8 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/updates/`, `web/css/updates.css` | `store.js` (versions, steps, skip, restart through ComfyUI-Manager's reboot when it is installed), `notice.js` (the card at the right: update / restart / ignore) |
 | `web/js/settings/updates.js`, `web/css/settings/updates.css` | Updates rows of the General tab: version, check now, the skipped version |
 | `downloads/` | Python side of downloads: `catalog.json` (address, size, SHA-256, source and licence of every file that can be got) and the routes. Only catalog addresses are fetched; the log is `reComfyUI/downloads.json` in ComfyUI's user folder |
+| `civitai/` | Python side of the Models tab: lists the model files ComfyUI knows (`/recomfy/api/models`), asks Civitai about a file by its SHA-256 (`/recomfy/api/civitai/info`, answers and hashes remembered in `reComfyUI/civitai/` in ComfyUI's user folder), keeps the user's Civitai key there (`key.txt`; the page can set or clear it, never read it back) |
+| `web/js/models/`, `web/css/models/` | The Models tab (second after Generation): `store.js` (file lists, Civitai answers, the active set in `recomfyModelSet`), `sidebar.js` (left menu: checkpoint, VAE, text encoder, LoRAs with weights), `grid.js` (tiles by kind, search, blur of 18+), `card.js` (Overview/Gallery, trigger words, licence, details; Civitai text is shown as plain text only), `key.js` (the notice that asks for the key, with links that open in the system browser), `view.js` (mount). `web/js/settings/civitai.js` is the key field in the settings window |
 | `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
 | `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |
 | `web/js/status.js`, `web/css/status.css` | The line under the image: state in the middle, generation time in the right corner |
@@ -147,10 +149,10 @@ theme, panels, accent; samplers and schedulers; files), downloads of tag files a
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
 user folder) or ComfyUI is started with `--disable-auto-launch`.
 
-Layout only, not wired yet: the sections Tagger, Models, Model Merger, 3D, Video, History and Gallery; the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
+Layout only, not wired yet: the sections Tagger, Model Merger, 3D, Video, History and Gallery; the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
-Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate picture button beside the box (`web/img/icons/`; the other buttons are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
+Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate picture button beside the box (`web/img/icons/`; the other buttons are not built). Models tab: tiles and cards come from Civitai (needs internet; a key is asked for where Civitai requires one); the active set feeds the workflow (checkpoint or diffusion model, VAE, text encoder, LoRAs). Not built: downloading models, shortcuts (the keys reach the page, only Escape uses them;
 Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows

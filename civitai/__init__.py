@@ -1,0 +1,200 @@
+"""Models tab, Python side: the model files ComfyUI lists, and what Civitai says about each of them.
+
+Civitai is asked by the SHA-256 of the file, so the answer fits the file whatever its name is. Answers are
+remembered in `reComfyUI/civitai/` in ComfyUI's user folder. The user's Civitai key lives there too
+(`key.txt`); the page can set and clear it, but never reads it back.
+"""
+import asyncio
+import hashlib
+import json
+import os
+
+import aiohttp
+from aiohttp import web
+
+import folder_paths
+
+API = "https://civitai.com/api/v1"
+HOME = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "civitai")
+KEY = os.path.join(HOME, "key.txt")
+HASHES = os.path.join(HOME, "hashes.json")
+CACHE = os.path.join(HOME, "info")
+# Page names for the ComfyUI folders, and the older folder name each one may still go by.
+KINDS = {
+    "checkpoints": ["checkpoints"],
+    "diffusion_models": ["diffusion_models", "unet"],
+    "loras": ["loras"],
+    "vae": ["vae"],
+    "text_encoders": ["text_encoders", "clip"],
+    "embeddings": ["embeddings"],
+    "controlnet": ["controlnet"],
+    "upscale_models": ["upscale_models"],
+}
+NO_CACHE = {"Cache-Control": "no-store"}
+
+
+def folder_of(kind):
+    for name in KINDS.get(kind, []):
+        try:
+            folder_paths.get_filename_list(name)
+            return name
+        except Exception:
+            continue
+    return None
+
+
+def listing():
+    found = {}
+    for kind in KINDS:
+        folder = folder_of(kind)
+        if folder:
+            found[kind] = sorted(folder_paths.get_filename_list(folder))
+    return found
+
+
+def read_json(path, default):
+    try:
+        with open(path, encoding="utf-8") as f:
+            return json.load(f)
+    except (OSError, ValueError):
+        return default
+
+
+def write_json(path, data):
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    with open(path + ".tmp", "w", encoding="utf-8") as f:
+        json.dump(data, f)
+    os.replace(path + ".tmp", path)
+
+
+def key():
+    try:
+        with open(KEY, encoding="utf-8") as f:
+            return f.read().strip()
+    except OSError:
+        return ""
+
+
+def sha256_of(kind, name):
+    """Full SHA-256 of a model file, remembered per file (reading a big model takes a while)."""
+    path = folder_paths.get_full_path(folder_of(kind) or "", name)
+    if not path:
+        return None
+    stat = os.stat(path)
+    remembered = f"{kind}/{name}/{stat.st_size}/{stat.st_mtime_ns}"
+    known = read_json(HASHES, {})
+    if remembered not in known:
+        digest = hashlib.sha256()
+        with open(path, "rb") as f:
+            for block in iter(lambda: f.read(1 << 22), b""):
+                digest.update(block)
+        known[remembered] = digest.hexdigest()
+        try:
+            write_json(HASHES, known)
+        except OSError:
+            pass  # the hash is right, only not remembered
+    return known[remembered]
+
+
+async def ask(session, path):
+    headers = {"Authorization": f"Bearer {key()}"} if key() else {}
+    async with session.get(f"{API}/{path}", headers=headers, timeout=aiohttp.ClientTimeout(total=20)) as response:
+        if response.status in (401, 403):
+            return "key"
+        if response.status == 404:
+            return None
+        response.raise_for_status()
+        return await response.json()
+
+
+def shape(version, model):
+    """Only what the page shows, so that the page does not depend on the whole Civitai answer."""
+    parent = version.get("model") or {}
+    file = next((f for f in version.get("files", []) if f.get("primary")), (version.get("files") or [{}])[0])
+    stats = version.get("stats") or {}
+    return {
+        "found": True,
+        "modelId": version.get("modelId"),
+        "versionId": version.get("id"),
+        "name": parent.get("name") or (model or {}).get("name"),
+        "version": version.get("name"),
+        "type": parent.get("type"),
+        "baseModel": version.get("baseModel"),
+        "status": version.get("status"),
+        "published": version.get("publishedAt"),
+        "author": ((model or {}).get("creator") or {}).get("username"),
+        "sizeKB": file.get("sizeKB"),
+        "format": (file.get("metadata") or {}).get("format"),
+        "downloads": stats.get("downloadCount"),
+        "likes": stats.get("thumbsUpCount"),
+        "words": version.get("trainedWords") or [],
+        "tags": (model or {}).get("tags") or [],
+        "description": (model or {}).get("description") or "",
+        "license": {
+            "credit": parent.get("allowNoCredit"),
+            "commercial": parent.get("allowCommercialUse") or [],
+            "derivatives": parent.get("allowDerivatives"),
+            "different": parent.get("allowDifferentLicense"),
+        },
+        "images": [
+            {"url": i.get("url"), "width": i.get("width"), "height": i.get("height"),
+             "nsfw": i.get("nsfwLevel") or 0, "video": i.get("type") == "video",
+             "meta": {k: v for k, v in (i.get("meta") or {}).items() if k in ("prompt", "negativePrompt", "seed", "steps", "cfgScale", "sampler")}}
+            for i in version.get("images", []) if i.get("url")
+        ],
+    }
+
+
+def setup(routes, require_own_page):
+    @routes.get("/recomfy/api/models")
+    async def models_list(request):
+        return web.json_response(listing(), headers=NO_CACHE)
+
+    @routes.get("/recomfy/api/civitai/key")
+    async def key_state(request):
+        require_own_page(request)
+        return web.json_response({"set": bool(key())}, headers=NO_CACHE)
+
+    @routes.post("/recomfy/api/civitai/key")
+    async def key_write(request):
+        require_own_page(request)
+        value = str((await request.json()).get("key", "")).strip()
+        if value:
+            os.makedirs(HOME, exist_ok=True)
+            with open(KEY, "w", encoding="utf-8") as f:
+                f.write(value)
+            try:
+                os.chmod(KEY, 0o600)
+            except OSError:
+                pass
+        elif os.path.exists(KEY):
+            os.remove(KEY)
+        return web.json_response({"set": bool(value)})
+
+    @routes.get("/recomfy/api/civitai/info")
+    async def info(request):
+        """What Civitai knows about one model file: {"found": false}, {"error": "key"|"network"} or the details."""
+        kind, name = request.query.get("kind", ""), request.query.get("name", "")
+        if name not in listing().get(kind, []):  # only files ComfyUI lists, never a path
+            raise web.HTTPNotFound()
+        digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
+        if not digest:
+            raise web.HTTPNotFound()
+        cached = os.path.join(CACHE, digest + ".json")
+        answer = read_json(cached, None)
+        if answer is not None:
+            return web.json_response(answer, headers=NO_CACHE)
+        try:
+            async with aiohttp.ClientSession() as session:
+                version = await ask(session, f"model-versions/by-hash/{digest}")
+                if version == "key":
+                    return web.json_response({"error": "key"}, headers=NO_CACHE)
+                if version is None:
+                    answer = {"found": False}
+                else:
+                    model = await ask(session, f"models/{version.get('modelId')}")
+                    answer = shape(version, None if model == "key" else model)
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"error": "network"}, headers=NO_CACHE)
+        write_json(cached, answer)
+        return web.json_response(answer, headers=NO_CACHE)

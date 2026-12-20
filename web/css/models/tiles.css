@@ -1,0 +1,37 @@
+/* The library of the Models tab: the filter bar, the notice about the key, and the tiles. */
+#models .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+#models .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
+#models .kinds button {
+  padding: 5px 12px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer;
+}
+#models .kinds button:hover { color: var(--text); background: var(--hover); }
+#models .kinds button[aria-pressed="true"] { color: var(--text); background: color-mix(in srgb, var(--accent) 18%, transparent); border-color: var(--accent); }
+#models .bar input[type=search] { margin-left: auto; min-width: 160px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; }
+#models .bar .toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+#models .tiles {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+#models .tile {
+  position: relative; display: flex; flex-direction: column; justify-content: flex-end; aspect-ratio: 2 / 3; padding: 0; overflow: hidden;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; text-align: left; cursor: pointer;
+}
+#models .tile:hover { border-color: var(--accent); }
+#models .tile img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+#models .tile b {
+  position: relative; padding: 28px 10px 9px; font-size: 13px; font-weight: 600; overflow-wrap: anywhere;
+  background: linear-gradient(transparent, rgb(0 0 0 / .8));
+}
+#models .tile .base, #models .tile .age {
+  position: absolute; top: 8px; left: 8px; z-index: 1; padding: 1px 8px; border-radius: 6px; background: rgb(0 0 0 / .6); font-size: 11px;
+}
+#models .tile .base:empty { display: none; }
+#models .tile .age { left: auto; right: 8px; color: var(--negative); }
+#models .tile.unknown b, #models .tile.offline b, #models .tile.locked b { background: none; color: var(--muted); }
+#models .tiles.blur-adult .tile.adult img { filter: blur(18px); }
+#models .tiles .empty { grid-column: 1 / -1; margin: 0; color: var(--muted); }
+#models .notice { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+/* The line that asks for the key; also used inside the card. */
+.key-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
+.key-notice a { color: var(--accent); }
+.key-notice button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }

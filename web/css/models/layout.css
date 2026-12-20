@@ -1,0 +1,25 @@
+/* The Models tab: the active set on the left, the library in the middle. */
+#models {
+  position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4;
+  display: grid; grid-template: minmax(0, 1fr) / 270px minmax(0, 1fr); gap: var(--gap);
+  padding: 0 var(--gap) var(--gap); background: var(--bg);
+}
+#models .set {
+  display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 14px;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
+}
+#models .set h2 { margin: 0; font-size: 15px; }
+#models .set h3 { margin: 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+#models .set label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+#models .set select, #models .set input {
+  width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
+}
+#models .set .note { margin: 0; color: var(--muted); font-size: 12px; }
+#models .loras { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
+#models .loras li { display: grid; grid-template-columns: minmax(0, 1fr) 62px 24px; align-items: center; gap: 6px; font-size: 13px; }
+#models .loras li.none { display: block; color: var(--muted); font-size: 12px; }
+#models .loras span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#models .loras button { border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+#models .loras button:hover { background: var(--hover); color: var(--error); }
+#models .library { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
+@media (max-width: 800px) { #models { grid-template: auto minmax(0, 1fr) / 1fr; } #models .set { max-height: 40dvh; } }

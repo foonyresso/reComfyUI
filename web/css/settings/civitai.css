@@ -1,0 +1,5 @@
+/* The Civitai tab of the settings window. */
+#settings [data-pane="civitai"] a { color: var(--accent); }
+#settings [data-pane="civitai"] .row { display: flex; gap: 8px; }
+#settings [data-pane="civitai"] input { flex: 1; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; }
+#settings [data-pane="civitai"] button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; cursor: pointer; }

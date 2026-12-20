@@ -26,6 +26,10 @@
   <link rel="stylesheet" href="css/info/card.css">
   <link rel="stylesheet" href="css/info/scan.css">
   <link rel="stylesheet" href="css/info/view.css">
+  <link rel="stylesheet" href="css/models/layout.css">
+  <link rel="stylesheet" href="css/models/tiles.css">
+  <link rel="stylesheet" href="css/models/card.css">
+  <link rel="stylesheet" href="css/settings/civitai.css">
   <link rel="stylesheet" href="css/theme.css">
   <script src="js/state.js"></script>
   <script src="js/theme.js"></script>
@@ -91,9 +95,9 @@
 
   <nav id="tabs" role="tablist" aria-label="Розділи">
     <button type="button" role="tab" data-view="generate" aria-selected="false">Генерація</button>
+    <button type="button" role="tab" data-view="models" aria-selected="false">Моделі</button>
     <button type="button" role="tab" data-view="pnginfo" aria-selected="false">PNG Info</button>
     <button type="button" role="tab" data-view="tagger" aria-selected="false">Tagger</button>
-    <button type="button" role="tab" data-view="models" aria-selected="false">Моделі</button>
     <button type="button" role="tab" data-view="merger" aria-selected="false">Model Merger</button>
     <button type="button" role="tab" data-view="3d" aria-selected="false">3D</button>
     <button type="button" role="tab" data-view="video" aria-selected="false">Відео</button>
@@ -104,6 +108,20 @@
     <h1></h1>
     <p>Тут поки порожньо.</p>
   </section>
+
+  <div id="models" hidden>
+    <aside class="set" aria-label="Активний набір"></aside>
+    <section class="library" aria-label="Бібліотека моделей">
+      <div class="bar">
+        <div class="kinds" role="group" aria-label="Тип моделей"></div>
+        <input type="search" placeholder="Пошук" aria-label="Пошук">
+        <label class="toggle">Розмивати 18+<input type="checkbox" role="switch" data-blur checked></label>
+      </div>
+      <div class="notice" hidden></div>
+      <div class="tiles"></div>
+    </section>
+  </div>
+  <dialog id="model-card" aria-label="Модель"></dialog>
 
   <div id="pnginfo" hidden>
     <div class="zone" role="button" tabindex="0" aria-label="Вибрати картинку">
@@ -159,6 +177,7 @@
       <button type="button" role="tab" data-tab="interface">Інтерфейс</button>
       <button type="button" role="tab" data-tab="lists">Семплери</button>
       <button type="button" role="tab" data-tab="files">Файли</button>
+      <button type="button" role="tab" data-tab="civitai">Civitai</button>
     </div>
     <div class="pane" data-pane="general">
       <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
@@ -181,6 +200,12 @@
     <div class="pane" data-pane="lists" hidden>
       <p class="note">Вимкнені не показуються у списках базових налаштувань.</p>
       <div id="lists"></div>
+    </div>
+    <div class="pane" data-pane="civitai" hidden>
+      <p class="note">Ключ Civitai потрібен, щоб бачити дані про деякі моделі (закриті, 18+, ранній доступ). Він зберігається лише на цьому комп'ютері, у папці ComfyUI, і не показується знову.</p>
+      <p class="note"><a id="civitai-link" target="_blank" rel="noopener noreferrer">Де взяти ключ</a> (розділ API Keys на сторінці облікового запису)</p>
+      <p id="civitai-state" class="note"></p>
+      <div class="row"><input type="password" id="civitai-key" autocomplete="off" spellcheck="false" aria-label="Ключ Civitai"><button type="button" id="civitai-save">Зберегти</button><button type="button" id="civitai-clear" hidden>Видалити</button></div>
     </div>
     <div class="pane" data-pane="files" hidden>
       <p id="files-off" class="note" hidden>Список файлів доступний на комп'ютері з ComfyUI після його перезапуску.</p>
@@ -337,6 +362,7 @@
   <script type="module" src="js/settings/lists.js"></script>
   <script type="module" src="js/settings/files.js"></script>
   <script type="module" src="js/settings/updates.js"></script>
+  <script type="module" src="js/settings/civitai.js"></script>
   <script type="module" src="js/downloads/notice.js"></script>
   <script type="module" src="js/updates/notice.js"></script>
   <script type="module" src="js/live.js"></script>

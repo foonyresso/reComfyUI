@@ -1,5 +1,6 @@
 // Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
 import { t } from "./lang/index.js";
+import { activeSet } from "./models/store.js";
 
 export const SIZE = 1024;
 
@@ -26,18 +27,30 @@ export async function options(node, input) {
   return Array.isArray(spec[0]) ? spec[0] : spec[1]?.options ?? [];
 }
 
-async function findModel() {
-  const [unets, clips, vaes, checkpoints] = await Promise.all([
+// What the user picked in the Models tab ("Auto" is an empty choice) wins over the automatic pick.
+async function findModel(chosen) {
+  const [unets, clips, vaes, checkpoints, loras] = await Promise.all([
     options("UNETLoader", "unet_name"), options("CLIPLoader", "clip_name"),
-    options("VAELoader", "vae_name"), options("CheckpointLoaderSimple", "ckpt_name"),
+    options("VAELoader", "vae_name"), options("CheckpointLoaderSimple", "ckpt_name"), options("LoraLoader", "lora_name"),
   ]);
+  const extra = { loras: chosen.loras.filter(l => loras.includes(l.name)), vae: vaes.includes(chosen.vae) ? chosen.vae : null };
+  const pick = chosen.checkpoint;
+  if (pick?.kind === "checkpoints" && checkpoints.includes(pick.name))
+    return { ...CHECKPOINT, name: pick.name, checkpoint: pick.name, ...extra };
+  if (pick?.kind === "diffusion_models" && unets.includes(pick.name)) {
+    const family = FAMILIES.find(f => f.match.test(pick.name)) ?? { ...CHECKPOINT, clipType: "stable_diffusion", clip: /$^/, vae: /$^/ };
+    const clip = clips.includes(chosen.textEncoder) ? chosen.textEncoder : clips.find(n => family.clip.test(n));
+    const vae = extra.vae ?? vaes.find(n => family.vae.test(n));
+    if (!clip || !vae) throw new Error(t("Для цієї моделі вибери текст-енкодер і VAE у вкладці «Моделі»."));
+    return { ...family, name: pick.name, unet: pick.name, clip, vae, loras: extra.loras };
+  }
   for (const family of FAMILIES) {
     const unet = unets.find(n => family.match.test(n));
     const clip = clips.find(n => family.clip.test(n));
-    const vae = vaes.find(n => family.vae.test(n));
-    if (unet && clip && vae) return { ...family, name: unet, unet, clip, vae };
+    const vae = extra.vae ?? vaes.find(n => family.vae.test(n));
+    if (unet && clip && vae) return { ...family, name: unet, unet, clip, vae, loras: extra.loras };
   }
-  if (checkpoints.length) return { ...CHECKPOINT, name: checkpoints[0], checkpoint: checkpoints[0] };
+  if (checkpoints.length) return { ...CHECKPOINT, name: checkpoints[0], checkpoint: checkpoints[0], ...extra };
   throw new Error(t("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI."));
 }
 
@@ -53,7 +66,7 @@ async function saveNode(own) {
 
 // `own` holds what the user typed in the base settings. An empty field keeps the model's own value.
 export async function buildWorkflow(prompt, own = {}) {
-  const m = await findModel();
+  const m = await findModel(activeSet());
   const number = (key, fallback) => own[key] ? Number(own[key]) : fallback;
   const graph = {};
   let model, clip, vae;
@@ -66,6 +79,14 @@ export async function buildWorkflow(prompt, own = {}) {
     graph.vae = { class_type: "VAELoader", inputs: { vae_name: m.vae } };
     [model, clip, vae] = [["model", 0], ["clip", 0], ["vae", 0]];
   }
+  if (m.checkpoint && m.vae) {
+    graph.vae = { class_type: "VAELoader", inputs: { vae_name: m.vae } };
+    vae = ["vae", 0];
+  }
+  m.loras.forEach((lora, i) => {
+    graph[`lora${i}`] = { class_type: "LoraLoader", inputs: { model, clip, lora_name: lora.name, strength_model: lora.weight, strength_clip: lora.weight } };
+    [model, clip] = [[`lora${i}`, 0], [`lora${i}`, 1]];
+  });
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
   graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: own.negative || m.negative } };
   graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",

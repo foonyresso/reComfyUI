@@ -1,6 +1,7 @@
-// The sections of the program. "generate" and PNG Info exist; the others share one empty page.
+// The sections of the program. "generate", Models and PNG Info exist; the others share one empty page.
 // Any button with data-view opens its section; other blocks ask with a "recomfy:view" event.
 import { openPngInfo, closePngInfo } from "./info/view.js";
+import { openModels, closeModels } from "./models/view.js";
 import { closeInfo } from "./info/overlay.js";
 
 const tabs = document.getElementById("tabs");
@@ -12,10 +13,12 @@ function show(name) {
   for (const tab of tabs.children) tab.setAttribute("aria-selected", tab === chosen);
   localStorage.recomfyTab = chosen.dataset.view;
   const view = chosen.dataset.view;
-  page.hidden = view === "generate" || view === "pnginfo";
+  page.hidden = ["generate", "pnginfo", "models"].includes(view);
   generation.inert = view !== "generate"; // covered, so neither the keyboard nor the mouse reaches it
   if (view === "pnginfo") openPngInfo();
   else closePngInfo();
+  if (view === "models") openModels();
+  else closeModels();
   if (view !== "generate") closeInfo();
   page.querySelector("h1").textContent = chosen.textContent;
 }
