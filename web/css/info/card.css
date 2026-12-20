@@ -23,7 +23,7 @@
 .info-card .block { margin-top: 12px; }
 .info-card .block-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
 .info-card h3 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-.info-card .text { margin: 0; max-height: 9em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.info-card .text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
 .info-card .copy { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--muted); }
 .info-card .copy:hover { color: var(--text); background: var(--hover); }
 .info-card .copy.done { color: var(--hl-extra); }

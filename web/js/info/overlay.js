@@ -26,7 +26,7 @@ async function metaOf(src) {
 
 // The card sits on the picture, or on the middle of it when the picture is small.
 function place(card, rect) {
-  const width = Math.min(460, Math.max(rect.width - 24, 320), innerWidth - 24);
+  const width = Math.min(760, Math.max(rect.width - 24, 560), innerWidth - 24);
   const height = Math.min(Math.max(rect.height - 24, 360), innerHeight - 24);
   const left = Math.min(Math.max(12, rect.left + (rect.width - width) / 2), innerWidth - width - 12);
   const top = Math.min(Math.max(12, rect.top + (rect.height - height) / 2), innerHeight - height - 12);
