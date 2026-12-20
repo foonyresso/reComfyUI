@@ -35,11 +35,12 @@ body {
   font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
 }
 
-/* The room for the image: --gap away from the tabs (40px high), the left menu (50px wide), the toolbar
-   (40px wide) and the folded prompt (78px high). canvas.js sizes the image to fit it. */
+/* The room for the image: --gap away from the tabs (40px high), the left menu (50px wide, the same space is
+   kept at the right), and below it the toolbar (40px high) and the folded prompt (78px high).
+   canvas.js sizes the image to fit it. */
 #stage {
   position: fixed;
-  inset: calc(2 * var(--gap) + 40px) calc(2 * var(--gap) + 40px) calc(2 * var(--gap) + 78px) calc(2 * var(--gap) + 50px);
+  inset: calc(2 * var(--gap) + 40px) calc(2 * var(--gap) + 50px) calc(4 * var(--gap) + 118px);
   display: grid;
   grid-template: auto auto / auto;
   place-content: start center;
@@ -52,7 +53,7 @@ footer {
   position: fixed;
   bottom: var(--gap);
   left: var(--gap);
-  width: min(760px, 100% - 2 * var(--gap));
+  width: min(920px, 100% - 2 * var(--gap));
 }
 #row { display: flex; align-items: flex-end; gap: 12px; }
 

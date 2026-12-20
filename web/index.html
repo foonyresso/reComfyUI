@@ -166,10 +166,9 @@
   <main id="stage">
     <p id="empty">Напиши внизу, що намалювати</p>
     <img id="image" alt="Згенерована картинка" hidden>
-    <div id="statusbar"><p id="status" role="status"></p><span id="gentime"></span></div>
   </main>
 
-  <nav id="toolbar" class="glass" aria-label="Редагування" aria-orientation="vertical">
+  <nav id="toolbar" class="glass" aria-label="Редагування">
     <button type="button" id="zoom" title="Масштаб: 100% або вмістити">100%</button>
     <button type="button" id="fit" title="Вмістити" aria-label="Вмістити"><svg class="icon" aria-hidden="true"><use href="#i-fit"/></svg></button>
     <hr>
@@ -395,6 +394,7 @@
       </form>
       <button id="go" form="form" title="Створити" aria-label="Створити">
       </button>
+      <div id="statusbar"><span id="gentime"></span><p id="status" role="status"></p></div>
     </div>
   </footer>
   </div>

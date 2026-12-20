@@ -1,16 +1,13 @@
-/* The editing toolbar beside the image. js/toolbar.js sets its left edge. */
+/* The editing toolbar under the image. js/toolbar.js places it. */
 #toolbar {
   position: fixed;
-  top: calc(2 * var(--gap) + 40px);
   display: flex;
-  flex-direction: column;
   align-items: center;
   gap: 2px;
-  width: 40px;
-  /* Ends above the prompt box; scrolls in a low window. */
-  max-height: calc(100dvh - 4 * var(--gap) - 118px);
+  height: 40px;
+  max-width: calc(100% - 4 * var(--gap) - 100px);
   padding: 4px;
-  overflow-y: auto;
+  overflow-x: auto;
   scrollbar-width: none;
 }
 #toolbar button, #toolbar a {
@@ -33,5 +30,5 @@
 #toolbar button:disabled, #toolbar a:not([href]) { opacity: .35; cursor: default; }
 #toolbar [aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); color: var(--text); }
 #toolbar svg { opacity: .78; }
-#toolbar hr { flex: none; width: 18px; height: 1px; margin: 5px 0; border: 0; background: var(--line); }
-#toolbar #zoom { font-size: 10px; font-variant-numeric: tabular-nums; }
+#toolbar hr { flex: none; width: 1px; height: 18px; margin: 0 5px; border: 0; background: var(--line); }
+#toolbar #zoom { width: 44px; font-size: 12px; font-variant-numeric: tabular-nums; }

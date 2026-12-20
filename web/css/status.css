@@ -1,19 +1,18 @@
-/* The line under the image, as wide as the image: the state in the middle, the time in the right corner.
-   It does not widen the column it shares with the image. */
+/* Beside the Create button: the seconds on top, what the server is doing below. */
 #statusbar {
-  contain: inline-size;
-  justify-self: stretch;
-  min-width: min(260px, 70vw);
-  display: grid;
-  grid-template-columns: 56px 1fr 56px;
-  align-items: start;
-  margin-top: 6px;
-  min-height: 21px;
+  flex: none;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  width: 160px;
+  /* The bottom is left free for the PC load line, which sits there in a narrow window. A long message grows upward. */
+  padding: 4px 0 22px;
   color: var(--muted);
   font-size: 13px;
+  line-height: 1.3;
   text-shadow: 0 1px 4px var(--text-shadow);
 }
-#image[hidden] + #statusbar { min-width: min(560px, 70vw); }
-#statusbar #status { grid-column: 2; margin: 0; text-align: center; }
+#statusbar #gentime { font-size: 15px; font-variant-numeric: tabular-nums; }
+#statusbar #status { margin: 0; overflow-wrap: anywhere; }
 #statusbar #status.error { color: var(--error); }
-#statusbar #gentime { grid-column: 3; text-align: right; font-variant-numeric: tabular-nums; }

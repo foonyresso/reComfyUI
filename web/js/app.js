@@ -7,6 +7,7 @@ import { status, startTimer, resumeTimer, stopTimer, clearTimer } from "./status
 import { t } from "./lang/index.js";
 import { onAdetailer, takePreview, stopLive } from "./adetailer/live.js";
 import { nodeText, stepText, adetailerText } from "./stages.js";
+import { finalSize } from "./hires/graph.js";
 import { activeScript } from "./scripts.js";
 
 const $ = id => document.getElementById(id);
@@ -103,7 +104,9 @@ async function post(url, body) {
 
 // Resolves {a|b} and __wildcards__ with the seed, builds the workflow and gives it to ComfyUI. Returns the job id.
 async function send(prompt, own) {
-  sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
+  // The preview of the first pass is shown at the size of the finished picture, Hires fix included.
+  const final = finalSize(own, Number(own.width) || SIZE, Number(own.height) || SIZE);
+  sessionStorage.recomfySize = `${final.width}x${final.height}`;
   // Dynamic prompts: {a|b} and __wildcards__ are resolved with the seed, so the same seed gives the same image.
   own.seed = own.seed === undefined || own.seed === "" ? Math.floor(Math.random() * 2 ** 32) : Number(own.seed);
   const options = { seed: own.seed, wildcards: await loadWildcards(true), missing: [] };

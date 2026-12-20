@@ -1,19 +1,23 @@
-// The editing toolbar. It stays --gap to the right of the image, whatever size the image has.
+// The editing toolbar. It stays --gap under the image, in the middle of it, whatever size the image has.
 const toolbar = document.getElementById("toolbar");
 const image = document.getElementById("image");
+const stage = document.getElementById("stage");
 
 function follow() {
   const box = image.getBoundingClientRect();
   toolbar.style.visibility = box.width ? "" : "hidden"; // nothing to edit without an image
   const gap = parseFloat(getComputedStyle(toolbar).getPropertyValue("--gap"));
-  // An image at 100% may be wider than the window; the toolbar stays on the screen.
-  toolbar.style.left = `${Math.min(box.right, innerWidth - 2 * gap - toolbar.offsetWidth) + gap}px`;
+  // An image at 100% may be taller or wider than its room; the toolbar stays on the screen.
+  const room = stage.getBoundingClientRect();
+  const middle = box.left + box.width / 2 - toolbar.offsetWidth / 2;
+  toolbar.style.left = `${Math.max(gap, Math.min(middle, innerWidth - gap - toolbar.offsetWidth))}px`;
+  toolbar.style.top = `${Math.min(box.bottom + gap, room.bottom + gap)}px`;
 }
 
 // The image moves when it or the room for it changes size.
 const watch = new ResizeObserver(follow);
 watch.observe(image);
-watch.observe(document.getElementById("stage"));
+watch.observe(stage);
 
 // The tools only remember which one is chosen for now.
 const tools = [...toolbar.querySelectorAll("[data-tool]")];

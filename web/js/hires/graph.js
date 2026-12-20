@@ -5,11 +5,17 @@ import { options } from "../workflow.js";
 export const LATENT = "Latent";
 const round8 = n => Math.max(8, Math.round(n / 8) * 8);
 
+// The size of the picture that will be finished: the first pass, or the enlarged one when Hires fix is on.
+export function finalSize(own, width, height) {
+  if (!own.hiresOn) return { width, height };
+  const scale = Math.min(4, Math.max(1, Number(own.hiresScale) || 2));
+  return { width: round8(width * scale), height: round8(height * scale) };
+}
+
 export async function addHires(graph, own, { vae, width, height }) {
   const first = graph.sampler.inputs;
   if (!own.hiresOn) return ["sampler", 0];
-  const scale = Math.min(4, Math.max(1, Number(own.hiresScale) || 2));
-  const size = { width: round8(width * scale), height: round8(height * scale) };
+  const size = finalSize(own, width, height);
   const models = await options("UpscaleModelLoader", "model_name");
   let latent;
   if (models.includes(own.hiresUpscaler)) {
