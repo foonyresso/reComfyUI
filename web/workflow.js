@@ -1,0 +1,67 @@
+// Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
+
+const SIZE = 1024;
+
+// Model files that come without a text encoder and VAE. First match wins.
+const FAMILIES = [
+  { match: /anima.*turbo/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
+    steps: 8, cfg: 1.4, sampler: "euler_ancestral", scheduler: "beta",
+    negative: "worst quality, low quality, blurry, jpeg artifacts" },
+  { match: /anima/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
+    steps: 30, cfg: 4, sampler: "er_sde", scheduler: "beta",
+    negative: "worst quality, low quality, blurry, jpeg artifacts" },
+  { match: /z.?image|zturbo/i, clip: /qwen_?3_4b.*safetensors/i, clipType: "lumina2", vae: /flux1ae|z-image|^ae\./i,
+    steps: 9, cfg: 1, sampler: "euler", scheduler: "beta", negative: "" },
+];
+
+// Regular all-in-one checkpoints.
+const CHECKPOINT = { steps: 25, cfg: 6, sampler: "euler_ancestral", scheduler: "normal",
+  negative: "worst quality, low quality, blurry, jpeg artifacts" };
+
+async function options(node, input) {
+  const response = await fetch(`/object_info/${node}`);
+  if (!response.ok) return [];
+  const spec = (await response.json())[node]?.input?.required?.[input] ?? [];
+  return Array.isArray(spec[0]) ? spec[0] : spec[1]?.options ?? [];
+}
+
+async function findModel() {
+  const [unets, clips, vaes, checkpoints] = await Promise.all([
+    options("UNETLoader", "unet_name"), options("CLIPLoader", "clip_name"),
+    options("VAELoader", "vae_name"), options("CheckpointLoaderSimple", "ckpt_name"),
+  ]);
+  for (const family of FAMILIES) {
+    const unet = unets.find(n => family.match.test(n));
+    const clip = clips.find(n => family.clip.test(n));
+    const vae = vaes.find(n => family.vae.test(n));
+    if (unet && clip && vae) return { ...family, name: unet, unet, clip, vae };
+  }
+  if (checkpoints.length) return { ...CHECKPOINT, name: checkpoints[0], checkpoint: checkpoints[0] };
+  throw new Error("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI.");
+}
+
+export async function buildWorkflow(prompt) {
+  const m = await findModel();
+  const graph = {};
+  let model, clip, vae;
+  if (m.checkpoint) {
+    graph.model = { class_type: "CheckpointLoaderSimple", inputs: { ckpt_name: m.checkpoint } };
+    [model, clip, vae] = [["model", 0], ["model", 1], ["model", 2]];
+  } else {
+    graph.model = { class_type: "UNETLoader", inputs: { unet_name: m.unet, weight_dtype: "default" } };
+    graph.clip = { class_type: "CLIPLoader", inputs: { clip_name: m.clip, type: m.clipType } };
+    graph.vae = { class_type: "VAELoader", inputs: { vae_name: m.vae } };
+    [model, clip, vae] = [["model", 0], ["clip", 0], ["vae", 0]];
+  }
+  graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
+  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: m.negative } };
+  graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
+    inputs: { width: SIZE, height: SIZE, batch_size: 1 } };
+  graph.sampler = { class_type: "KSampler", inputs: {
+    model, positive: ["positive", 0], negative: ["negative", 0], latent_image: ["latent", 0],
+    seed: Math.floor(Math.random() * 2 ** 48), steps: m.steps, cfg: m.cfg,
+    sampler_name: m.sampler, scheduler: m.scheduler, denoise: 1 } };
+  graph.decode = { class_type: "VAEDecode", inputs: { samples: ["sampler", 0], vae } };
+  graph.save = { class_type: "SaveImage", inputs: { images: ["decode", 0], filename_prefix: "reComfyUI/img" } };
+  return graph;
+}

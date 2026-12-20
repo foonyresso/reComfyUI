@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>reComfyUI</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <button id="window" type="button" hidden>Відкрити у вікні</button>
+  <main id="stage">
+    <p id="empty">Напиши внизу, що намалювати</p>
+    <a id="full" target="_blank" title="Відкрити в повному розмірі" hidden><img id="image" alt="Згенерована картинка"></a>
+  </main>
+  <footer>
+    <p id="status" role="status"></p>
+    <form id="form">
+      <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus></textarea>
+      <button id="go">Створити</button>
+      <div id="bar"></div>
+    </form>
+  </footer>
+  <script type="module" src="app.js"></script>
+  <script type="module" src="desktop.js"></script>
+  <script type="module" src="live.js"></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+name: Window check
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  window:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, macos-15-intel, windows-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Virtual screen tools
+        if: runner.os == 'Linux'
+        run: sudo apt-get update -q && sudo apt-get install -qy xvfb openbox xdotool
+      - name: Check the window
+        if: runner.os != 'Linux'
+        run: python tests/check.py
+      - name: Check the window on a virtual screen
+        if: runner.os == 'Linux'
+        run: xvfb-run -s "-screen 0 1400x1000x24" sh -c 'openbox & sleep 1; python tests/check.py'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: window-${{ matrix.os }}
+          path: tests/window.png
+          if-no-files-found: ignore
