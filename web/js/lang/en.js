@@ -225,7 +225,7 @@ export default {
   "Модель": "Model",
   "LoRA": "LoRA",
   "Розмір": "Size",
-  "У цій картинці немає даних про створення. Вони є лише в зображеннях з ComfyUI, A1111 і reComfyUI, збережених як PNG.": "This image has no creation data. Only PNG images from ComfyUI, A1111 and reComfyUI have it.",
+  "У цій картинці немає даних про створення. Вони є лише в зображеннях з ComfyUI, A1111 і reComfyUI з даними у файлі.": "This image has no creation data. Only images from ComfyUI, A1111 and reComfyUI, with the data in the file, have it.",
   "Цей сайт не дає забрати картинку. Збережи її в файл і перетягни файл.": "This site does not let the picture be taken. Save it as a file and drag the file.",
   "Читаю…": "Reading…",
   "Вибрати картинку": "Choose a picture",

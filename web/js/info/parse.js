@@ -1,5 +1,7 @@
-// Reads how an image was made. Pure functions, no page needed (tests/info.mjs runs them in Node).
+// Reads how an image was made (PNG, JPEG and WebP). Pure functions, no page needed (tests/info.mjs runs them in Node).
 // Understands: our own "recomfy" chunk, ComfyUI's "prompt" graph, and the "parameters" text of A1111 and Forge.
+
+import { exifText } from "./exif.js";
 
 const decoder = text => new TextDecoder(text);
 const latin = bytes => decoder("latin1").decode(bytes);
@@ -105,7 +107,8 @@ const clean = settings => Object.fromEntries(Object.entries(settings)
 
 // The text of an image file -> { positive, negative, settings, source }, or null when it has no record.
 export async function readMeta(buffer) {
-  return fromChunks(await pngText(buffer));
+  const chunks = await pngText(buffer);
+  return fromChunks(Object.keys(chunks).length ? chunks : exifText(buffer));
 }
 
 export function fromChunks(chunks) {

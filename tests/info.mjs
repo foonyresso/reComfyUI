@@ -51,4 +51,31 @@ assert.equal(meta.negative, "ugly");
 assert.equal((await readMeta(buffer(png(text("parameters", toText(meta)))))).positive, "a {cat|dog}");
 assert.equal(await readMeta(buffer(png())), null);
 assert.equal(await readMeta(new Uint8Array([1, 2, 3]).buffer), null);
+
+// JPEG with an EXIF UserComment (UTF-16, as A1111 writes it) and WebP with ComfyUI's tags
+const tiffOf = entries => { // little endian, one table, values after it
+  const head = 8, table = 2 + entries.length * 12 + 4;
+  let tail = head + table; const parts = [];
+  const rows = entries.map(([tag, type, data]) => {
+    const row = Buffer.alloc(12); row.writeUInt16LE(tag, 0); row.writeUInt16LE(type, 2); row.writeUInt32LE(data.length, 4);
+    row.writeUInt32LE(tail, 8); parts.push(data); tail += data.length; return row;
+  });
+  const top = Buffer.alloc(head + 2); top.write("II"); top.writeUInt16LE(42, 2); top.writeUInt32LE(8, 4); top.writeUInt16LE(entries.length, 8);
+  return Buffer.concat([top, ...rows, Buffer.alloc(4), ...parts]);
+};
+const comment = Buffer.concat([Buffer.from("UNICODE\0"), Buffer.from(a1111, "utf16le")]);
+const exifJpeg = tiffOf([[0x9286, 7, comment]]);
+const app1 = Buffer.concat([Buffer.from("Exif\0\0"), exifJpeg]);
+const len = Buffer.alloc(2); len.writeUInt16BE(app1.length + 2);
+const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1]), len, app1, Buffer.from([0xff, 0xd9])]);
+meta = await readMeta(buffer(jpg));
+assert.equal(meta.positive, "1girl, (red:1.2)\nsecond line");
+assert.equal(meta.settings.steps, 28);
+const tags = tiffOf([[0x010f, 2, Buffer.from("prompt:" + JSON.stringify(graph) + "\0")]]);
+const riff = Buffer.alloc(12); riff.write("RIFF"); riff.write("WEBP", 8);
+const exifChunk = Buffer.concat([Buffer.from("EXIF"), Buffer.from(new Uint32Array([tags.length]).buffer), tags, tags.length & 1 ? Buffer.alloc(1) : Buffer.alloc(0)]);
+meta = await readMeta(buffer(Buffer.concat([riff, exifChunk])));
+assert.equal(meta.source, "ComfyUI");
+assert.equal(meta.positive, "a cat");
+assert.equal(await readMeta(buffer(Buffer.from([0xff, 0xd8, 0xff, 0xd9]))), null);
 console.log("info: ok");

@@ -58,7 +58,7 @@ export function createPanel(meta, { onClose, onSend } = {}) {
 
   const body = el("div", "info-body");
   if (!meta) {
-    body.append(el("p", "empty", t("У цій картинці немає даних про створення. Вони є лише в зображеннях з ComfyUI, A1111 і reComfyUI, збережених як PNG.")));
+    body.append(el("p", "empty", t("У цій картинці немає даних про створення. Вони є лише в зображеннях з ComfyUI, A1111 і reComfyUI, з даними у файлі.")));
     panel.append(body);
     return panel;
   }
