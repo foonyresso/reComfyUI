@@ -322,6 +322,11 @@
 
   <div id="dock">
     <nav id="rail" class="glass" aria-label="Меню">
+      <div id="mode" role="group" aria-label="Режим">
+        <button type="button" data-mode="t2i" aria-pressed="true" title="Текст у картинку: створює нове зображення">t2i</button>
+        <button type="button" data-mode="i2i" aria-pressed="false" title="Картинка в картинку: перемальовує зображення на екрані">i2i</button>
+      </div>
+      <hr>
       <button type="button" data-panel="base" aria-label="Базові налаштування" aria-expanded="false" aria-controls="panel-base"><svg class="icon" aria-hidden="true"><use href="#i-base"/></svg></button>
       <button type="button" data-panel="hires" aria-label="Hires fix" aria-expanded="false" aria-controls="panel-hires"><svg class="icon" aria-hidden="true"><use href="#i-hires"/></svg></button>
       <button type="button" data-panel="face" aria-label="ADetailer" aria-expanded="false" aria-controls="panel-face"><svg class="icon" aria-hidden="true"><use href="#i-face"/></svg></button>
@@ -330,10 +335,6 @@
     </nav>
     <section class="panel glass" id="panel-base" aria-label="Базові налаштування">
       <h2>Базові налаштування</h2>
-      <div id="mode" role="group" aria-label="Режим">
-        <button type="button" data-mode="t2i" aria-pressed="true" title="Текст у картинку: створює нове зображення">t2i</button>
-        <button type="button" data-mode="i2i" aria-pressed="false" title="Картинка в картинку: перемальовує зображення на екрані">i2i</button>
-      </div>
       <fieldset class="fields">
         <label class="wide">Семплер<select data-key="sampler"><option value="">Авто</option></select></label>
         <label class="wide">Розклад (scheduler)<select data-key="scheduler"><option value="">Авто</option></select></label>
