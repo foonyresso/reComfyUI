@@ -83,7 +83,7 @@ async function start() {
   refreshButton();
   status("Готую модель…");
   try {
-    const own = settings();
+    const own = { ...settings() }; // a copy: the seed and negative filled in below must not become settings
     sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
     // Dynamic prompts: {a|b} and __wildcards__ are resolved with the seed, so the same seed gives the same image.
     own.seed = Number(own.seed) || Math.floor(Math.random() * 2 ** 32);
