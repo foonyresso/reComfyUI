@@ -1,6 +1,5 @@
-// The line in the bottom right corner: processor, memory, video memory. Plain text; memory turns red near the limit.
+// The line in the bottom right corner: processor, memory, video memory. Plain English text (hardware names, same in every language); memory turns red near the limit.
 // Shown only in the sections that load the PC: Generation, Tagger, Model Merger, 3D, Video.
-import { t } from "./lang/index.js";
 
 const VIEWS = ["generate", "tagger", "merger", "3d", "video"];
 const WARN = 0.8; // share of memory in use from which it turns red
@@ -26,9 +25,9 @@ function part(text, full) {
 
 function show(data) {
   const parts = [];
-  if (typeof data.cpu === "number") parts.push(part(t("ЦП {0}%", Math.round(data.cpu)), false));
-  if (data.ram) parts.push(part(t("ОЗП {0}/{1} ГБ", gb(data.ram.used), gb(data.ram.total)), data.ram.used / data.ram.total >= WARN));
-  if (data.gpu) parts.push(part(t("ГП {0}/{1} ГБ", gb(data.gpu.used), gb(data.gpu.total)), false));
+  if (typeof data.cpu === "number") parts.push(part(`CPU ${Math.round(data.cpu)}%`, false));
+  if (data.ram) parts.push(part(`RAM ${gb(data.ram.used)}/${gb(data.ram.total)} GB`, data.ram.used / data.ram.total >= WARN));
+  if (data.gpu) parts.push(part(`VRAM ${gb(data.gpu.used)}/${gb(data.gpu.total)} GB`, false));
   line.replaceChildren(...parts);
   line.hidden = !parts.length;
 }
