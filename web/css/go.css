@@ -1,0 +1,14 @@
+/* The Create button beside the prompt (Stop while a picture is being made). The user's ready pictures are shown
+   as they are: no tile, border or effect of our own. 82px is half of the picture, so it stays sharp. */
+#go {
+  flex: none;
+  width: 82px;
+  height: 82px;
+  padding: 0;
+  border: 0;
+  border-radius: 22px;
+  background: url("../img/icons/generate.webp") center / contain no-repeat;
+  cursor: pointer;
+}
+#go:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
+#go.stop { background-image: url("../img/icons/stop.webp"); }

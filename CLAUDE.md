@@ -48,8 +48,9 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/index.html` | The page |
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
 | `web/css/controls.css` | The toolbar, the left menus and the settings window |
+| `web/css/go.css` | The Create/Stop button |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
-| `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `generate.png` and `stop.png` (the Create/Stop button, cut from `docs/design/5-action-buttons.png`). `desktop/app/icon.png` is `icon.svg` at 512×512 |
+| `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
 | `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
@@ -118,7 +119,7 @@ user folder) or ComfyUI is started with `--disable-auto-launch`.
 Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
-Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate icon button beside the box (`docs/design/5-action-buttons.png`; the other buttons of the sheet are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
+Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate picture button beside the box (`web/img/icons/`; the other buttons are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
 Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows

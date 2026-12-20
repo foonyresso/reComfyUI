@@ -10,7 +10,7 @@ Style: glass, soft glow, pastel gradient from cyan through violet to peach, thin
 | `2-effects.png` | Particles, rings, waves, energy trails, progress arcs, corner brackets, success burst |
 | `3-tool-icons.png` | Icon set: cursors, crop and transform, selection and brushes, adjustments, AI tools, controls, layers |
 | `4-line-icons.png` | Line icons, transform handles, selection outlines, pointer icons |
-| `5-action-buttons.png` | Seven glass action buttons in a row: Generate, Upscale, Regenerate, Merge to checkpoint, Merge LoRAs, Extract tags, Stop. Built: Generate and Stop, cut out of the sheet (`web/img/generate.png`, `stop.png`) as the picture of the button beside the prompt box. No glow or animation for now |
+| `5-action-buttons.png` | Seven glass action buttons in a row: Generate, Upscale, Regenerate, Merge to checkpoint, Merge LoRAs, Extract tags, Stop. The user's own cut pictures of them are in `web/img/icons/` and are used as they are (Generate and Stop so far). No glow or animation for now |
 
 The sheets are blurry pictures, so redraw elements in SVG and CSS instead of cutting them out. Icons follow
 sheets 3 and 4.
