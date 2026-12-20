@@ -40,8 +40,8 @@ async function isReady() {
 }
 
 async function open() {
-  // 90% of the screen the mouse is on, in the middle of it.
-  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  // 90% of the main screen, in the middle of it, wherever the mouse or other screens are.
+  const area = screen.getPrimaryDisplay().workArea;
   const width = Math.round(area.width * 0.9), height = Math.round(area.height * 0.9);
   const window = new BrowserWindow({ width, height, minWidth: 360, minHeight: 400,
     x: area.x + Math.round((area.width - width) / 2), y: area.y + Math.round((area.height - height) / 2),
