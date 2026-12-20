@@ -74,7 +74,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the zoom buttons |
-| `web/js/size.js`, `web/css/size.css` | Size picker in the base settings: ratio chips (rectangle icons), long-side chips, height/width with a swap button. Every side is a multiple of 32 (a size chip sets the longer side as asked, the short side is the nearest 32); click the active ratio again to step the longer side up by 64 to the next size within 1% of the ratio |
+| `web/js/size.js`, `web/css/size.css` | Size picker in the base settings: ratio chips (rectangle icons), long-side chips, height/width with a swap button. Every side is a multiple of 64 (a size chip sets the longer side as asked, the short side is the nearest 64; if that drifts more than 4% from the ratio the long side moves to the closest clean pair); click the active ratio again to step the longer side up by 64 to the next size within 2% of the ratio |
 | `web/js/seed.js`, `web/css/seed.css` | Seed row: random (clears the field) and take-from-the-picture-on-screen buttons |
 | `web/js/menus.js` | Left menus (hover peeks, click pins), the logo's restart |
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow |
