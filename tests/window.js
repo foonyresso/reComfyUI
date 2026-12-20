@@ -29,7 +29,8 @@ const server = http.createServer((request, response) => {
   if (url === "/recomfy/api/files") return response.end("{}");
   const file = path.join(WEB, url.replace(/^\/recomfy\//, "") || "index.html");
   if (!url.startsWith("/recomfy/") || !fs.existsSync(file)) return response.writeHead(404).end();
-  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" }[path.extname(file)];
+  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml", ".webp": "image/webp" }[path.extname(file)];
+  if (!type) return response.writeHead(500).end("no type for " + file); // a missing type must fail loudly, not crash the window
   response.writeHead(200, { "Content-Type": type }).end(fs.readFileSync(file));
 });
 
