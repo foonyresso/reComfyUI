@@ -191,7 +191,7 @@ async def tags_file(request):
 civitai.setup(routes, require_own_page)
 downloads.setup(routes, require_own_page)
 metadata.setup(routes, require_own_page)
-sysstats.setup(routes)
+sysstats.setup(routes, require_own_page)
 updates.setup(routes, require_own_page)
 
 

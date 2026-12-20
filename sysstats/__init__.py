@@ -3,6 +3,9 @@
 The video card's load comes from nvidia-smi when it exists. Only numbers, nothing is stored. psutil comes with ComfyUI; ComfyUI's own model_management knows the video memory.
 """
 import asyncio
+import ctypes
+import gc
+import sys
 import shutil
 import subprocess
 
@@ -47,6 +50,18 @@ def gpu_load():
         return None
 
 
+def trim_memory():
+    """Collects Python garbage and hands freed memory back to the system (Windows working set, glibc heap)."""
+    gc.collect()
+    try:
+        if sys.platform == "win32":
+            ctypes.windll.psapi.EmptyWorkingSet(ctypes.windll.kernel32.GetCurrentProcess())
+        elif sys.platform.startswith("linux"):
+            ctypes.CDLL("libc.so.6").malloc_trim(0)
+    except (OSError, AttributeError):
+        pass  # not available here, the garbage collection above was still done
+
+
 def read():
     if psutil is None:
         return {}
@@ -59,8 +74,17 @@ def read():
     }
 
 
-def setup(routes):
+def setup(routes, require_own_page):
     @routes.get("/recomfy/api/stats")
     async def stats(request):
         # nvidia-smi takes a moment, so it runs beside the server's loop
         return web.json_response(await asyncio.to_thread(read), headers=NO_CACHE)
+
+    @routes.post("/recomfy/api/trim")
+    async def trim(request):
+        """Second half of "Free RAM": the page has already sent ComfyUI's /free; ComfyUI clears its caches when the queue
+        is idle, so wait a moment, then collect garbage and trim this process."""
+        require_own_page(request)
+        await asyncio.sleep(1.5)
+        await asyncio.to_thread(trim_memory)
+        return web.json_response({"ok": True})
