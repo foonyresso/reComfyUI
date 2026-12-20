@@ -16,20 +16,26 @@ jobs:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
       - name: Virtual screen tools
         if: runner.os == 'Linux'
         run: sudo apt-get update -q && sudo apt-get install -qy xvfb openbox xdotool
+      - name: Allow the window, as launch.py asks on Ubuntu
+        if: runner.os == 'Linux'
+        run: |
+          python -c "import sys; sys.path.insert(0, 'desktop'); import launch; launch.install()"
+          if python desktop/launch.py; then echo "launch.py should have stopped here"; exit 1; fi
+          sudo chown root desktop/runtime/*/chrome-sandbox && sudo chmod 4755 desktop/runtime/*/chrome-sandbox
       - name: Check the window
         if: runner.os != 'Linux'
         run: python tests/check.py
       - name: Check the window on a virtual screen
         if: runner.os == 'Linux'
         run: xvfb-run -s "-screen 0 1400x1000x24" sh -c 'openbox & sleep 1; python tests/check.py'
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         if: always()
         with:
           name: window-${{ matrix.os }}

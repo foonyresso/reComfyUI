@@ -78,8 +78,25 @@ def install():
     return program
 
 
+def check_sandbox(program):
+    """Some Linux systems (Ubuntu 24.04 and newer) let Electron start only after an administrator allows it."""
+    helper = os.path.join(os.path.dirname(program), "chrome-sandbox")
+    if sys.platform != "linux" or os.stat(helper).st_uid == 0:
+        return
+    try:
+        with open("/proc/sys/kernel/apparmor_restrict_unprivileged_userns") as f:
+            blocked = f.read().strip() == "1"
+    except OSError:
+        return
+    if blocked:
+        raise SystemExit("reComfyUI: this system blocks the window until you allow it once:\n"
+                         f"  sudo chown root '{helper}' && sudo chmod 4755 '{helper}'\n"
+                         "The page also works in the browser.")
+
+
 def main():
     program = install()
+    check_sandbox(program)
     env = {k: v for k, v in os.environ.items() if k != "ELECTRON_RUN_AS_NODE"}
     detach = {"creationflags": subprocess.DETACHED_PROCESS} if os.name == "nt" else {"start_new_session": True}
     subprocess.Popen([program, os.path.join(HERE, "app"), *sys.argv[1:]], env=env, close_fds=True,

@@ -37,10 +37,11 @@ function press(letter) {
   if (mac) return execFileSync("osascript", ["-e", `tell application "System Events" to keystroke "${letter}" using command down`]);
   if (process.platform === "linux") return execFileSync("xdotool", ["key", `ctrl+${letter}`]);
   const vk = letter.toUpperCase().charCodeAt(0);
-  execFileSync("powershell", ["-NoProfile", "-Command", `
-    Add-Type 'using System;using System.Runtime.InteropServices;public class K{[DllImport("user32.dll")]public static extern void keybd_event(byte v,byte s,uint f,UIntPtr x);[DllImport("user32.dll")]public static extern uint MapVirtualKey(uint c,uint t);}'
+  const script = `
+    Add-Type 'using System;using System.Runtime.InteropServices;public class K{[DllImport("user32.dll")]public static extern void keybd_event(byte v,byte s,uint f,IntPtr x);[DllImport("user32.dll")]public static extern uint MapVirtualKey(uint c,uint t);}'
     $s=[byte][K]::MapVirtualKey(${vk},0)
-    [K]::keybd_event(17,29,0,0);[K]::keybd_event(${vk},$s,0,0);[K]::keybd_event(${vk},$s,2,0);[K]::keybd_event(17,29,2,0)`]);
+    [K]::keybd_event(17,29,0,0);[K]::keybd_event(${vk},$s,0,0);[K]::keybd_event(${vk},$s,2,0);[K]::keybd_event(17,29,2,0)`;
+  execFileSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]);
 }
 
 async function run(window) {
