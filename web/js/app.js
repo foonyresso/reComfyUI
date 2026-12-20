@@ -194,7 +194,7 @@ addEventListener("resize", fit);
 editors.addEventListener("keydown", event => {
   if (!["Enter", "NumpadEnter"].includes(event.code) || event.shiftKey || event.isComposing) return;
   event.preventDefault();
-  if (!sending && !job) start();
+  if (!sending && !job) form.requestSubmit();
 });
 image.addEventListener("error", () => {
   if (previewUrl || !localStorage.recomfyLast) return;

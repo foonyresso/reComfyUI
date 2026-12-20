@@ -58,6 +58,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions) |
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
+| `web/js/prompt/collapse.js`, `web/css/collapse.css` | The prompt box folds to the height of its three buttons (height only) on Create and on a click elsewhere, and opens on a click in it |
 | `web/js/live.js` | Live refresh |
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
@@ -108,7 +109,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 ## State
 
-Works: image with a prompt line Create/Stop, live preview and progress, automatic model choice, base settings
+Works: image with a prompt box that folds while unused, Create/Stop, live preview and progress, automatic model choice, base settings
 (sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
 the logo (a click restarts the page), wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
