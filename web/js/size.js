@@ -1,11 +1,11 @@
 // Size picker. A ratio chip sets the shape, a size chip sets the longer side.
-// Click the active ratio again to step the longer side up to the next size that fits in 1%.
+// Click the active ratio again to step the longer side up to the next size where the short side is within 1% of the ratio.
 import { t } from "./lang/index.js";
 
 const RATIOS = [[1, 1], [4, 3], [3, 2], [8, 5], [16, 9], [21, 9]];
 const LONGS = [512, 768, 1024, 1152, 1280, 1344, 1536, 2048];
 const PORTRAIT_H = 56, LANDSCAPE_W = 46;
-const STEP = 64, SHORT_STEP = 8, MAX = 4096, TOLERANCE = 0.01;
+const STEP = 64, SNAP = 32, MAX = 4096, TOLERANCE = 0.01;
 
 const [wField, hField] = ["width", "height"].map(key => document.querySelector(`[data-key="${key}"]`));
 const ratioBox = document.getElementById("size-ratios");
@@ -19,31 +19,25 @@ const write = (w, h) => {
   }
 };
 
-// The short side for a long side (a multiple of 64): a multiple of 8 within 1% of the ratio, or null.
-function fit([a, b], long) {
-  const exact = long * b / a;
-  const short = Math.max(SHORT_STEP, Math.round(exact / SHORT_STEP) * SHORT_STEP);
-  return Math.abs(short - exact) / exact <= TOLERANCE ? short : null;
-}
-// Any long side works as a fallback: the short side rounds to 8.
-const loose = ([a, b], long) => Math.max(8, Math.round(long * b / a / 8) * 8);
-
-function nearest(ratio, long) {
-  for (let d = 0; d <= MAX; d += STEP)
-    for (const l of [long + d, long - d])
-      if (l >= STEP && l <= MAX && fit(ratio, l)) return l;
-  return long;
-}
+// Every side is a multiple of 32. The short side is the nearest multiple of 32 to the ratio.
+const snap = value => Math.max(SNAP, Math.round(value / SNAP) * SNAP);
+const shortSide = ([a, b], long) => snap(long * b / a);
+// Whether that short side stays within 1% of the exact ratio (16:9 at 1024 does, at 768 it does not).
+const exact = (ratio, long) => Math.abs(shortSide(ratio, long) - long * ratio[1] / ratio[0]) / (long * ratio[1] / ratio[0]) <= TOLERANCE;
 
 // Portrait is the default: a square or an empty field counts as portrait.
 const portrait = () => read(hField) >= read(wField);
 function apply(ratio, long) {
-  const short = fit(ratio, long) ?? loose(ratio, long);
+  long = snap(long);
+  const short = shortSide(ratio, long);
   portrait() ? write(short, long) : write(long, short);
 }
 const activeRatio = () => {
   const w = read(wField), h = read(hField), r = Math.max(w, h) / Math.min(w, h);
-  return RATIOS.find(([a, b]) => Math.abs(r - a / b) / (a / b) <= TOLERANCE);
+  // The closest ratio; a size chip may leave a small drift (768x448 is still 16:9).
+  const error = ([a, b]) => Math.abs(r - a / b) / (a / b);
+  const best = RATIOS.reduce((x, y) => error(y) < error(x) ? y : x);
+  return error(best) <= 0.04 ? best : undefined;
 };
 const longSide = () => Math.max(read(wField), read(hField));
 
@@ -74,9 +68,9 @@ for (const ratio of RATIOS) {
     const active = activeRatio();
     if (active && active.join(":") === button.dataset.ratio) {
       let next = long + STEP;
-      while (next <= MAX && !fit(ratio, next)) next += STEP;
+      while (next <= MAX && !exact(ratio, next)) next += STEP;
       if (next <= MAX) apply(ratio, next);
-    } else apply(ratio, nearest(ratio, long));
+    } else apply(ratio, long);
   });
   ratioBox.append(button);
 }
@@ -89,7 +83,7 @@ for (const long of LONGS) {
     if (ratio) apply(ratio, long);
     else {
       const w = read(wField), h = read(hField), scale = long / Math.max(w, h);
-      write(Math.round(w * scale / 8) * 8, Math.round(h * scale / 8) * 8);
+      write(snap(w * scale), snap(h * scale));
     }
   });
   longBox.append(button);
