@@ -4,6 +4,8 @@
 #form #tools { gap: 0; }
 #form #tools button, #form #box-gear { height: 22px; }
 #form .editor > * { padding-top: 0; padding-bottom: 0; line-height: 22px; }
+/* Never lower than the folded box, so a short prompt does not make it smaller than the button beside it. */
+#form #editors { min-height: calc(2 * 22px + 14px); }
 #form.collapsed #editors { display: flex; max-height: calc(2 * 22px + 14px); overflow: hidden; cursor: text;
   mask-image: linear-gradient(#000 calc(2 * 22px), transparent calc(2 * 22px + 15px)); }
 #form.collapsed #box-settings { display: none; }

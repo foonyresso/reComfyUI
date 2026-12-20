@@ -2,10 +2,11 @@ import { buildWorkflow, SIZE } from "./workflow.js";
 import { expand, loadWildcards } from "./dynamic.js";
 import { positivePrompt, prefs } from "./prompt/editor.js";
 import { settings } from "./options.js";
+import * as progress from "./progress.js";
 
 const $ = id => document.getElementById(id);
-const [form, editors, go, bar, statusLine, image, empty] =
-  ["form", "editors", "go", "bar", "status", "image", "empty"].map($);
+const [form, editors, go, statusLine, image, empty] =
+  ["form", "editors", "go", "status", "image", "empty"].map($);
 const boxes = () => [...editors.querySelectorAll("textarea")];
 
 // Kept for this tab, so a live reload in the middle of a generation loses nothing.
@@ -26,7 +27,7 @@ function refreshButton() {
   go.title = busy ? "Зупинити" : "Створити";
   go.setAttribute("aria-label", go.title);
   go.classList.toggle("stop", !!busy);
-  if (!busy) bar.style.width = 0;
+  progress.busy(!!busy);
 }
 
 function setJob(id) {
@@ -169,7 +170,7 @@ function connect() {
     if (message.data?.prompt_id !== job) return;
     if (message.type === "progress" && !stopAsked) {
       const part = message.data.value / message.data.max;
-      bar.style.width = `${part * 100}%`;
+      progress.done(part);
       status(part < 1 ? `Малюю… ${Math.round(part * 100)}%` : "Майже готово…");
     } else if (/^execution_(success|error|interrupted)$/.test(message.type)) check();
   };

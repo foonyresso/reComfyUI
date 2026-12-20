@@ -1,14 +1,33 @@
 /* The Create button beside the prompt (Stop while a picture is being made). The user's ready pictures are shown
-   as they are: no tile, border or effect of our own. 82px is half of the picture, so it stays sharp. */
+   as they are. 82px is half of the picture, so it stays sharp. The picture has 2px of empty edge at that size:
+   the negative margin puts its visible tile level with the folded prompt box, which is 78px high. */
 #go {
+  position: relative;
   flex: none;
   width: 82px;
   height: 82px;
+  margin: -2px 0;
   padding: 0;
   border: 0;
   border-radius: 22px;
   background: url("../img/icons/generate.webp") center / contain no-repeat;
   cursor: pointer;
+  transition: scale .12s ease, filter .12s ease;
 }
+#go:hover { scale: 1.04; filter: brightness(1.15) drop-shadow(0 0 10px rgb(185 164 255 / .55)); }
+#go:active { scale: .95; }
 #go:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
 #go.stop { background-image: url("../img/icons/stop.webp"); }
+#go.stop:hover { filter: brightness(1.15) drop-shadow(0 0 10px rgb(255 122 110 / .55)); }
+/* A slow red glow while a picture is made. */
+#go.stop::after {
+  content: "";
+  position: absolute;
+  inset: 3px;
+  border-radius: 19px;
+  box-shadow: 0 0 18px 2px rgb(255 122 110 / .6);
+  animation: go-breathe 1.2s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+@keyframes go-breathe { from { opacity: .2; } to { opacity: 1; } }
+.still #go.stop::after { animation: none; }

@@ -139,6 +139,12 @@ function configure(open) {
   if (!open) editors.querySelector("textarea")?.focus();
 }
 
+// The folded box shows the text, so the settings are left when it folds (collapse.js).
+export function closeSettings() {
+  form.classList.remove("configuring");
+  gear.setAttribute("aria-pressed", false);
+}
+
 function setMode(on) {
   negative = on;
   if (on) sessionStorage.recomfyNegative = "1";

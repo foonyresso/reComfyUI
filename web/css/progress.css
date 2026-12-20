@@ -1,0 +1,22 @@
+/* The light on the edge of the prompt box while a picture is made: a ring and a soft glow inside it, filled from
+   left to right. Only opacity is animated, so the graphics card has next to nothing to do. */
+#progress { position: absolute; inset: 0; border-radius: 15px; pointer-events: none; visibility: hidden; }
+#progress.on { visibility: visible; }
+#progress::before, #progress::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  clip-path: inset(0 calc(100% - var(--done, 0) * 100%) 0 0);
+  transition: clip-path .25s linear;
+}
+#progress::before { box-shadow: inset 0 0 18px 2px rgb(185 164 255 / .6); animation: progress-breathe 1.2s ease-in-out infinite alternate; }
+#progress::after {
+  padding: 2px;
+  background: var(--gradient);
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+}
+#progress.waiting::before { clip-path: none; }
+@keyframes progress-breathe { from { opacity: .35; } to { opacity: 1; } }
+.still #progress::before { animation: none; }
