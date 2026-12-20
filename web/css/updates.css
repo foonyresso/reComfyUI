@@ -1,0 +1,7 @@
+/* The "new version" card at the right edge. */
+#update { position: fixed; right: var(--gap); top: 50%; translate: 0 -50%; z-index: 3; width: min(300px, 100% - 2 * var(--gap)); padding: 14px; background: var(--panel); border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
+#update h2 { margin: 0 0 8px; overflow-wrap: anywhere; }
+#update p { margin: 0 0 8px; font-size: 13px; }
+#update .buttons { display: flex; gap: 8px; }
+#update button { padding: 7px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+#update .get { flex: 1; border-color: var(--accent); background: color-mix(in srgb, var(--accent) 22%, transparent); }

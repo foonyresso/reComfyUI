@@ -53,6 +53,9 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/css/controls.css` | The toolbar, the left menus, the switches and the buttons of the prompt box |
 | `web/js/settings/`, `web/css/settings/` | The settings window in the middle of the screen: `window.js` (frame and tabs), then one module per tab: `general.js` (autostart; the other switches are `data-key` fields), `interface.js` (language, theme, panels, accent), `lists.js` (which samplers and schedulers are offered), `files.js` (files on the disk with delete, downloads, log) |
 | `web/js/downloads/`, `web/css/notice.css` | `store.js` (asks ComfyUI what is downloaded), `parts.js`, `notice.js` (the card at the right when a needed file is missing) |
+| `updates/`, `pyproject.toml` | Python side of updating: reads the version from `pyproject.toml` (the one place to bump it), compares with `main` on GitHub, installs with `git fetch` + fast-forward (git checkout) or the repository archive (copy without git; files not in the archive, like the user's tag files, stay). Routes `/recomfy/api/update` |
+| `web/js/updates/`, `web/css/updates.css` | `store.js` (versions, steps, skip, restart through ComfyUI-Manager's reboot when it is installed), `notice.js` (the card at the right: update / restart / ignore) |
+| `web/js/settings/updates.js`, `web/css/settings/updates.css` | Updates rows of the General tab: version, check now, the skipped version |
 | `downloads/` | Python side of downloads: `catalog.json` (address, size, SHA-256, source and licence of every file that can be got) and the routes. Only catalog addresses are fetched; the log is `reComfyUI/downloads.json` in ComfyUI's user folder |
 | `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
 | `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |

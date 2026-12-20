@@ -1,0 +1,7 @@
+[project]
+name = "recomfyui"
+description = "A comfortable interface on top of ComfyUI."
+version = "0.1.0"
+
+[tool.comfy]
+DisplayName = "reComfyUI"

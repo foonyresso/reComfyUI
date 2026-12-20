@@ -16,6 +16,8 @@
   <link rel="stylesheet" href="css/settings/lists.css">
   <link rel="stylesheet" href="css/settings/files.css">
   <link rel="stylesheet" href="css/notice.css">
+  <link rel="stylesheet" href="css/updates.css">
+  <link rel="stylesheet" href="css/settings/updates.css">
   <link rel="stylesheet" href="css/theme.css">
   <script src="js/state.js"></script>
   <script src="js/theme.js"></script>
@@ -120,6 +122,9 @@
       <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
       <label class="toggle">Показувати, як малюється<input type="checkbox" role="switch" data-key="preview" checked></label>
       <label class="toggle">Анімації<input type="checkbox" role="switch" data-key="animations" checked></label>
+      <label class="toggle">Перевіряти оновлення<input type="checkbox" role="switch" data-key="updateCheck" checked></label>
+      <div class="row"><span id="update-line"></span><button type="button" id="update-now">Перевірити зараз</button></div>
+      <div class="row" id="update-skipped" hidden><span></span><button type="button" id="update-forget">Показувати знову</button></div>
       <label class="toggle">Звук, коли готово <span class="soon">скоро</span><input type="checkbox" role="switch" disabled></label>
     </div>
     <div class="pane" data-pane="interface" hidden>
@@ -254,7 +259,9 @@
   <script type="module" src="js/settings/interface.js"></script>
   <script type="module" src="js/settings/lists.js"></script>
   <script type="module" src="js/settings/files.js"></script>
+  <script type="module" src="js/settings/updates.js"></script>
   <script type="module" src="js/downloads/notice.js"></script>
+  <script type="module" src="js/updates/notice.js"></script>
   <script type="module" src="js/live.js"></script>
 </body>
 </html>

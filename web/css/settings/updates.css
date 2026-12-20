@@ -1,0 +1,4 @@
+/* The updates rows of the General tab. */
+#settings #update-line, #settings #update-skipped span { color: var(--muted); }
+#settings .row button { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+#settings .row button:hover { background: var(--hover); }

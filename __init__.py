@@ -16,7 +16,7 @@ import folder_paths
 from comfy.cli_args import args
 from server import PromptServer
 
-from . import downloads
+from . import downloads, updates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
@@ -167,6 +167,7 @@ async def tags_file(request):
 
 
 downloads.setup(routes, require_own_page)
+updates.setup(routes, require_own_page)
 
 
 @routes.get("/recomfy/{path:.*}")

@@ -44,3 +44,9 @@ when a dictionary lacks it.
 The browser copy (`localStorage`) alone is lost with another port or browser, and may not reach the disk when the
 computer is switched off. `state.js` mirrors every `recomfy` key to the user folder, so features only have to use
 `localStorage`.
+
+## Updates compare the version in `pyproject.toml`, not commits
+One number the user can read, bumped on purpose. The check looks at `pyproject.toml` on `main`; a git checkout is
+updated with a fast-forward only (never overwrites own edits, never falls back to the archive), a copy without git
+with the repository archive. ComfyUI has no restart route of its own, so the restart button uses ComfyUI-Manager's
+when it exists and otherwise asks the user to restart.
