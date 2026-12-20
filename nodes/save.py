@@ -3,6 +3,7 @@
 ComfyUI's own SaveImage only writes PNG. JPEG and WebP get the same text as the Stable Diffusion WebUI (A1111)
 puts in the EXIF "UserComment", so other programs can read it. PNG gets it as the "parameters" text chunk.
 """
+import json
 import os
 
 import numpy as np
@@ -63,10 +64,10 @@ class ReComfySave:
                 "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
             },
-            "hidden": {"prompt": "PROMPT"},
+            "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    def save(self, images, filename_prefix, format, quality, metadata, prompt=None):
+    def save(self, images, filename_prefix, format, quality, metadata, prompt=None, extra_pnginfo=None):
         output = folder_paths.get_output_directory()
         folder, name, counter, subfolder, _ = folder_paths.get_save_image_path(
             filename_prefix, output, images[0].shape[1], images[0].shape[0])
@@ -80,6 +81,9 @@ class ReComfySave:
                 info = PngInfo()
                 if text:
                     info.add_text("parameters", text)
+                    info.add_text("prompt", json.dumps(prompt))
+                    for key, value in (extra_pnginfo or {}).items():  # "recomfy": what was typed, read by the info screen
+                        info.add_text(key, json.dumps(value))
                 image.save(path, pnginfo=info, compress_level=4)
             else:
                 options = {"quality": quality}

@@ -102,7 +102,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 
 ## Image info
 
-Every generation sends `extra_data.extra_pnginfo.recomfy` (the prompt as typed, the negative, the seed); ComfyUI's `SaveImage`
+Every generation sends `extra_data.extra_pnginfo.recomfy` (the prompt as typed, the negative, the seed); our save node
 writes it into the PNG next to its own `prompt` chunk. ⓘ in the toolbar and the PNG Info screen read the file again
 (`/view` or the dropped file), so images from ComfyUI and A1111 work too. JPEG and WebP are read too (`exif.js`: EXIF UserComment, ComfyUI's `prompt:` tags, JPEG comments, XMP).
 New screens take pictures by calling `setTarget()` from `input.js`.
