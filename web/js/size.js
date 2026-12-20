@@ -4,6 +4,7 @@ import { t } from "./lang/index.js";
 
 const RATIOS = [[1, 1], [4, 3], [3, 2], [8, 5], [16, 9], [21, 9]];
 const LONGS = [512, 768, 1024, 1152, 1280, 1344, 1536, 2048];
+const PORTRAIT_H = 56, LANDSCAPE_W = 46;
 const STEP = 64, SHORT_STEP = 8, MAX = 4096, TOLERANCE = 0.01;
 
 const [wField, hField] = ["width", "height"].map(key => document.querySelector(`[data-key="${key}"]`));
@@ -54,7 +55,10 @@ function mark() {
     const [a, b] = button.dataset.ratio.split(":");
     // The button is the rectangle of its ratio, with the label inside.
     button.textContent = up ? `${b}:${a}` : `${a}:${b}`;
-    button.style.aspectRatio = up ? `${b} / ${a}` : `${a} / ${b}`;
+    // Fixed pixel sizes: the shape is the ratio, and all six fit in the panel.
+    const [w, h] = up ? [PORTRAIT_H * b / a, PORTRAIT_H] : [LANDSCAPE_W, LANDSCAPE_W * b / a];
+    button.style.width = `${Math.round(w)}px`;
+    button.style.height = `${Math.round(h)}px`;
   }
   for (const button of ratioBox.children) button.setAttribute("aria-pressed", ratio && button.dataset.ratio === ratio.join(":"));
   for (const button of longBox.children) button.setAttribute("aria-pressed", Number(button.dataset.long) === long);
