@@ -1,5 +1,6 @@
 // Page-wide shortcuts: F11 and Alt+Enter toggle full screen; Enter starts the generation
-// from anywhere that is not another input, and closes the open menus.
+// from anywhere that is not another input, and closes the open menus; Escape closes the menus
+// (each block closes its own popups) and stops a running generation.
 import { show } from "./menus.js";
 
 const form = document.getElementById("form");
@@ -17,6 +18,12 @@ export function startFromKeyboard() {
 }
 
 addEventListener("keydown", event => {
+  if (event.code === "Escape" && !event.isComposing && !document.querySelector("dialog[open]")) {
+    show(null);
+    const go = document.getElementById("go");
+    if (go.classList.contains("stop")) go.click();
+    return;
+  }
   if (event.isComposing || event.ctrlKey || event.metaKey) return;
   const enter = event.code === "Enter" || event.code === "NumpadEnter";
   if (event.code === "F11" || (enter && event.altKey)) {
