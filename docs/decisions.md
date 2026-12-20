@@ -67,4 +67,4 @@ the difference and chose this on purpose: do not "fix" it. Fewer steps for speed
 Each cell is an ordinary generation sent through the same path as Create, so Hires fix, ADetailer, LoRAs and the
 Models tab apply to every cell. The grid is drawn on a canvas (pictures loaded one at a time) and uploaded to the
 output folder with `/upload/image`; no node and no ComfyUI restart is needed. Cells are saved or only previewed
-("Save every picture"). A script is a small `{ id, name, pane, run(api) }` registered in `web/js/scripts/registry.js`.
+("Save every picture"). A script that takes over Create registers `{ id, run(api) }` in `web/js/scripts.js`.

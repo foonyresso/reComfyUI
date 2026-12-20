@@ -1,8 +1,8 @@
-// node tests/xyz.mjs: the X/Y/Z plot's value lists, axes and plan (web/js/scripts/xyz/, the parts that need no page).
+// node tests/xyz.mjs: the X/Y/Z plot's value lists, axes and plan (web/js/xyz/, the parts that need no page).
 import assert from "node:assert/strict";
-import { parseValues, splitList, joinList } from "../web/js/scripts/xyz/values.js";
-import { AXES, axisById, reorder } from "../web/js/scripts/xyz/axes.js";
-import { makePlan, labels, cellSettings } from "../web/js/scripts/xyz/plan.js";
+import { parseValues, splitList, joinList } from "../web/js/xyz/values.js";
+import { AXES, axisById, reorder } from "../web/js/xyz/axes.js";
+import { makePlan, labels, cellSettings } from "../web/js/xyz/plan.js";
 
 const ints = text => parseValues(text, "int");
 assert.deepEqual(splitList('a, "b, c", "say ""hi""",  d '), ["a", "b, c", 'say "hi"', "d"]);
