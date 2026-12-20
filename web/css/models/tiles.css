@@ -44,3 +44,10 @@
 .key-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
 .key-notice a { color: var(--accent); }
 .key-notice button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+/* While a tile waits for its hash and for Civitai. */
+#models .tile.loading .open::after {
+  content: attr(data-wait); position: absolute; top: 40%; left: 0; right: 0; padding: 0 10px; color: var(--muted); font-size: 12px; text-align: center;
+  animation: tile-wait 1.2s ease-in-out infinite alternate;
+}
+@keyframes tile-wait { from { opacity: .35; } to { opacity: 1; } }
+.still #models .tile.loading .open::after { animation: none; }

@@ -32,7 +32,10 @@ function el(tag, props = {}, ...children) {
 const baseName = name => name.replace(/\.[^.\\/]+$/, "").split(/[\\/]/).pop();
 
 async function fill(tile, name) {
+  // The first look at a big file takes a while: it is read to get its hash, then Civitai is asked.
+  tile.classList.add("loading");
   const data = await info(kind, name);
+  tile.classList.remove("loading");
   if (data.error === "key") {
     notice.replaceChildren(keyNotice());
     notice.hidden = false;
@@ -72,6 +75,7 @@ function render() {
   }, { root: tiles, rootMargin: "300px" });
   tiles.replaceChildren(...found.map(name => {
     const open = el("button", { type: "button", className: "open", title: name }, el("span", { className: "base" }), el("b", { textContent: baseName(name) }));
+    open.dataset.wait = t("Рахую хеш і шукаю на Civitai…");
     const tile = el("div", { className: "tile" }, open);
     tile.dataset.name = name;
     open.addEventListener("click", () => openCard(kind, name, blur));

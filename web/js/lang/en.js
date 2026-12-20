@@ -315,4 +315,5 @@ export default {
   "(розділ API Keys на сторінці облікового запису)": "(the API Keys section of the account page)",
   "Прибрати з активного набору": "Remove from the active set",
   "«Авто» означає, що програма вибере сама. Додавай моделі кнопкою «+» на плитці.": "\"Auto\" lets the program choose. Add models with the \"+\" on a tile.",
+  "Рахую хеш і шукаю на Civitai…": "Hashing and looking up on Civitai…",
 };
