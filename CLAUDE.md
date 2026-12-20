@@ -36,6 +36,7 @@ The user's design references (not built yet): [docs/design/](docs/design/README.
 | Path | What it does |
 | --- | --- |
 | `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window (also when ComfyUI starts) |
+| `comfy/button.js` | The reComfy button in the left sidebar of ComfyUI's own interface: opens the window, or the page in a tab |
 | `web/index.html` | The page |
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
 | `web/css/controls.css` | The toolbar, the left menus and the settings window |

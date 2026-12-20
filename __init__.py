@@ -108,5 +108,7 @@ screen = sys.platform != "linux" or os.environ.get("DISPLAY") or os.environ.get(
 if screen and autostart() and not args.disable_auto_launch:
     subprocess.Popen(LAUNCH)
 
+# ComfyUI loads the scripts in this folder into its own interface.
+WEB_DIRECTORY = "./comfy"
 NODE_CLASS_MAPPINGS = {}
-__all__ = ["NODE_CLASS_MAPPINGS"]
+__all__ = ["NODE_CLASS_MAPPINGS", "WEB_DIRECTORY"]
