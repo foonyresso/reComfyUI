@@ -64,3 +64,4 @@
 .info-bar button:hover { background: var(--hover); }
 .info-bar .primary { border-color: transparent; background: var(--gradient); color: #121419; font-weight: 600; }
 .info-bar .primary:hover { filter: brightness(1.1); background: var(--gradient); }
+.info-bar button svg.icon { width: 16px; height: 16px; margin: -3px 6px -3px 0; }

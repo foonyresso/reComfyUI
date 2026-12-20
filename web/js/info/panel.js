@@ -100,11 +100,14 @@ export function createPanel(meta, { onClose, onSend } = {}) {
   panel.append(body);
 
   const bar = el("div", "info-bar");
-  bar.append(button(t("Копіювати все"), async node => {
+  const copyAll = button("", async node => {
     if (!await copy(toText(meta))) return;
     node.classList.add("done");
     setTimeout(() => node.classList.remove("done"), 1000);
-  }));
+  });
+  copyAll.innerHTML = `${icon("dup")} `;
+  copyAll.append(t("Копіювати все"));
+  bar.append(copyAll);
   if (onSend) {
     const { positive, negative, settings } = meta;
     bar.append(button(t("Без промпту"), () => onSend({ settings }, true)),
