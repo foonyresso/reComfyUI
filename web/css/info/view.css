@@ -10,7 +10,8 @@
 }
 #pnginfo .zone:hover, body.dropping #pnginfo .zone { border-color: var(--accent); background: var(--hover); }
 #pnginfo .zone p { max-width: 24em; margin: 0; padding: 0 20px; color: var(--muted); text-align: center; }
-#pnginfo .zone img { display: none; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
+/* Out of the grid, so that the percentages are of the zone and a tall picture cannot stretch it. */
+#pnginfo .zone img { display: none; position: absolute; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--gap)); max-height: calc(100% - 2 * var(--gap)); box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
 #pnginfo .zone.filled { border-style: solid; }
 #pnginfo .zone.filled p { display: none; }
 #pnginfo .zone.filled img { display: block; }
