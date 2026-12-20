@@ -253,7 +253,8 @@ def setup(routes, require_own_page):
         if not found:
             raise web.HTTPNotFound()
         try:
-            width = min(2000, max(32, int(request.query.get("width", 0))))
+            width = int(request.query.get("width", 0))
+            width = min(2000, max(32, width)) if width else 0  # no width: the original
         except ValueError:
             width = 0
         if width:
