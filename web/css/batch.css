@@ -1,0 +1,29 @@
+/* The batch script, inside the Scripts panel. */
+#panel-scripts .script-pick { display: flex; flex-direction: column; gap: 4px; margin-bottom: 10px; color: var(--muted); font-size: 12px; }
+#panel-scripts :is(#script-pick, #batch-text, #batch-count) {
+  width: 100%; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
+}
+#batch { display: flex; flex-direction: column; gap: 10px; }
+#batch[hidden] { display: none; }
+#batch-modes { display: flex; gap: 4px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#batch-modes button { flex: 1; padding: 5px 6px; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+#batch-modes button[aria-selected="true"] { background: var(--panel); color: var(--text); }
+#batch .batch-pane { display: flex; flex-direction: column; gap: 8px; }
+#batch .batch-pane[hidden] { display: none; }
+#batch .batch-row, #batch .batch-actions { display: flex; gap: 8px; }
+#batch :is(#batch-load, #batch-example, #batch-go, #batch-stop) {
+  flex: 1; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+#batch :is(#batch-go, #batch-stop) { border-color: color-mix(in srgb, var(--accent) 55%, transparent); }
+#batch :is(#batch-go, #batch-stop)[hidden] { display: none; }
+#batch :is(button, textarea, input):disabled { opacity: .55; cursor: default; }
+#batch-text { resize: vertical; font-family: ui-monospace, Menlo, Consolas, monospace; font-size: 12px; line-height: 1.4; }
+#batch .batch-count { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
+#batch .batch-note { margin: 0; color: var(--muted); font-size: 12px; line-height: 1.4; }
+#batch .batch-note:empty { display: none; }
+#batch .batch-note.error { color: #ff8a8a; }
+#batch .batch-link { align-self: flex-start; padding: 0; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+#batch-bar { height: 4px; overflow: hidden; border-radius: 4px; background: var(--line); }
+#batch-bar[hidden] { display: none; }
+#batch-bar i { display: block; width: 0; height: 100%; background: var(--accent); transition: width .3s ease; }

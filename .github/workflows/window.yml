@@ -16,6 +16,7 @@ jobs:
       - run: python3 tests/check_paths.py
       - run: node tests/prompt.mjs
       - run: node tests/info.mjs
+      - run: node tests/batch.mjs
 
   window:
     strategy:

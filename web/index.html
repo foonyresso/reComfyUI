@@ -17,6 +17,7 @@
   <link rel="stylesheet" href="css/size.css">
   <link rel="stylesheet" href="css/seed.css">
   <link rel="stylesheet" href="css/hires.css">
+  <link rel="stylesheet" href="css/batch.css">
   <link rel="stylesheet" href="css/adetailer.css">
   <link rel="stylesheet" href="css/adetailer-live.css">
   <link rel="stylesheet" href="css/splash.css">
@@ -303,14 +304,45 @@
       </fieldset>
     </section>
     <section class="panel glass" id="panel-scripts" aria-label="Скрипти">
-      <h2>Скрипти<span>скоро</span></h2>
-      <fieldset class="fields" disabled>
-        <label class="wide">Скрипт<select><option>X/Y/Z plot</option></select></label>
+      <h2>Скрипти</h2>
+      <label class="script-pick">Скрипт<select id="script-pick">
+        <option value="batch">Пакетна генерація</option>
+        <option value="xyz">X/Y/Z plot (скоро)</option>
+      </select></label>
+      <fieldset class="fields" data-script="xyz" disabled hidden>
         <label class="wide">Вісь X<select><option>Кроки</option><option>CFG</option><option>Семплер</option></select></label>
         <label class="wide">Значення X<input type="text" placeholder="10, 20, 30"></label>
         <label class="wide">Вісь Y<select><option>Немає</option></select></label>
         <label class="wide">Вісь Z<select><option>Немає</option></select></label>
       </fieldset>
+      <div id="batch" data-script="batch">
+        <div id="batch-modes" role="tablist">
+          <button type="button" role="tab" data-mode="file" aria-selected="true">Файл із промптами</button>
+          <button type="button" role="tab" data-mode="repeat" aria-selected="false">Один промпт × N</button>
+        </div>
+        <div class="batch-pane" data-pane="file">
+          <div class="batch-row">
+            <button type="button" id="batch-load">Завантажити файл</button>
+            <button type="button" id="batch-example">Приклад файлу</button>
+            <input type="file" id="batch-file" accept=".txt,.md,text/plain" hidden>
+          </div>
+          <textarea id="batch-text" rows="7" spellcheck="false" placeholder="Один промпт — один блок. Блоки розділяє порожній рядок. Рядок «Negative: …» у блоці — негативний промпт (необов'язково)."></textarea>
+          <p class="batch-note" id="batch-found"></p>
+          <p class="batch-note">Негатив із файлу замінює негатив зі сторінки лише для своєї картинки. Рядки з # ігноруються. Просто список рядків без порожніх теж працює: рядок — картинка.</p>
+          <button type="button" id="batch-ask" class="batch-link">Скопіювати інструкцію для нейромережі</button>
+        </div>
+        <div class="batch-pane" data-pane="repeat" hidden>
+          <label class="batch-count">Скільки картинок<input type="number" id="batch-count" min="2" max="1000" value="10"></label>
+          <p class="batch-note">Береться промпт із поля внизу. У кожної картинки свій seed (якщо в налаштуваннях seed не задано; якщо задано — він росте на одиницю).</p>
+        </div>
+        <div class="batch-actions">
+          <button type="button" id="batch-go">Запустити</button>
+          <button type="button" id="batch-stop" hidden>Зупинити</button>
+        </div>
+        <div id="batch-bar" hidden><i></i></div>
+        <p class="batch-note" id="batch-state" role="status"></p>
+        <p class="batch-note">Усе йде в чергу ComfyUI, тож можна закрити вікно: пакет дограється сам.</p>
+      </div>
     </section>
   </div>
 
@@ -376,6 +408,8 @@
   <script type="module" src="js/canvas.js"></script>
   <script type="module" src="js/toolbar.js"></script>
   <script type="module" src="js/menus.js"></script>
+  <script type="module" src="js/scripts.js"></script>
+  <script type="module" src="js/batch/panel.js"></script>
   <script type="module" src="js/hotkeys.js"></script>
   <script type="module" src="js/size.js"></script>
   <script type="module" src="js/seed.js"></script>

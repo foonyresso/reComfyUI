@@ -243,6 +243,8 @@ editors.addEventListener("keydown", event => {
   event.preventDefault();
   if (!sending && !job) form.requestSubmit();
 });
+// The batch script saves its pictures one after another and lets us know.
+addEventListener("recomfy:last", () => { if (!job && !sending) showLast(); });
 image.addEventListener("error", () => {
   if (previewUrl || !localStorage.recomfyLast) return;
   delete localStorage.recomfyLast; // the file was deleted from the output folder
