@@ -6,6 +6,13 @@ const saved = JSON.parse(localStorage.recomfySettings ?? "{}");
 
 export const settings = () => saved;
 
+// Once: an older version wrote the random seed of the last image into the settings, which locked the seed.
+if (!localStorage.recomfySeedFreed) {
+  delete saved.seed;
+  localStorage.recomfySettings = JSON.stringify(saved);
+  localStorage.recomfySeedFreed = "1";
+}
+
 function apply(field) {
   const value = saved[field.dataset.key];
   if (field.type === "checkbox") field.checked = value ?? field.defaultChecked;
