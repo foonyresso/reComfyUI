@@ -98,6 +98,15 @@
     <p>Тут поки порожньо.</p>
   </section>
 
+  <div id="pnginfo" hidden>
+    <div class="zone" role="button" tabindex="0" aria-label="Вибрати картинку">
+      <p>Перетягни сюди картинку, встав її (Ctrl/Cmd+V) або натисни, щоб вибрати файл</p>
+      <img alt="">
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="side"><p class="hint">Тут з'явиться все, з чим створена картинка</p></div>
+  </div>
+
   <!-- Everything of the "generate" tab. js/tabs.js switches it off while another tab covers it. -->
   <div id="generation">
   <main id="stage">
@@ -132,14 +141,6 @@
   <div id="corner">
     <button id="window" type="button" class="glass" hidden>Відкрити у вікні</button>
     <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
-  </div>
-  <div id="pnginfo" hidden>
-    <div class="zone" role="button" tabindex="0" aria-label="Вибрати картинку">
-      <p>Перетягни сюди картинку, встав її (Ctrl/Cmd+V) або натисни, щоб вибрати файл</p>
-      <img alt="">
-      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
-    </div>
-    <div class="side"><p class="hint">Тут з'явиться все, з чим створена картинка</p></div>
   </div>
   <dialog id="settings" aria-labelledby="settings-title">
     <header>
