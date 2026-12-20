@@ -16,7 +16,7 @@ import folder_paths
 from comfy.cli_args import args
 from server import PromptServer
 
-from . import civitai, downloads, metadata, updates
+from . import civitai, downloads, metadata, sysstats, updates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
@@ -191,6 +191,7 @@ async def tags_file(request):
 civitai.setup(routes, require_own_page)
 downloads.setup(routes, require_own_page)
 metadata.setup(routes, require_own_page)
+sysstats.setup(routes)
 updates.setup(routes, require_own_page)
 
 

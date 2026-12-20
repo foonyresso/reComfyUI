@@ -1,0 +1,47 @@
+// The line in the bottom right corner: processor, memory, video memory. Plain text; memory turns red near the limit.
+// Shown only in the sections that load the PC: Generation, Tagger, Model Merger, 3D, Video.
+import { t } from "./lang/index.js";
+
+const VIEWS = ["generate", "tagger", "merger", "3d", "video"];
+const WARN = 0.8; // share of memory in use from which it turns red
+const line = document.createElement("p");
+line.id = "sysstats";
+line.hidden = true;
+document.body.append(line);
+
+const tabs = document.getElementById("tabs");
+const wanted = () => VIEWS.includes(tabs.querySelector('[aria-selected="true"]')?.dataset.view);
+let shown = false;
+new MutationObserver(() => { shown = wanted(); if (!shown) line.hidden = true; else look(); })
+  .observe(tabs, { attributes: true, attributeFilter: ["aria-selected"], subtree: true });
+
+const gb = bytes => (bytes / 1024 ** 3).toFixed(1);
+
+function part(text, full) {
+  const span = document.createElement("span");
+  span.textContent = text;
+  span.classList.toggle("warn", full);
+  return span;
+}
+
+function show(data) {
+  const parts = [];
+  if (typeof data.cpu === "number") parts.push(part(t("ЦП {0}%", Math.round(data.cpu)), false));
+  if (data.ram) parts.push(part(t("ОЗП {0}/{1} ГБ", gb(data.ram.used), gb(data.ram.total)), data.ram.used / data.ram.total >= WARN));
+  if (data.gpu) parts.push(part(t("ГП {0}/{1} ГБ", gb(data.gpu.used), gb(data.gpu.total)), false));
+  line.replaceChildren(...parts);
+  line.hidden = !parts.length;
+}
+
+let timer = 0;
+async function look() {
+  clearTimeout(timer);
+  shown = wanted();
+  if (shown) {
+    try {
+      show(await (await fetch("api/stats")).json());
+    } catch { line.hidden = true; /* ComfyUI is restarting */ }
+  }
+  timer = setTimeout(look, document.hidden ? 5000 : 2000);
+}
+look();
