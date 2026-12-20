@@ -21,7 +21,7 @@ let dragged = -1;
 let lastBox = null;
 let redrawColors = () => {};
 
-const clean = text => text.trim().replace(/[,\s]+$/, "");
+const clean = text => text.trim().replace(/[,.\s]+$/, "");
 // The fields are one prompt: the text of each follows the one before.
 export const positivePrompt = () => segments.map(clean).filter(Boolean).join(", ");
 const texts = () => negative ? [negativeField.value] : segments;

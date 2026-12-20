@@ -8,7 +8,7 @@ export const KINDS = [
   ["down", "Послаблена вага", "(smile:0.8)"],
   ["bracket", "Дужки", "(a) [b]"],
   ["escaped", "Екрановані дужки", "\\(a\\)"],
-  ["comma", "Коми", ","],
+  ["comma", "Коми й крапки", ", ."],
   ["extra", "LoRA та вставки", "<lora:name:1>"],
   ["keyword", "BREAK", "BREAK"],
   ["wild", "Списки", "__hair__"],

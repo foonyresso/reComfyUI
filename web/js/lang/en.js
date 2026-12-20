@@ -206,7 +206,7 @@ export default {
   "Послаблена вага": "Lowered weight",
   "Дужки": "Brackets",
   "Екрановані дужки": "Escaped brackets",
-  "Коми": "Commas",
+  "Коми й крапки": "Commas and full stops",
   "LoRA та вставки": "LoRA and inserts",
   "Списки": "Lists",
   "Випадковий вибір": "Random choice",

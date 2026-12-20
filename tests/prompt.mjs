@@ -38,6 +38,7 @@ eq("highlight", highlight("1girl, (a:1.3), <lora:x:1>"),
   '<span class="hl-text">1girl</span><span class="hl-comma">,</span> <span class="hl-up">(a:1.3)</span><span class="hl-comma">,</span> <span class="hl-extra">&lt;lora:x:1&gt;</span>\u200b');
 eq("highlight wildcard and choice", highlight("__hair__ {a|b}"),
   '<span class="hl-wild">__hair__</span> <span class="hl-dyn">{</span><span class="hl-text">a</span><span class="hl-dyn">|</span><span class="hl-text">b</span><span class="hl-dyn">}</span>\u200b');
+eq("highlight full stop", highlight("a. 1.5"), '<span class="hl-text">a</span><span class="hl-comma">.</span><span class="hl-text"> 1.5</span>\u200b');
 eq("digit first", search(tags, "1g").map(x => x.tag.name), ["1girl"]);
 eq("at sign", mark("@miku"), { mark: "@", query: "miku" });
 eq("artist with at sign", search(tags, mark("@miku").query)[0].tag.name, "hatsune_miku");

@@ -2,7 +2,7 @@
 // The kinds (hl-<kind>) are the same ones that colors.js lets the user recolour.
 
 const escape = text => text.replace(/[&<>]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
-const PART = /(<[^>\n]*>)|(__[\w/.-]+__)|(\((?:[^()\n]|\\[()])*:(\d*\.?\d+)\))|(\\[()[\]])|([()[\]])|([{}|])|(,)|(\bBREAK\b)/g;
+const PART = /(<[^>\n]*>)|(__[\w/.-]+__)|(\((?:[^()\n]|\\[()])*:(\d*\.?\d+)\))|(\\[()[\]])|([()[\]])|([{}|])|(,|(?<!\d)\.|\.(?!\d))|(\bBREAK\b)/g;
 const plain = text => /\S/.test(text) ? `<span class="hl-text">${escape(text)}</span>` : escape(text);
 
 export function highlight(text) {

@@ -10,6 +10,7 @@ let off = new Set(JSON.parse(localStorage.recomfyTagsOff ?? "[]"));
 let order = JSON.parse(localStorage.recomfyTagsOrder ?? "[]");
 const loaded = new Map(); // file name -> parsed tags
 let tags = [];
+let artists = []; // what "@" looks in: the artist tags, or everything when the files have no types
 
 async function load(name) {
   if (!loaded.has(name)) {
@@ -21,6 +22,8 @@ async function load(name) {
 
 async function refresh() {
   tags = merge(await Promise.all(names.filter(n => !off.has(n)).map(load)));
+  artists = tags.filter(tag => tag.type === 1);
+  if (!artists.length) artists = tags;
   hint.textContent = !names.length ? t("Файлів тегів немає. Скачай їх у налаштуваннях, вкладка «Файли».")
     : tags.length ? t("Тегів: {0}", tags.length.toLocaleString(locale)) : t("Жодного файлу не обрано.");
   drawFiles();
@@ -98,7 +101,11 @@ export async function setupTags(container, prefs) {
       found = wild.filter(name => name.toLowerCase().includes(query)).slice(0, 8)
         .map(name => ({ tag: { name: `__${name}__`, type: "wild", count: 0, aliases: [] }, wild: true }));
     } else {
-      found = tags.length && query.length >= 2 ? search(tags, query) : [];
+      // A letter needs a second letter; a digit or a symbol ("1", ":)") is enough alone, and "@" shows the artists.
+      const need = !prefix && /^\p{L}/u.test(query) ? 2 : 1;
+      const pool = prefix ? artists : tags;
+      if (prefix && !query) found = pool.slice(0, 8).map(tag => ({ tag }));
+      else found = pool.length && query.length >= need ? search(pool, query) : [];
       // Several words without a comma ("masterpiece 1g"): the last word is the tag being typed.
       const space = query.lastIndexOf(" ");
       if (!found.length && space > 0 && query.length - space > 2) {
