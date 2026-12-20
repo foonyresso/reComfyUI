@@ -38,6 +38,9 @@ The user's design references: [docs/design/](docs/design/README.md).
    - Replacing or removing a block takes everything of the old one with it (HTML, CSS, JS, stored keys, pictures,
      docs) in the same commit. Then check that every element that stays still has its style and its script.
    - `base.css`, `controls.css` and `app.js` still mix blocks: move a block out when you change it.
+8. **The extension stands alone.** It takes no files, code or settings from other extensions or programs (other
+   interfaces, other custom nodes). What it needs lies in its own folder or comes from ComfyUI's own API. The only
+   exception is when the user says so for a particular case.
 
 ## Where things are
 
