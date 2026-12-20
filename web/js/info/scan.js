@@ -1,7 +1,7 @@
 // The "analysing" effect: small green code lights up in place (letters do not move) while a line reads it from top to bottom and leaves a green hologram behind it. Canvas only, so it stays cheap.
 const GLYPHS = "アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワン0123456789ABCDEF<>/{}[]=+*";
-const CELL = 9;
-const DENSITY = 0.45; // the share of places that carry a letter
+const CELL = 14;
+const DENSITY = 0.2; // the share of places that carry a letter
 const lines = 3; // a dark line every few pixels, as on a hologram
 const glyph = () => GLYPHS[Math.floor(Math.random() * GLYPHS.length)];
 
@@ -20,7 +20,7 @@ export function scan(rect, ms = 1200) {
   document.body.append(canvas);
   const ctx = canvas.getContext("2d");
   ctx.scale(scale, scale);
-  ctx.font = `${CELL}px monospace`;
+  ctx.font = `bold ${CELL - 2}px monospace`;
   ctx.textBaseline = "top";
   const { width, height } = rect;
   // Letters stand still. Each lights up where the line has been, and now and then turns into another letter.
@@ -37,14 +37,16 @@ export function scan(rect, ms = 1200) {
     const line = Math.min(1, spent / ms) * height;
     ctx.clearRect(0, 0, width, height);
 
-    // Behind the line: a green glow that is strongest at the line and fades upwards, thin dark lines across it.
-    const glow = ctx.createLinearGradient(0, 0, 0, line);
-    glow.addColorStop(0, "rgb(0 40 15 / .32)");
-    glow.addColorStop(.75, "rgb(10 110 45 / .42)");
-    glow.addColorStop(1, "rgb(120 255 160 / .7)");
-    ctx.fillStyle = glow;
+    // Behind the line the picture is darkened, as a Matrix screen is, with a green light at the line.
+    ctx.fillStyle = "rgb(0 14 5 / .62)";
     ctx.fillRect(0, 0, width, line);
-    ctx.fillStyle = "rgb(0 15 5 / .38)";
+    const edge = Math.min(line, 90);
+    const glow = ctx.createLinearGradient(0, line - edge, 0, line);
+    glow.addColorStop(0, "rgb(60 255 140 / 0)");
+    glow.addColorStop(1, "rgb(60 255 140 / .45)");
+    ctx.fillStyle = glow;
+    ctx.fillRect(0, line - edge, width, edge);
+    ctx.fillStyle = "rgb(0 20 8 / .3)";
     for (let y = 0; y < line; y += lines) ctx.fillRect(0, y, width, 1);
 
     // The code runs only over what the line has already read.
@@ -52,8 +54,8 @@ export function scan(rect, ms = 1200) {
     ctx.beginPath();
     ctx.rect(0, 0, width, line);
     ctx.clip();
-    ctx.shadowColor = "rgb(0 40 25 / .9)"; // a dark halo, so the code reads on a light picture too
-    ctx.shadowBlur = 4;
+    ctx.shadowColor = "rgb(0 255 100)"; // the letters glow on the dark picture
+    ctx.shadowBlur = 6;
     for (const cell of cells) {
       if (cell.y > line) continue;
       if (!cell.ready) { // first light a moment after the line passes
@@ -71,7 +73,7 @@ export function scan(rect, ms = 1200) {
       }
       if (now < cell.off) continue;
       const fresh = Math.max(0, 1 - (now - cell.flash) / 350); // just changed: white, then green
-      ctx.fillStyle = fresh > .4 ? `rgb(235 255 240 / ${.7 + fresh * .3})` : `rgb(70 255 150 / ${(.55 + fresh * .5).toFixed(2)})`;
+      ctx.fillStyle = fresh > .4 ? `rgb(235 255 240 / ${.7 + fresh * .3})` : `rgb(50 255 120 / ${(.7 + fresh * .3).toFixed(2)})`;
       ctx.fillText(cell.letter, cell.x, cell.y);
     }
     ctx.restore();
