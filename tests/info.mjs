@@ -64,7 +64,7 @@ const tiffOf = entries => { // little endian, one table, values after it
   return Buffer.concat([top, ...rows, Buffer.alloc(4), ...parts]);
 };
 const comment = Buffer.concat([Buffer.from("UNICODE\0"), Buffer.from(a1111, "utf16le")]);
-const exifJpeg = tiffOf([[0x9286, 7, comment]]);
+const exifJpeg = tiffOf([[0x9286, 1, comment]]);
 const app1 = Buffer.concat([Buffer.from("Exif\0\0"), exifJpeg]);
 const len = Buffer.alloc(2); len.writeUInt16BE(app1.length + 2);
 const jpg = Buffer.concat([Buffer.from([0xff, 0xd8, 0xff, 0xe1]), len, app1, Buffer.from([0xff, 0xd9])]);

@@ -18,7 +18,7 @@ function tiff(bytes, out) {
       if (entry + 12 > bytes.length) return;
       const tag = u16(entry), type = u16(entry + 2), count = u32(entry + 4);
       if (tag === 0x8769) { walk(u32(entry + 8), depth + 1); continue; }
-      if (type !== 2 && type !== 7) continue;
+      if (type !== 1 && type !== 2 && type !== 7) continue; // UserComment is UNDEFINED, but some writers use BYTE
       const start = count <= 4 ? entry + 8 : u32(entry + 8);
       if (start + count > bytes.length) continue;
       const data = bytes.subarray(start, start + count);
