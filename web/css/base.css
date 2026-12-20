@@ -118,54 +118,34 @@ footer {
 
 #form.negative, #form.negative:focus-within { border-color: var(--negative); }
 
-/* The big button beside the prompt: Create, and Stop while a picture is being made. */
+/* The big button beside the prompt, drawn by the user's pictures: Create, and Stop while a picture is being made. */
 #go {
   position: relative;
   flex: none;
-  display: grid;
-  place-items: center;
-  width: 76px;
-  height: 60px;
+  width: 100px;
+  height: 66px;
   padding: 0;
-  border: 1px solid rgb(255 255 255 / .24);
-  border-radius: 20px;
-  background: linear-gradient(135deg, rgb(142 231 242 / .38), rgb(185 164 255 / .5) 60%, rgb(255 195 168 / .42));
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), 0 8px 24px rgb(0 0 0 / .35);
-  backdrop-filter: blur(14px);
+  border: 0;
+  background: url("../img/generate.png") center / contain no-repeat;
   cursor: pointer;
-  transition: translate .15s, filter .15s, box-shadow .15s;
+  transition: translate .15s, filter .15s, width .2s;
 }
 /* A soft glow that slowly breathes. */
 #go::before {
   content: "";
   position: absolute;
-  inset: -5px;
+  inset: 4px;
   z-index: -1;
-  border-radius: 25px;
+  border-radius: 28px;
   background: var(--gradient);
-  filter: blur(13px);
-  opacity: .32;
+  filter: blur(14px);
+  opacity: .35;
   animation: breathe 3.6s ease-in-out infinite;
 }
-@keyframes breathe { 50% { opacity: .55; scale: 1.05; } }
+@keyframes breathe { 50% { opacity: .6; scale: 1.1; } }
 .still #go::before { animation: none; }
-#go svg { width: 34px; height: 34px; stroke-width: 1.4; filter: drop-shadow(0 0 5px rgb(255 255 255 / .55)); }
-#go svg.go-stop, #go.stop svg.go-start { display: none; }
-#go.stop svg.go-stop { display: block; }
-#go:hover { translate: 0 -2px; filter: brightness(1.12); box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 12px 30px rgb(0 0 0 / .4); }
+#go:hover { translate: 0 -2px; filter: brightness(1.12) drop-shadow(0 6px 10px rgb(0 0 0 / .4)); }
 #go:active { translate: 0 0; }
-#go:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
-#go.stop { background: linear-gradient(135deg, rgb(255 107 138 / .5), rgb(255 150 90 / .5)); }
-#go.stop::before { background: linear-gradient(135deg, #ff6b8a, #ff9a5a); opacity: .45; }
-#go.stop svg { stroke: #ffd5cc; }
-
-#bar {
-  position: absolute;
-  left: 0;
-  bottom: 0;
-  height: 2px;
-  width: 0;
-  background: var(--gradient);
-  transition: width .2s;
-}
-
+#go:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; border-radius: 22px; }
+#go.stop { width: 66px; background-image: url("../img/stop.png"); }
+#go.stop::before { background: linear-gradient(135deg, #ff6b8a, #ff9a5a); opacity: .5; border-radius: 20px; }

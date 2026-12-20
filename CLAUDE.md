@@ -41,7 +41,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
 | `web/css/controls.css` | The toolbar, the left menus and the settings window |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
-| `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab). `desktop/app/icon.png` is `icon.svg` at 512×512 |
+| `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `generate.png` and `stop.png` (the Create/Stop button, cut from `docs/design/5-action-buttons.png`). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
 | `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
