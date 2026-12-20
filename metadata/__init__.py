@@ -1,9 +1,11 @@
-"""reComfyUI's own notes inside the pictures it made. Other programs skip text chunks they do not know."""
+"""reComfyUI's own notes inside the pictures it made (PNG text chunk, JPEG and WebP EXIF ImageDescription). Other programs skip what they do not know."""
+import io
 import os
 import struct
 import zlib
 
 from aiohttp import web
+from PIL import Image
 
 import folder_paths
 from server import PromptServer
@@ -43,6 +45,51 @@ def add(path, key, value):
     return value
 
 
+def exif_with_time(old, seconds):
+    """EXIF bytes (as in a file, with or without the "Exif" marker) plus the time in ImageDescription."""
+    exif = Image.Exif()
+    exif.load(old)
+    exif[0x010E] = f"recomfy_time:{seconds}"
+    return exif.tobytes()
+
+
+def add_jpeg(path, seconds):
+    """Replaces the EXIF segment of a JPEG; the picture is not decoded or encoded again."""
+    with open(path, "rb") as f:
+        data = f.read()
+    at = 2
+    while data[:2] == b"\xff\xd8" and at + 4 <= len(data) and data[at] == 0xFF and data[at + 1] not in (0xDA, 0xD9):
+        size = struct.unpack(">H", data[at + 2:at + 4])[0]
+        if data[at + 1] == 0xE1 and data[at + 4:at + 10] == b"Exif\0\0":
+            body = exif_with_time(data[at + 4:at + 2 + size], seconds)
+            segment = b"\xff\xe1" + struct.pack(">H", len(body) + 2) + body
+            with open(path + ".tmp", "wb") as f:
+                f.write(data[:at] + segment + data[at + 2 + size:])
+            os.replace(path + ".tmp", path)
+            return True
+        at += 2 + size
+    return False
+
+
+def add_webp(path, seconds):
+    """Replaces the EXIF chunk of a WebP and the size of the file; the picture is not touched."""
+    with open(path, "rb") as f:
+        data = f.read()
+    at = 12
+    while data[:4] == b"RIFF" and data[8:12] == b"WEBP" and at + 8 <= len(data):
+        kind, size = data[at:at + 4], struct.unpack("<I", data[at + 4:at + 8])[0]
+        if kind == b"EXIF":
+            body = exif_with_time(data[at + 8:at + 8 + size], seconds)
+            chunk = b"EXIF" + struct.pack("<I", len(body)) + body + (b"\0" if len(body) & 1 else b"")
+            out = data[:at] + chunk + data[at + 8 + size + (size & 1):]
+            with open(path + ".tmp", "wb") as f:
+                f.write(out[:4] + struct.pack("<I", len(out) - 8) + out[8:])
+            os.replace(path + ".tmp", path)
+            return True
+        at += 8 + size + (size & 1)
+    return False
+
+
 def seconds_of(entry):
     """From the start of the run to its end, without the wait in the queue."""
     times = {event: info.get("timestamp") for event, info in entry.get("status", {}).get("messages", [])}
@@ -62,13 +109,18 @@ def setup(routes, require_own_page):
             raise web.HTTPNotFound()
         root = os.path.realpath(folder_paths.get_output_directory())
         written = None
+        text = f"{seconds:.1f}"
         for output in entry.get("outputs", {}).values():
             for image in output.get("images", []):
                 path = os.path.realpath(os.path.join(root, image.get("subfolder", ""), image["filename"]))
-                if image.get("type") != "output" or not path.startswith(root + os.sep) or not path.lower().endswith(".png"):
+                kind = path.lower().rsplit(".", 1)[-1]
+                if image.get("type") != "output" or not path.startswith(root + os.sep) or kind not in ("png", "jpg", "webp"):
                     continue
                 try:
-                    written = add(path, TIME, f"{seconds:.1f}") or written
+                    if kind == "png":
+                        written = add(path, TIME, text) or written
+                    elif (add_jpeg if kind == "jpg" else add_webp)(path, text):
+                        written = text
                 except OSError:
                     pass  # read-only or gone; the page still shows the time
         return web.json_response({"seconds": float(written) if written else seconds})

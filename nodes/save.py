@@ -43,6 +43,9 @@ def parameters(prompt):
 
 def exif_of(text):
     exif = Image.Exif()
+    exif[0x010E] = "reComfyUI"  # ImageDescription; never empty, so metadata/ can add the time to the EXIF later
+    if not text:
+        return exif
     # A1111 writes the text as UTF-16 after this marker, and every reader of its files expects that.
     exif.get_ifd(0x8769)[0x9286] = b"UNICODE\0" + text.encode("utf-16-be")
     return exif
@@ -86,10 +89,7 @@ class ReComfySave:
                         info.add_text(key, json.dumps(value))
                 image.save(path, pnginfo=info, compress_level=4)
             else:
-                options = {"quality": quality}
-                if text:
-                    options["exif"] = exif_of(text)
-                image.save(path, format.upper(), **options)  # JPEG has no alpha, the image has none either
+                image.save(path, format.upper(), quality=quality, exif=exif_of(text))  # JPEG has no alpha, the image has none either
             results.append({"filename": file, "subfolder": subfolder, "type": "output"})
             counter += 1
         return {"ui": {"images": results}}

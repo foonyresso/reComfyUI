@@ -62,8 +62,8 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
 | `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |
 | `web/js/status.js`, `web/css/status.css` | The line under the image: state in the middle, generation time in the right corner |
-| `nodes/save.py` | The node that saves the image: WebP (default, quality 80), JPEG or PNG, with the A1111 text in EXIF (PNG: `parameters` chunk). Chosen in the General tab of the settings window. Needs a ComfyUI restart; until then `workflow.js` falls back to `SaveImage` (PNG). The `recomfy_time` chunk (`metadata/`) is written only into PNG |
-| `metadata/` | Writes our own text chunk into a finished PNG: `recomfy_time` (seconds, from ComfyUI's history) |
+| `nodes/save.py` | The node that saves the image: WebP (default, quality 80), JPEG or PNG, with the A1111 text in EXIF (PNG: `parameters` chunk). Chosen in the General tab of the settings window. Needs a ComfyUI restart; until then `workflow.js` falls back to `SaveImage` (PNG).  |
+| `metadata/` | Writes the generation time (seconds, from ComfyUI's history) into a finished file without re-encoding it: PNG `recomfy_time` text chunk, JPEG and WebP EXIF ImageDescription `recomfy_time:<s>` |
 | `web/css/go.css` | The Create/Stop button |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
