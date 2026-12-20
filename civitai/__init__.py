@@ -141,7 +141,7 @@ def shape(version, model):
         "images": [
             {"url": i.get("url"), "width": i.get("width"), "height": i.get("height"),
              "nsfw": i.get("nsfwLevel") or 0, "video": i.get("type") == "video",
-             "meta": {k: v for k, v in (i.get("meta") or {}).items() if k in ("prompt", "negativePrompt", "seed", "steps", "cfgScale", "sampler")}}
+             "meta": {k: v for k, v in (i.get("meta") or {}).items() if isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v)) < 8000}}
             for i in version.get("images", []) if i.get("url")
         ],
     }

@@ -1,6 +1,7 @@
 // The card of one model: Overview and Gallery on the left, the facts and licence on the right.
 import { info, sized, toggleInSet, inSet, canAdd } from "./store.js";
 import { keyNotice } from "./key.js";
+import { openViewer } from "./viewer.js";
 import { positivePrompt, setPrompt } from "../prompt/editor.js";
 import { t, locale } from "../lang/index.js";
 
@@ -41,8 +42,12 @@ function row(label, value) {
 function overview(data, blur) {
   const pane = el("div", { className: "overview" });
   const strip = el("div", { className: "strip" });
-  for (const image of data.images.filter(i => !i.video).slice(0, 12))
-    strip.append(el("img", { src: sized(image.url, 1000), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" }));
+  const pictures = data.images.filter(i => !i.video);
+  pictures.slice(0, 12).forEach((image, i) => {
+    const picture = el("img", { src: sized(image.url, 1000), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" });
+    picture.addEventListener("click", () => openViewer(pictures, i, blur));
+    strip.append(picture);
+  });
   pane.append(strip);
   const text = plainText(data.description);
   if (text) pane.append(el("p", { className: "text", textContent: text }));
@@ -52,10 +57,13 @@ function overview(data, blur) {
 
 function gallery(data, blur) {
   const pane = el("div", { className: "gallery" });
-  for (const image of data.images.filter(i => !i.video)) {
+  const pictures = data.images.filter(i => !i.video);
+  for (const [i, image] of pictures.entries()) {
     const copy = el("button", { type: "button", title: t("Копіювати промпт"), textContent: "⧉", hidden: !image.meta.prompt });
-    copy.addEventListener("click", () => navigator.clipboard?.writeText(image.meta.prompt));
-    pane.append(el("figure", {}, el("img", { src: sized(image.url, 450), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" }), copy));
+    copy.addEventListener("click", event => { event.stopPropagation(); navigator.clipboard?.writeText(image.meta.prompt); });
+    const picture = el("img", { src: sized(image.url, 700), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" });
+    picture.addEventListener("click", () => openViewer(pictures, i, blur));
+    pane.append(el("figure", {}, picture, copy));
   }
   return pane;
 }

@@ -328,4 +328,6 @@ export default {
   "немає зв'язку з Civitai": "cannot reach Civitai",
   "у моделі на Civitai немає картинки": "the model has no picture on Civitai",
   "не вдалося записати файл": "could not write the file",
+  "Попередня": "Previous",
+  "Наступна": "Next",
 };

@@ -1,0 +1,21 @@
+/* The big picture of a model's gallery, with the info card beside it. */
+#model-viewer {
+  width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); max-width: none; max-height: none; padding: 0; overflow: hidden;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / .55);
+}
+#model-viewer[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 30vw, 480px); }
+#model-viewer::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(3px); }
+#model-viewer .stage { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 14px; background: var(--bg); }
+#model-viewer .stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+#model-viewer img.blur { filter: blur(24px); }
+#model-viewer .step {
+  position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 56px; border: 0; border-radius: 10px;
+  background: rgb(0 0 0 / .5); color: #fff; font-size: 28px; cursor: pointer;
+}
+#model-viewer .step:hover { background: var(--accent); color: var(--on-accent); }
+#model-viewer .prev { left: 12px; }
+#model-viewer .next { right: 12px; }
+#model-viewer .count { position: absolute; bottom: 14px; left: 50%; translate: -50%; padding: 2px 10px; border-radius: 99px; background: rgb(0 0 0 / .55); font-size: 12px; }
+#model-viewer .side { display: flex; flex-direction: column; min-height: 0; padding: 10px; }
+#model-viewer .side .info-card { flex: 1; }
+@media (max-width: 800px) { #model-viewer[open] { grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr; } }
