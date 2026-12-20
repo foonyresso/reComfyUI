@@ -52,3 +52,11 @@
 @keyframes card-spin { to { rotate: 1turn; } }
 @keyframes card-slide { from { translate: -100%; } to { translate: 290%; } }
 .still #model-card .progress :is(.spinner, i::after) { animation: none; }
+/* Delete the model: a button, then the question in the same place. */
+#model-card .remove { margin-top: auto; padding-top: 16px; }
+#model-card .remove button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+#model-card .remove button:disabled { opacity: .5; cursor: default; }
+#model-card .remove .danger { border-color: color-mix(in srgb, var(--error) 55%, transparent); color: var(--error); }
+#model-card .remove .danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 14%, transparent); }
+#model-card .remove .sure { display: flex; flex-wrap: wrap; gap: 8px; }
+#model-card .remove .sure p { flex-basis: 100%; margin: 0; color: var(--muted); font-size: 12px; }

@@ -2,6 +2,7 @@
 import { infoSteps, loadGallery, sized, toggleInSet, inSet, canAdd } from "./store.js";
 import { keyNotice } from "./key.js";
 import { openViewer } from "./viewer.js";
+import { removeBlock } from "./remove.js";
 import { positivePrompt, setPrompt } from "../prompt/editor.js";
 import { t, locale } from "../lang/index.js";
 
@@ -88,6 +89,7 @@ function side(kind, name, data, known = true) {
       return chip;
     })));
   }
+  box.append(removeBlock(kind, name, dialog));
   if (!known) return box;
   if (!data.license) { if (data.modelId) box.append(el("p", { className: "note", textContent: t("Умови ліцензії дивись на сторінці моделі на Civitai.") })); }
   else box.append(el("h3", { textContent: t("Ліцензія") }),

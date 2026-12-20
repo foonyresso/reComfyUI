@@ -184,6 +184,19 @@ def listed_path(kind, name):
     return folder_paths.get_full_path(folder_of(kind), name)
 
 
+def companions(path):
+    """The files beside a model that belong to it: its info file and its pictures."""
+    base = os.path.splitext(path)[0]
+    return [f for f in [base + SIDECAR] + [base + ext for ext in PREVIEWS] if os.path.isfile(f)]
+
+
+def inside_model_folders(kind, path):
+    """True only for a file under one of ComfyUI's folders of this kind (extra_model_paths.yaml included)."""
+    real = os.path.realpath(path)
+    roots = [os.path.realpath(r) for r in folder_paths.get_folder_paths(folder_of(kind) or "")]
+    return any(real.startswith(r + os.sep) for r in roots)
+
+
 def preview_of(path):
     base = os.path.splitext(path)[0]
     return next((base + ext for ext in PREVIEWS if os.path.isfile(base + ext)), None)
@@ -270,6 +283,25 @@ async def online_info(kind, name):
 
 def setup(routes, require_own_page):
     covers.setup(routes, require_own_page)
+
+    @routes.post("/recomfy/api/models/delete")
+    async def delete(request):
+        """Deletes a model file from the disk, with its info file and pictures. Only files ComfyUI lists."""
+        require_own_page(request)
+        body = await request.json()
+        kind, name = str(body.get("kind", "")), str(body.get("name", ""))
+        path = listed_path(kind, name)
+        if not path or not inside_model_folders(kind, path):
+            raise web.HTTPNotFound()
+        removed = []
+        try:
+            for file in [path] + companions(path):
+                os.remove(file)
+                removed.append(os.path.basename(file))
+        except OSError:
+            return web.json_response({"error": "in_use", "removed": removed}, status=409)
+        _listing["time"] = 0  # the list of models has changed
+        return web.json_response({"ok": True, "removed": removed})
 
     @routes.get("/recomfy/api/models/preview")
     async def preview(request):

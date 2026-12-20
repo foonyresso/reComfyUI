@@ -333,4 +333,9 @@ export default {
   "Читаю дані моделі…": "Reading the model's data…",
   "Рахую хеш файла (великий файл читається довго, але лише раз)…": "Computing the file's hash (a big file takes a while, but only once)…",
   "Шукаю на Civitai…": "Looking it up on Civitai…",
+  "Видалити модель": "Delete model",
+  "Файл буде видалено з диска разом з його інфо і картинками. Це не скасувати.": "The file will be deleted from the disk together with its info and pictures. This cannot be undone.",
+  "Так, видалити": "Yes, delete",
+  "Ні, залишити": "No, keep it",
+  "Не вдалося видалити: файл, мабуть, зараз використовується.": "Could not delete: the file is probably in use.",
 };

@@ -101,5 +101,6 @@ async function start() {
 search.addEventListener("input", render);
 addEventListener("recomfy:modelset", marks);
 addEventListener("recomfy:covers-done", start);
+addEventListener("recomfy:models-changed", start);
 addEventListener("recomfy:civitai-key", start);
 export const showLibrary = start;
