@@ -61,8 +61,8 @@ svg.icon { width: 19px; height: 19px; stroke: url(#glow); }
 
 #corner { position: fixed; top: var(--gap); right: var(--gap); display: flex; gap: 8px; }
 #gear { width: 40px; height: 40px; background: var(--glass); border: 1px solid var(--line); }
-#window { padding: 0 12px; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
-#window:hover { color: var(--text); }
+#window, #pnginfo-open { padding: 0 12px; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; }
+#window:hover, #pnginfo-open:hover { color: var(--text); }
 @media (max-width: 1100px) { #window { display: none; } }
 
 #dock { position: fixed; left: var(--gap); top: 50%; translate: 0 -50%; }

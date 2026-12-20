@@ -93,7 +93,10 @@ async function start() {
     const text = prefs.dynamic ? expand(prompt, options) : prompt;
     if (own.negative && prefs.dynamic) own.negative = expand(own.negative, options);
     if (options.missing.length) status(t("Немає списку: {0}", options.missing.map(n => `__${n}__`).join(", ")));
-    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(text, own) });
+    // ComfyUI saves "extra_pnginfo" into the PNG: the prompt as typed, so ⓘ can show it with {a|b} and __lists__.
+    const record = { positive: prompt, negative: settings().negative || "", settings: { seed: own.seed } };
+    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(text, own),
+      extra_data: { extra_pnginfo: { recomfy: record } } });
     const answer = await response.json();
     if (!response.ok) {
       const detail = Object.values(answer.node_errors ?? {})[0]?.errors?.[0];

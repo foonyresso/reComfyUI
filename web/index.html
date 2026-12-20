@@ -18,6 +18,9 @@
   <link rel="stylesheet" href="css/notice.css">
   <link rel="stylesheet" href="css/updates.css">
   <link rel="stylesheet" href="css/settings/updates.css">
+  <link rel="stylesheet" href="css/info/card.css">
+  <link rel="stylesheet" href="css/info/scan.css">
+  <link rel="stylesheet" href="css/info/view.css">
   <link rel="stylesheet" href="css/theme.css">
   <script src="js/state.js"></script>
   <script src="js/theme.js"></script>
@@ -71,6 +74,7 @@
     <symbol id="i-negative" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" stroke-width="2.500"/></symbol>
+    <symbol id="i-info" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 11v5.500M12 7.500v.01" stroke-width="2"/></symbol>
     <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.5 2 1.1 2.4-.8 1.7 2.9-1.9 1.7v2.3l1.9 1.7-1.7 2.9-2.4-.8-2 1.1-.5 2.5h-3.4l-.5-2.5-2-1.1-2.4.8-1.7-2.9 1.9-1.7v-2.3L3.7 8.7l1.7-2.9 2.4.8 2-1.1z"/></symbol>
   </svg>
@@ -99,13 +103,27 @@
     <button type="button" title="Скасувати (ще не працює)" aria-label="Скасувати" disabled><svg class="icon" aria-hidden="true"><use href="#i-undo"/></svg></button>
     <button type="button" title="Повторити (ще не працює)" aria-label="Повторити" disabled><svg class="icon" aria-hidden="true"><use href="#i-redo"/></svg></button>
     <hr>
+    <button type="button" id="info" title="Інформація про картинку" aria-label="Інформація про картинку" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-info"/></svg></button>
     <a data-image download title="Зберегти" aria-label="Зберегти"><svg class="icon" aria-hidden="true"><use href="#i-save"/></svg></a>
     <a data-image target="_blank" title="Відкрити в повному розмірі" aria-label="Відкрити в повному розмірі"><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a>
   </nav>
 
   <div id="corner">
+    <button id="pnginfo-open" type="button" class="glass">PNG Info</button>
     <button id="window" type="button" class="glass" hidden>Відкрити у вікні</button>
     <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
+  </div>
+  <div id="pnginfo" hidden>
+    <header>
+      <h2>PNG Info</h2>
+      <button type="button" data-close title="Закрити" aria-label="Закрити"><svg class="icon" aria-hidden="true"><use href="#i-close"/></svg></button>
+    </header>
+    <div class="zone" role="button" tabindex="0" aria-label="Вибрати картинку">
+      <p>Перетягни сюди картинку, встав її (Ctrl/Cmd+V) або натисни, щоб вибрати файл</p>
+      <img alt="">
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="side"><p class="hint">Тут з'явиться все, з чим створена картинка</p></div>
   </div>
   <dialog id="settings" aria-labelledby="settings-title">
     <header>
@@ -265,6 +283,7 @@
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/prompt/collapse.js"></script>
   <script type="module" src="js/canvas.js"></script>
+  <script type="module" src="js/info/entry.js"></script>
   <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/desktop.js"></script>
   <script type="module" src="js/settings/window.js"></script>

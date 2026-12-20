@@ -15,6 +15,7 @@ jobs:
       - uses: actions/checkout@v5
       - run: python3 tests/check_paths.py
       - run: node tests/prompt.mjs
+      - run: node tests/info.mjs
 
   window:
     strategy:

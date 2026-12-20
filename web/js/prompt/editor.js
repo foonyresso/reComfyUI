@@ -160,6 +160,13 @@ function setMode(on) {
   render(0);
 }
 
+// Puts a whole prompt into the box: from an image's record, or from pasted text.
+export function setPrompt(text) {
+  segments = [text];
+  save();
+  setMode(false);
+}
+
 negativeButton.addEventListener("click", () => animated(() => setMode(!negative)));
 splitButton.addEventListener("click", () => {
   configure(false);

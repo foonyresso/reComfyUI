@@ -72,6 +72,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The files are not in git: downloaded from the settings or put there by hand. `__init__.py` lists and serves them |
 | `web/js/prompt/collapse.js`, `web/css/collapse.css` | The prompt box folds to two lines and a fading third (height only) at the start, on Create and on a click elsewhere, and opens on a click in it |
 | `web/js/progress.js`, `web/css/progress.css` | Progress: light running along the edge of the prompt box |
+| `web/js/info/` | Image info. `parse.js` (reads our own `recomfy` PNG chunk, ComfyUI's `prompt` graph, A1111 `parameters`; pure), `panel.js` (the card), `scan.js` (matrix code effect), `overlay.js` (the ⓘ button: scan, then the card on the picture), `view.js` (the PNG Info screen: `openPngInfo()` / `closePngInfo()`), `entry.js` (temporary "PNG Info" button until the tab bar exists), `input.js` (Ctrl/Cmd+V and drag-drop; the open screen sets the target), `generation.js` (target for Generation: picture replaces the image, text goes to the prompt), `send.js` ("send to generator"), `clipboard.js`. Styles in `web/css/info/` |
 | `web/js/live.js` | Live refresh |
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
@@ -79,6 +80,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `desktop/app/` | The Electron window (opens at 90% of the screen): `main.js`, and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
 | `tests/prompt.mjs`, `tests/tags_sample.csv` | `node tests/prompt.mjs`: weights, tag search, colours |
+| `tests/info.mjs` | `node tests/info.mjs`: reading image metadata |
 | `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
 
 ## How it works
@@ -92,6 +94,13 @@ The user's design references: [docs/design/](docs/design/README.md).
   New features must survive a reload, an app restart and a reboot: keep what the user would miss in a
   `localStorage` key that starts with `recomfy`, and `state.js` does the rest.
 - So put as much as possible in `web/`. Only `__init__.py` needs a ComfyUI restart.
+
+## Image info
+
+Every generation sends `extra_data.extra_pnginfo.recomfy` (the prompt as typed, the negative, the seed); ComfyUI's `SaveImage`
+writes it into the PNG next to its own `prompt` chunk. ⓘ in the toolbar and the PNG Info screen read the file again
+(`/view` or the dropped file), so images from ComfyUI and A1111 work too. JPEG and WebP are shown but not read yet.
+New screens take pictures by calling `setTarget()` from `input.js`.
 
 ## Dynamic prompts
 

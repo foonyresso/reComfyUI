@@ -1,0 +1,26 @@
+/* The PNG Info screen: below the top bar, the drop zone on the left and the card on the right. */
+#pnginfo {
+  position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4;
+  display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 440px); gap: var(--gap);
+  padding: 0 var(--gap) var(--gap); background: var(--bg);
+}
+#pnginfo > header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
+#pnginfo h2 { margin: 0; font-size: 15px; }
+#pnginfo [data-close] { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+#pnginfo [data-close]:hover { background: var(--hover); }
+#pnginfo .zone {
+  position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; cursor: pointer;
+  border: 2px dashed var(--line); border-radius: 12px; transition: border-color .15s, background .15s;
+}
+#pnginfo .zone:hover, body.dropping #pnginfo .zone { border-color: var(--accent); background: var(--hover); }
+#pnginfo .zone p { max-width: 24em; margin: 0; padding: 0 20px; color: var(--muted); text-align: center; }
+#pnginfo .zone img { display: none; max-width: 100%; max-height: 100%; object-fit: contain; box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
+#pnginfo .zone.filled { border-style: solid; }
+#pnginfo .zone.filled p { display: none; }
+#pnginfo .zone.filled img { display: block; }
+#pnginfo .side { display: flex; flex-direction: column; min-height: 0; }
+#pnginfo .side .info-card { flex: 1; }
+#pnginfo .hint { margin: 0; color: var(--muted); }
+#pnginfo .hint.error { color: var(--error); }
+body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -6px; }
+@media (max-width: 800px) { #pnginfo { grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / 1fr; } }

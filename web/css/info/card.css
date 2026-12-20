@@ -1,0 +1,37 @@
+/* The card with an image's record. Used on the picture (ⓘ) and in the PNG Info screen. */
+.info-card {
+  display: flex; flex-direction: column; min-height: 0;
+  background: var(--glass); border: 1px solid var(--line); border-radius: 12px;
+  box-shadow: 0 8px 30px rgb(0 0 0 / .35); backdrop-filter: blur(18px);
+  overflow: hidden;
+}
+.info-card.floating { position: fixed; z-index: 6; animation: info-in .45s cubic-bezier(.2, .8, .2, 1) both; }
+@keyframes info-in {
+  from { opacity: 0; transform: scale(.92); filter: blur(10px) brightness(1.8) hue-rotate(40deg); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+.still .info-card.floating { animation: none; }
+.info-head, .info-bar { flex: none; }
+.info-head { display: flex; align-items: center; gap: 10px; padding: 10px 10px 10px 16px; border-bottom: 1px solid var(--line); }
+.info-head h2 { margin: 0; flex: 1; font-size: 14px; }
+.info-head .source { color: var(--muted); font-size: 12px; }
+.info-card button { font: inherit; font-size: 12px; cursor: pointer; }
+.info-head .close { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; }
+.info-head .close:hover { background: var(--hover); }
+.info-body { flex: 1; min-height: 0; overflow-y: auto; padding: 4px 16px 12px; }
+.info-body .empty { color: var(--muted); }
+.info-card .block { margin-top: 12px; }
+.info-card .block-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 4px; }
+.info-card h3 { margin: 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.info-card .text { margin: 0; max-height: 9em; overflow-y: auto; white-space: pre-wrap; overflow-wrap: anywhere; user-select: text; }
+.info-card .copy { padding: 2px 8px; border: 1px solid var(--line); border-radius: 6px; background: none; color: var(--muted); }
+.info-card .copy:hover { color: var(--text); background: var(--hover); }
+.info-card .copy.done { color: var(--hl-extra); }
+.info-card .settings { display: grid; grid-template-columns: max-content 1fr; gap: 3px 14px; margin: 0; }
+.info-card dt { color: var(--muted); }
+.info-card dd { margin: 0; overflow-wrap: anywhere; user-select: text; }
+.info-bar { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 16px; border-top: 1px solid var(--line); }
+.info-bar button { flex: 1; padding: 8px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); }
+.info-bar button:hover { background: var(--hover); }
+.info-bar .primary { border-color: transparent; background: var(--gradient); color: #121419; font-weight: 600; }
+.info-bar .primary:hover { filter: brightness(1.1); background: var(--gradient); }
