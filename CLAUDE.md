@@ -35,15 +35,19 @@ The user's design references (not built yet): [docs/design/](docs/design/README.
 
 | Path | What it does |
 | --- | --- |
-| `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window |
+| `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window (also when ComfyUI starts) |
 | `web/index.html` | The page |
-| `web/css/base.css` | The look; colours are variables at the top |
+| `web/css/base.css` | Colours (variables at the top), the image and the prompt |
+| `web/css/controls.css` | The toolbar, the left menus and the settings window |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
+| `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit), the editing toolbar |
+| `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
+| `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/live.js` | Live refresh |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
-| `desktop/app/` | The Electron window: `main.js`, and `waiting.html` shown until ComfyUI answers |
+| `desktop/app/` | The Electron window (opens at 90% of the screen): `main.js`, and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
 | `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
 
@@ -65,7 +69,7 @@ with `--comfy-url=http://127.0.0.1:<port>` for another port.
 
 To test without disturbing a running ComfyUI, start a second one from the ComfyUI folder:
 
-    python main.py --port 8190 --disable-all-custom-nodes --whitelist-custom-nodes <this folder's name> --output-directory <temp> --input-directory <temp> --user-directory <temp> --temp-directory <temp> --database-url sqlite:///:memory:
+    python main.py --port 8190 --disable-all-custom-nodes --whitelist-custom-nodes <this folder's name> --output-directory <temp> --input-directory <temp> --user-directory <temp> --temp-directory <temp> --database-url sqlite:///:memory: --disable-auto-launch
 
 - `python tests/check_paths.py`: direct paths. Instant.
 - `python tests/check.py`: the window, with real key presses. It takes over the keyboard for a few seconds,
@@ -80,10 +84,15 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 ## State
 
-Works: image with a prompt line, Create/Stop, live preview and progress, automatic model choice, 1024×1024,
-live refresh, desktop window.
+Works: image with a prompt line, Create/Stop, live preview and progress, automatic model choice, base settings
+(sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window.
+The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
+user folder) or ComfyUI is started with `--disable-auto-launch`.
 
-Not built: any settings (model, size, LoRA), shortcuts (the keys reach the page, nothing uses them yet;
+Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
+the sound switch. The user sees them marked "скоро" or "ще не працює".
+
+Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
 Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows

@@ -21,3 +21,7 @@ checksums are fixed in `desktop/launch.py` and are changed together.
 
 ## Ubuntu 24.04 and newer ask for one administrator command
 They block Electron's sandbox. `launch.py` shows the command instead of quietly turning the sandbox off.
+
+## The window opens with ComfyUI
+Asked for by the user, on by default. The switch is stored by ComfyUI (`reComfyUI.json` in its user folder),
+not in the browser, because Python reads it before any page is open.

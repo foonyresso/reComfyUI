@@ -1,8 +1,9 @@
-import { buildWorkflow } from "./workflow.js";
+import { buildWorkflow, SIZE } from "./workflow.js";
+import { settings } from "./options.js";
 
 const $ = id => document.getElementById(id);
-const [form, promptBox, go, bar, statusLine, image, full, empty] =
-  ["form", "prompt", "go", "bar", "status", "image", "full", "empty"].map($);
+const [form, promptBox, go, bar, statusLine, image, empty] =
+  ["form", "prompt", "go", "bar", "status", "image", "empty"].map($);
 
 // Kept for this tab, so a live reload in the middle of a generation loses nothing.
 const clientId = sessionStorage.recomfyClient ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -31,11 +32,20 @@ function setJob(id) {
   refreshButton();
 }
 
+// The toolbar's "save" and "open" links.
+function link(url) {
+  for (const a of document.querySelectorAll("[data-image]")) {
+    if (url) a.href = url;
+    else a.removeAttribute("href");
+  }
+}
+
 function show(url, isPreview = false) {
+  // A preview is much smaller than the result, so it is stretched to the size that was asked for.
+  image.dataset.size = isPreview ? sessionStorage.recomfySize ?? "" : "";
   image.src = url;
-  if (isPreview) full.removeAttribute("href");
-  else full.href = url;
-  full.hidden = false;
+  image.hidden = false;
+  link(isPreview ? null : url);
   empty.hidden = true;
   if (previewUrl && previewUrl !== url) URL.revokeObjectURL(previewUrl);
   previewUrl = isPreview ? url : null;
@@ -43,7 +53,11 @@ function show(url, isPreview = false) {
 
 function showLast() {
   if (localStorage.recomfyLast) show(localStorage.recomfyLast);
-  else { full.hidden = true; empty.hidden = false; }
+  else {
+    image.hidden = true;
+    empty.hidden = false;
+    link(null);
+  }
 }
 
 function fail(text) {
@@ -64,7 +78,9 @@ async function start() {
   refreshButton();
   status("Готую модель…");
   try {
-    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(prompt) });
+    const own = settings();
+    sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
+    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(prompt, own) });
     const answer = await response.json();
     if (!response.ok) {
       const detail = Object.values(answer.node_errors ?? {})[0]?.errors?.[0];
@@ -134,7 +150,7 @@ function connect() {
     if (!job) return;
     if (data instanceof ArrayBuffer) {
       const view = new DataView(data);
-      if (view.getUint32(0) !== 1) return;
+      if (view.getUint32(0) !== 1 || settings().preview === false) return;
       const type = view.getUint32(4) === 2 ? "image/png" : "image/jpeg";
       return show(URL.createObjectURL(new Blob([data.slice(8)], { type })), true);
     }

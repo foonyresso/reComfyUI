@@ -1,6 +1,6 @@
 // Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
 
-const SIZE = 1024;
+export const SIZE = 1024;
 
 // Model files that come without a text encoder and VAE. First match wins.
 const FAMILIES = [
@@ -18,7 +18,7 @@ const FAMILIES = [
 const CHECKPOINT = { steps: 25, cfg: 6, sampler: "euler_ancestral", scheduler: "normal",
   negative: "worst quality, low quality, blurry, jpeg artifacts" };
 
-async function options(node, input) {
+export async function options(node, input) {
   const response = await fetch(`/object_info/${node}`);
   if (!response.ok) return [];
   const spec = (await response.json())[node]?.input?.required?.[input] ?? [];
@@ -40,8 +40,10 @@ async function findModel() {
   throw new Error("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI.");
 }
 
-export async function buildWorkflow(prompt) {
+// `own` holds what the user typed in the base settings. An empty field keeps the model's own value.
+export async function buildWorkflow(prompt, own = {}) {
   const m = await findModel();
+  const number = (key, fallback) => own[key] ? Number(own[key]) : fallback;
   const graph = {};
   let model, clip, vae;
   if (m.checkpoint) {
@@ -54,13 +56,13 @@ export async function buildWorkflow(prompt) {
     [model, clip, vae] = [["model", 0], ["clip", 0], ["vae", 0]];
   }
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
-  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: m.negative } };
+  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: own.negative || m.negative } };
   graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
-    inputs: { width: SIZE, height: SIZE, batch_size: 1 } };
+    inputs: { width: number("width", SIZE), height: number("height", SIZE), batch_size: 1 } };
   graph.sampler = { class_type: "KSampler", inputs: {
     model, positive: ["positive", 0], negative: ["negative", 0], latent_image: ["latent", 0],
-    seed: Math.floor(Math.random() * 2 ** 48), steps: m.steps, cfg: m.cfg,
-    sampler_name: m.sampler, scheduler: m.scheduler, denoise: 1 } };
+    seed: number("seed", Math.floor(Math.random() * 2 ** 48)), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
+    sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
   graph.decode = { class_type: "VAEDecode", inputs: { samples: ["sampler", 0], vae } };
   graph.save = { class_type: "SaveImage", inputs: { images: ["decode", 0], filename_prefix: "reComfyUI/img" } };
   return graph;

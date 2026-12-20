@@ -6,22 +6,147 @@
   <title>reComfyUI</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/controls.css">
 </head>
 <body>
-  <button id="window" type="button" hidden>Відкрити у вікні</button>
+  <!-- Icons, and the gradient that the chosen one is drawn with. -->
+  <svg class="sprite" aria-hidden="true">
+    <linearGradient id="glow" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="24" y2="24">
+      <stop stop-color="#8ee7f2"/><stop offset=".55" stop-color="#b9a4ff"/><stop offset="1" stop-color="#ffc3a8"/>
+    </linearGradient>
+    <symbol id="i-hand" viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V11m0-1V4.5a1.5 1.5 0 0 1 3 0V11m0-.5V6a1.5 1.5 0 0 1 3 0v8c0 4-2.5 7-6 7-2.5 0-4-1.2-5.5-3.5L3.5 14c-.7-1.2.8-2.6 2-1.5L8 15"/></symbol>
+    <symbol id="i-pointer" viewBox="0 0 24 24"><path d="M6 3l13 9-6 1.2L10 19z"/></symbol>
+    <symbol id="i-transform" viewBox="0 0 24 24"><path d="M8 6h8M18 8v8M16 18H8M6 16V8M4 4h4v4H4zM16 4h4v4h-4zM4 16h4v4H4zM16 16h4v4h-4z"/></symbol>
+    <symbol id="i-crop" viewBox="0 0 24 24"><path d="M7 2v15h15M2 7h15v15"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24"><path d="M20 4l-9 9M9 14c-3 0-3.5 4-6 5 3 2 8 1 8-3z"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24"><path d="M8 20l-4-4L15 5l5 5-10 10zM10 10l5 5M10 20h11"/></symbol>
+    <symbol id="i-shape" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></symbol>
+    <symbol id="i-gradient" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 4v16M11 4v16" opacity=".5"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 7V4h14v3M12 4v16M9 20h6"/></symbol>
+    <symbol id="i-lasso" viewBox="0 0 24 24"><path d="M12 4c5 0 9 2.5 9 6s-4 6-9 6-9-2.5-9-6 4-6 9-6zM7 15c-2 1-1.5 3 0 3.5S8 21 6 22"/></symbol>
+    <symbol id="i-undo" viewBox="0 0 24 24"><path d="M9 6L4 11l5 5M4 11h10a6 6 0 0 1 6 6v1"/></symbol>
+    <symbol id="i-redo" viewBox="0 0 24 24"><path d="M15 6l5 5-5 5M20 11H10a6 6 0 0 0-6 6v1"/></symbol>
+    <symbol id="i-fit" viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></symbol>
+    <symbol id="i-save" viewBox="0 0 24 24"><path d="M12 4v11M7 11l5 5 5-5M5 20h14"/></symbol>
+    <symbol id="i-open" viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v6H4V6h6"/></symbol>
+    <symbol id="i-base" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+    <symbol id="i-hires" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM9 15l6-6M10 9h5v5"/></symbol>
+    <symbol id="i-face" viewBox="0 0 24 24"><path d="M4 8V4h4M16 4h4v4M20 16v4h-4M8 20H4v-4M9 9.5v1M15 9.5v1M9 15c2 1.5 4 1.5 6 0"/></symbol>
+    <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><path d="M12 7v7M12 9l-6 3M12 9l6 3M12 14l-4 6M12 14l4 6"/></symbol>
+    <symbol id="i-scripts" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.3h16M4 14.7h16M9.3 4v16M14.7 4v16"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.5 2 1.1 2.4-.8 1.7 2.9-1.9 1.7v2.3l1.9 1.7-1.7 2.9-2.4-.8-2 1.1-.5 2.5h-3.4l-.5-2.5-2-1.1-2.4.8-1.7-2.9 1.9-1.7v-2.3L3.7 8.7l1.7-2.9 2.4.8 2-1.1z"/></symbol>
+  </svg>
+
   <main id="stage">
     <p id="empty">Напиши внизу, що намалювати</p>
-    <a id="full" target="_blank" title="Відкрити в повному розмірі" hidden><img id="image" alt="Згенерована картинка"></a>
+    <img id="image" alt="Згенерована картинка" hidden>
   </main>
+
+  <nav id="toolbar" class="glass" aria-label="Редагування">
+    <button type="button" id="zoom" title="Масштаб: 100% або вмістити">100%</button>
+    <button type="button" id="fit" title="Вмістити" aria-label="Вмістити"><svg aria-hidden="true"><use href="#i-fit"/></svg></button>
+    <hr>
+    <button type="button" data-tool="hand" title="Рука (ще не працює)" aria-label="Рука"><svg aria-hidden="true"><use href="#i-hand"/></svg></button>
+    <button type="button" data-tool="pointer" title="Вибір (ще не працює)" aria-label="Вибір"><svg aria-hidden="true"><use href="#i-pointer"/></svg></button>
+    <button type="button" data-tool="transform" title="Трансформація (ще не працює)" aria-label="Трансформація"><svg aria-hidden="true"><use href="#i-transform"/></svg></button>
+    <button type="button" data-tool="crop" title="Обрізка (ще не працює)" aria-label="Обрізка"><svg aria-hidden="true"><use href="#i-crop"/></svg></button>
+    <button type="button" data-tool="brush" title="Пензель (ще не працює)" aria-label="Пензель"><svg aria-hidden="true"><use href="#i-brush"/></svg></button>
+    <button type="button" data-tool="eraser" title="Гумка (ще не працює)" aria-label="Гумка"><svg aria-hidden="true"><use href="#i-eraser"/></svg></button>
+    <button type="button" data-tool="shape" title="Фігура (ще не працює)" aria-label="Фігура"><svg aria-hidden="true"><use href="#i-shape"/></svg></button>
+    <button type="button" data-tool="gradient" title="Градієнт (ще не працює)" aria-label="Градієнт"><svg aria-hidden="true"><use href="#i-gradient"/></svg></button>
+    <button type="button" data-tool="text" title="Текст (ще не працює)" aria-label="Текст"><svg aria-hidden="true"><use href="#i-text"/></svg></button>
+    <button type="button" data-tool="lasso" title="Ласо (ще не працює)" aria-label="Ласо"><svg aria-hidden="true"><use href="#i-lasso"/></svg></button>
+    <hr>
+    <button type="button" title="Скасувати (ще не працює)" aria-label="Скасувати" disabled><svg aria-hidden="true"><use href="#i-undo"/></svg></button>
+    <button type="button" title="Повторити (ще не працює)" aria-label="Повторити" disabled><svg aria-hidden="true"><use href="#i-redo"/></svg></button>
+    <hr>
+    <a data-image download title="Зберегти" aria-label="Зберегти"><svg aria-hidden="true"><use href="#i-save"/></svg></a>
+    <a data-image target="_blank" title="Відкрити в повному розмірі" aria-label="Відкрити в повному розмірі"><svg aria-hidden="true"><use href="#i-open"/></svg></a>
+  </nav>
+
+  <div id="corner">
+    <button id="window" type="button" class="glass" hidden>Відкрити у вікні</button>
+    <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-expanded="false"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+  </div>
+  <section id="preferences" class="glass" aria-label="Налаштування">
+    <h2>Налаштування</h2>
+    <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
+    <label class="toggle">Показувати, як малюється<input type="checkbox" role="switch" data-key="preview" checked></label>
+    <label class="toggle">Анімації<input type="checkbox" role="switch" data-key="animations" checked></label>
+    <label class="toggle">Звук, коли готово <span>скоро</span><input type="checkbox" role="switch" disabled></label>
+  </section>
+
+  <div id="dock">
+    <nav id="rail" class="glass" aria-label="Меню">
+      <button type="button" data-panel="base" aria-label="Базові налаштування" aria-expanded="false" aria-controls="panel-base"><svg aria-hidden="true"><use href="#i-base"/></svg></button>
+      <button type="button" data-panel="hires" aria-label="Hires fix" aria-expanded="false" aria-controls="panel-hires"><svg aria-hidden="true"><use href="#i-hires"/></svg></button>
+      <button type="button" data-panel="face" aria-label="ADetailer" aria-expanded="false" aria-controls="panel-face"><svg aria-hidden="true"><use href="#i-face"/></svg></button>
+      <button type="button" data-panel="control" aria-label="ControlNet" aria-expanded="false" aria-controls="panel-control"><svg aria-hidden="true"><use href="#i-control"/></svg></button>
+      <button type="button" data-panel="scripts" aria-label="Скрипти" aria-expanded="false" aria-controls="panel-scripts"><svg aria-hidden="true"><use href="#i-scripts"/></svg></button>
+    </nav>
+    <section class="panel glass" id="panel-base" aria-label="Базові налаштування">
+      <h2>Базові налаштування</h2>
+      <fieldset class="fields">
+        <label class="wide">Семплер<select data-key="sampler"><option value="">Авто</option></select></label>
+        <label class="wide">Розклад (scheduler)<select data-key="scheduler"><option value="">Авто</option></select></label>
+        <label>Кроки<input type="number" data-key="steps" placeholder="Авто" min="1" max="150"></label>
+        <label>CFG<input type="number" data-key="cfg" placeholder="Авто" min="0" max="30" step="0.1"></label>
+        <label>Ширина<input type="number" data-key="width" placeholder="1024" min="64" step="8"></label>
+        <label>Висота<input type="number" data-key="height" placeholder="1024" min="64" step="8"></label>
+        <label class="wide">Seed<input type="number" data-key="seed" placeholder="Випадковий" min="0"></label>
+        <label class="wide">Негативний промпт<textarea data-key="negative" rows="2" placeholder="Авто"></textarea></label>
+      </fieldset>
+    </section>
+    <section class="panel glass" id="panel-hires" aria-label="Hires fix">
+      <h2>Hires fix<span>скоро</span></h2>
+      <fieldset class="fields" disabled>
+        <label class="toggle">Увімкнути<input type="checkbox" role="switch" disabled></label>
+        <label class="wide">Апскейлер<select><option>Latent</option></select></label>
+        <label class="wide">Збільшення<input type="range" value="33"></label>
+        <label class="wide">Denoise<input type="range" value="40"></label>
+      </fieldset>
+    </section>
+    <section class="panel glass" id="panel-face" aria-label="ADetailer">
+      <h2>ADetailer<span>скоро</span></h2>
+      <fieldset class="fields" disabled>
+        <label class="toggle">Увімкнути<input type="checkbox" role="switch" disabled></label>
+        <label class="wide">Що шукати<select><option>Обличчя</option><option>Руки</option></select></label>
+        <label class="wide">Упевненість<input type="range" value="30"></label>
+        <label class="wide">Denoise<input type="range" value="40"></label>
+      </fieldset>
+    </section>
+    <section class="panel glass" id="panel-control" aria-label="ControlNet">
+      <h2>ControlNet<span>скоро</span></h2>
+      <fieldset class="fields" disabled>
+        <label class="toggle">Увімкнути<input type="checkbox" role="switch" disabled></label>
+        <label class="wide">Тип<select><option>Canny</option><option>Depth</option><option>OpenPose</option></select></label>
+        <label class="wide">Сила<input type="range" value="70"></label>
+        <button type="button" class="wide">Додати картинку</button>
+      </fieldset>
+    </section>
+    <section class="panel glass" id="panel-scripts" aria-label="Скрипти">
+      <h2>Скрипти<span>скоро</span></h2>
+      <fieldset class="fields" disabled>
+        <label class="wide">Скрипт<select><option>X/Y/Z plot</option></select></label>
+        <label class="wide">Вісь X<select><option>Кроки</option><option>CFG</option><option>Семплер</option></select></label>
+        <label class="wide">Значення X<input type="text" placeholder="10, 20, 30"></label>
+        <label class="wide">Вісь Y<select><option>Немає</option></select></label>
+        <label class="wide">Вісь Z<select><option>Немає</option></select></label>
+      </fieldset>
+    </section>
+  </div>
+
   <footer>
     <p id="status" role="status"></p>
-    <form id="form">
+    <form id="form" class="glass">
       <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus></textarea>
       <button id="go">Створити</button>
       <div id="bar"></div>
     </form>
   </footer>
   <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/canvas.js"></script>
+  <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/desktop.js"></script>
   <script type="module" src="js/live.js"></script>
 </body>

@@ -1,46 +1,50 @@
 :root {
   color-scheme: dark;
-  --bg: #16171a;
-  --panel: #212327;
-  --line: #34373d;
-  --text: #eceae6;
-  --muted: #9a9ca1;
-  --accent: #f2b84b;
-  --on-accent: #231a06;
+  --bg: #121419;
+  --panel: #1d2028;
+  --glass: rgb(31 35 44 / .85);
+  --line: rgb(255 255 255 / .09);
+  --hover: rgb(255 255 255 / .07);
+  --text: #e9e9ee;
+  --muted: #8f93a0;
+  --accent: #b9a4ff;
+  --gradient: linear-gradient(120deg, #8ee7f2, #b9a4ff 55%, #ffc3a8);
+  --on-accent: #17131f;
   --error: #ff8d7e;
 }
 
 * { box-sizing: border-box; }
 [hidden] { display: none !important; }
+.still * { transition: none !important; }
 
 body {
   margin: 0;
   height: 100dvh;
-  display: flex;
-  flex-direction: column;
+  overflow: hidden;
   background: var(--bg);
   color: var(--text);
-  font: 16px/1.5 "Segoe UI", system-ui, sans-serif;
+  font: 14px/1.45 "Segoe UI", system-ui, sans-serif;
 }
 
+/* The image lies behind everything else; canvas.js gives it its size. */
 #stage {
-  flex: 1;
-  min-height: 0;
+  position: fixed;
+  inset: 0;
   display: grid;
+  grid-template: 100% / 100%;
   place-items: center;
-  padding: 20px 20px 8px;
 }
-#empty { color: var(--muted); font-size: 18px; }
-#full { display: block; height: 100%; width: 100%; min-height: 0; }
-#image { display: block; width: 100%; height: 100%; object-fit: contain; }
+#empty { color: var(--muted); font-size: 16px; }
+#image { grid-area: 1 / 1; max-width: none; box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
 
 footer {
-  width: 100%;
-  max-width: 860px;
-  margin: 0 auto;
-  padding: 0 20px 20px;
+  position: fixed;
+  bottom: 16px;
+  left: 50%;
+  translate: -50%;
+  width: min(760px, 100% - 32px);
 }
-#status { min-height: 24px; margin: 0 0 8px; text-align: center; color: var(--muted); font-size: 14px; }
+#status { min-height: 21px; margin: 0 0 6px; text-align: center; color: var(--muted); font-size: 13px; text-shadow: 0 1px 4px #000; }
 #status.error { color: var(--error); }
 
 #form {
@@ -49,10 +53,8 @@ footer {
   display: flex;
   align-items: flex-end;
   gap: 8px;
-  padding: 8px;
-  background: var(--panel);
-  border: 1px solid var(--line);
-  border-radius: 14px;
+  padding: 7px;
+  border-radius: 16px;
 }
 #form:focus-within { border-color: var(--accent); }
 
@@ -67,16 +69,17 @@ footer {
   background: none;
   color: inherit;
   font: inherit;
+  font-size: 15px;
 }
 #prompt::placeholder { color: var(--muted); }
 
 #go {
-  min-width: 112px;
-  height: 40px;
+  min-width: 108px;
+  height: 38px;
   padding: 0 18px;
   border: 0;
-  border-radius: 9px;
-  background: var(--accent);
+  border-radius: 10px;
+  background: var(--gradient);
   color: var(--on-accent);
   font: inherit;
   font-weight: 600;
@@ -84,29 +87,14 @@ footer {
 }
 #go:hover { filter: brightness(1.08); }
 #go:focus-visible { outline: 2px solid var(--text); outline-offset: 2px; }
-#go.stop { background: var(--line); color: var(--text); }
+#go.stop { background: var(--hover); color: var(--text); }
 
 #bar {
   position: absolute;
   left: 0;
   bottom: 0;
-  height: 3px;
+  height: 2px;
   width: 0;
-  background: var(--accent);
+  background: var(--gradient);
   transition: width .2s;
 }
-
-#window {
-  position: fixed;
-  top: 12px;
-  right: 12px;
-  padding: 6px 12px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--panel);
-  color: var(--muted);
-  font: inherit;
-  font-size: 14px;
-  cursor: pointer;
-}
-#window:hover, #window:focus-visible { color: var(--text); border-color: var(--accent); outline: 0; }

@@ -1,5 +1,5 @@
 // The reComfyUI window. It only shows the page ComfyUI serves at /recomfy/; the interface itself lives in web/.
-const { app, BrowserWindow, Menu, net, shell } = require("electron");
+const { app, BrowserWindow, Menu, net, screen, shell } = require("electron");
 const path = require("path");
 
 const argument = process.argv.find(a => a.startsWith("--comfy-url="));
@@ -38,7 +38,11 @@ async function isReady() {
 }
 
 async function open() {
-  const window = new BrowserWindow({ width: 1280, height: 900, minWidth: 360, minHeight: 400,
+  // 90% of the screen the mouse is on, in the middle of it.
+  const area = screen.getDisplayNearestPoint(screen.getCursorScreenPoint()).workArea;
+  const width = Math.round(area.width * 0.9), height = Math.round(area.height * 0.9);
+  const window = new BrowserWindow({ width, height, minWidth: 360, minHeight: 400,
+    x: area.x + Math.round((area.width - width) / 2), y: area.y + Math.round((area.height - height) / 2),
     backgroundColor: "#16171a", title: "reComfyUI" });
   if (!await isReady()) {
     await window.loadFile(path.join(__dirname, "waiting.html"));
