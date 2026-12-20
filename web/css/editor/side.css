@@ -1,0 +1,12 @@
+/* The editor's column at the right in i2i: tool settings above, layers below. The picture's room shrinks for it. */
+#editor-side {
+  position: fixed;
+  top: calc(2 * var(--gap) + 40px);
+  right: var(--gap);
+  bottom: calc(2 * var(--gap) + 16px);
+  width: 250px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
+}
+[data-mode="i2i"] { --stage-right: calc(2 * var(--gap) + 250px); }

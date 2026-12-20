@@ -52,6 +52,7 @@ function zoomAt(x, y, factor) {
 
 image.addEventListener("load", fit);
 addEventListener("resize", fit);
+new ResizeObserver(() => fit()).observe(stage); // the room changes too, e.g. for the layer editor in i2i
 zoom.addEventListener("click", () => { pan = { x: 0, y: 0 }; setLevel(level === 1 ? null : 1); });
 document.getElementById("fit").addEventListener("click", () => setLevel(null));
 

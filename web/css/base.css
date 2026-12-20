@@ -40,7 +40,8 @@ body {
    canvas.js sizes the image to fit it. */
 #stage {
   position: fixed;
-  inset: calc(2 * var(--gap) + 40px) calc(2 * var(--gap) + 50px) calc(4 * var(--gap) + 118px);
+  /* --stage-right: wider when a block needs the right side, like the layer editor in i2i. */
+  inset: calc(2 * var(--gap) + 40px) var(--stage-right, calc(2 * var(--gap) + 50px)) calc(4 * var(--gap) + 118px);
   display: grid;
   grid-template: auto auto / auto;
   place-content: start center;

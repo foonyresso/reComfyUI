@@ -1,0 +1,32 @@
+/* The layer editor's canvas over the picture (js/editor/view.js places it). */
+#editor { position: fixed; pointer-events: none; }
+#editor .view, #editor .marks { position: absolute; inset: 0; width: 100%; height: 100%; }
+#editor .view {
+  pointer-events: auto;
+  background: repeating-conic-gradient(#8a8d96 0 25%, #b4b7bf 0 50%) 0 0 / 16px 16px;
+  box-shadow: 0 0 0 1px var(--line);
+  touch-action: none;
+}
+#editor .marks { pointer-events: none; }
+/* While a picture is being made its preview shows instead. */
+#editor.previewing :is(.view, .marks, .type) { visibility: hidden; }
+#editor[data-tool="brush"] .view, #editor[data-tool="eraser"] .view { cursor: none; }
+#editor:is([data-tool="marquee"], [data-tool="lasso"]) .view { cursor: crosshair; }
+#editor[data-tool="text"] .view { cursor: text; }
+#editor[data-tool="pointer"] .view { cursor: move; }
+#editor[data-tool="hand"] .view { cursor: grab; }
+#editor .type {
+  position: absolute;
+  margin: 0;
+  padding: 0 0 0 2px;
+  border: 1px dashed var(--accent);
+  background: transparent;
+  color: transparent;
+  caret-color: var(--accent);
+  white-space: pre;
+  overflow: hidden;
+  resize: none;
+  outline: none;
+  pointer-events: auto;
+}
+#editor .type::placeholder { color: color-mix(in srgb, var(--accent) 60%, transparent); }

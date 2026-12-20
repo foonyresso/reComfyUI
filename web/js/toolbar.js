@@ -19,13 +19,15 @@ const watch = new ResizeObserver(follow);
 watch.observe(image);
 watch.observe(stage);
 
-// The tools only remember which one is chosen for now.
+// The chosen tool is on <body data-tool> and announced as `recomfy:tool`; the layer editor (js/editor/) uses it.
 const tools = [...toolbar.querySelectorAll("[data-tool]")];
 
-function choose(name) {
+export function choose(name) {
+  if (!tools.some(tool => tool.dataset.tool === name)) return;
   localStorage.recomfyTool = name;
   document.body.dataset.tool = name;
   for (const tool of tools) tool.setAttribute("aria-pressed", tool.dataset.tool === name);
+  dispatchEvent(new CustomEvent("recomfy:tool", { detail: name }));
 }
 
 for (const tool of tools) tool.addEventListener("click", () => choose(tool.dataset.tool));
@@ -34,3 +36,13 @@ choose(localStorage.recomfyTool ?? "hand");
 function checkMode() { if (document.body.dataset.mode !== "i2i") choose("hand"); }
 addEventListener("recomfy:mode", checkMode);
 checkMode();
+
+// Undo and redo: the buttons announce `recomfy:undo` / `recomfy:redo`; the editor says what can be done.
+const undo = document.getElementById("undo");
+const redo = document.getElementById("redo");
+undo.addEventListener("click", () => dispatchEvent(new Event("recomfy:undo")));
+redo.addEventListener("click", () => dispatchEvent(new Event("recomfy:redo")));
+export function setHistory(canUndo, canRedo) {
+  undo.disabled = !canUndo;
+  redo.disabled = !canRedo;
+}
