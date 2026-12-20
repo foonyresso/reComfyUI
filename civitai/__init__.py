@@ -231,7 +231,7 @@ def from_sidecar(kind, name, path):
     nsfw = 4 if local.get("Nsfw") else 0
     model_id = local.get("ModelId")
     return {
-        "found": True, "local": True,
+        "found": True, "local": True, "partial": not local,
         "modelId": model_id, "versionId": local.get("VersionId"),
         "name": local.get("ModelName"), "version": local.get("VersionName"), "type": local.get("ModelType"),
         "baseModel": local.get("BaseModel"), "author": local.get("AuthorUsername"),
@@ -241,6 +241,31 @@ def from_sidecar(kind, name, path):
         "description": local.get("ModelDescription") or "", "license": None,
         "images": [{"url": f"api/models/preview?kind={kind}&name={quote(name)}", "nsfw": nsfw, "video": False, "meta": {}}] if preview else [],
     }
+
+
+async def online_info(kind, name):
+    """What Civitai says about the file (found by its hash), as a dict; the hash is read once and remembered."""
+    digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
+    if not digest:
+        return {"found": False}
+    cached = os.path.join(CACHE, digest + ".json")
+    answer = read_json(cached, None)
+    if answer is not None:
+        return answer
+    try:
+        async with aiohttp.ClientSession() as session:
+            version = await ask(session, f"model-versions/by-hash/{digest}")
+            if version == "key":
+                return {"error": "key"}
+            if version is None:
+                answer = {"found": False}
+            else:
+                model = await ask(session, f"models/{version.get('modelId')}")
+                answer = shape(version, None if model == "key" else model)
+    except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+        return {"error": "network"}
+    write_json(cached, answer)
+    return answer
 
 
 def setup(routes, require_own_page):
@@ -270,25 +295,40 @@ def setup(routes, require_own_page):
     async def models_list(request):
         return web.json_response(listing(), headers=NO_CACHE)
 
+    @routes.get("/recomfy/api/civitai/hash")
+    async def hash_of(request):
+        """Reads a model file once for its SHA-256 (the card shows this step), so that the next answer is quick."""
+        kind, name = request.query.get("kind", ""), request.query.get("name", "")
+        if not listed_path(kind, name):
+            raise web.HTTPNotFound()
+        digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
+        return web.json_response({"ok": bool(digest)}, headers=NO_CACHE)
+
     @routes.get("/recomfy/api/civitai/gallery")
     async def gallery(request):
-        """The pictures people made with a model version, with their authors, reactions and data: {"images": [...]}."""
+        """The pictures of a model version: {"versionImages": the ones its author put on the model, in his order,
+        "images": the ones people made with it, by reactions}. Either may be missing, with "error" saying why."""
         version = request.query.get("version", "")
         if not version.isdigit():
             raise web.HTTPBadRequest()
-        cached = os.path.join(CACHE, f"gallery-{version}.json")
-        fresh = os.path.isfile(cached) and time.time() - os.path.getmtime(cached) < 86400
-        if fresh:
-            return web.json_response(read_json(cached, {"images": []}), headers=NO_CACHE)
+        cached = os.path.join(CACHE, f"pictures-{version}.json")
+        if os.path.isfile(cached) and time.time() - os.path.getmtime(cached) < 86400:
+            return web.json_response(read_json(cached, {}), headers=NO_CACHE)
+        result = {"versionImages": [], "images": []}
         try:
             async with aiohttp.ClientSession() as session:
-                answer = await ask(session, f"images?modelVersionId={version}&limit=60&sort=Most%20Reactions&period=AllTime")
+                own = await ask(session, f"model-versions/{version}")
+                if isinstance(own, dict):
+                    result["versionImages"] = [shape_image(i) for i in own.get("images", []) if i.get("url")]
+                others = await ask(session, f"images?modelVersionId={version}&limit=60&sort=Most%20Reactions&period=AllTime")
         except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
             return web.json_response({"error": "network"}, headers=NO_CACHE)
-        if answer == "key":
-            return web.json_response({"error": "key"}, headers=NO_CACHE)
-        result = {"images": [shape_image(i) for i in (answer or {}).get("items", []) if i.get("url")]}
-        write_json(cached, result)
+        if own == "key" or others == "key":
+            result["error"] = "key"
+        elif isinstance(others, dict):
+            result["images"] = [shape_image(i) for i in others.get("items", []) if i.get("url")]
+        if not result.get("error"):
+            write_json(cached, result)
         return web.json_response(result, headers=NO_CACHE)
 
     @routes.get("/recomfy/api/civitai/key")
@@ -320,18 +360,17 @@ def setup(routes, require_own_page):
         if not path:
             raise web.HTTPNotFound()
         local = from_sidecar(kind, name, path)
-        if local:
+        asked_local = bool(request.query.get("local"))
+        # A model with its info file is answered from the disk. With only a picture beside it (or nothing), the card goes on
+        # to Civitai; a tile (local=1) never does: hashing a big file or asking the network waits for the card.
+        if local and (asked_local or not local["partial"]):
             return web.json_response(local, headers=NO_CACHE)
-        if request.query.get("local"):
-            # A tile only asks what is already on the disk: hashing a big file or asking Civitai waits for the card.
+        if asked_local:
             return web.json_response({"found": False, "local": True}, headers=NO_CACHE)
-        digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
-        if not digest:
-            raise web.HTTPNotFound()
-        cached = os.path.join(CACHE, digest + ".json")
-        answer = read_json(cached, None)
-        if answer is not None:
-            return web.json_response(answer, headers=NO_CACHE)
+        answer = await online_info(kind, name)
+        if local and (answer.get("error") or not answer.get("found")):
+            answer = local  # Civitai could not help: the picture beside the model is still something
+        return web.json_response(answer, headers=NO_CACHE)
         try:
             async with aiohttp.ClientSession() as session:
                 version = await ask(session, f"model-versions/by-hash/{digest}")

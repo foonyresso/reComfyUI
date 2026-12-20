@@ -31,6 +31,17 @@ export function localInfo(kind, name) {
   return locals.get(id);
 }
 
+// The card's way: what lies beside the file, else its hash (read once) and then Civitai. `step` is told which part is
+// running ("hash" or "civitai"), so that the card can say what it waits for.
+export async function infoSteps(kind, name, step) {
+  const near = await localInfo(kind, name);
+  if (near.found && !near.partial) return near;
+  step("hash");
+  await fetch(`api/civitai/hash?kind=${encodeURIComponent(kind)}&name=${encodeURIComponent(name)}`).catch(() => {});
+  step("civitai");
+  return info(kind, name);
+}
+
 // The whole answer for the card: the same, and if nothing is beside the model, its hash is asked of Civitai.
 export function info(kind, name) {
   const id = `${kind}/${name}`;
@@ -44,7 +55,7 @@ export function info(kind, name) {
   return infos.get(id);
 }
 
-// The pictures made with a model version: {images} or {error}.
+// The pictures of a model version: {versionImages, images} or {error}.
 export const loadGallery = version => fetch(`api/civitai/gallery?version=${encodeURIComponent(version)}`)
   .then(r => r.ok ? r.json() : { error: "network" }).catch(() => ({ error: "network" }));
 

@@ -1,5 +1,5 @@
 // The card of one model: Overview and Gallery on the left, the facts and licence on the right.
-import { info, loadGallery, sized, toggleInSet, inSet, canAdd } from "./store.js";
+import { infoSteps, loadGallery, sized, toggleInSet, inSet, canAdd } from "./store.js";
 import { keyNotice } from "./key.js";
 import { openViewer } from "./viewer.js";
 import { positivePrompt, setPrompt } from "../prompt/editor.js";
@@ -108,12 +108,14 @@ function finish(box, data) {
 }
 
 export async function openCard(kind, name, blur) {
-  const content = el("div", { className: "content" }, el("p", { className: "note", textContent: t("Читаю дані моделі. Якщо їх немає поруч із файлом, рахую хеш і питаю Civitai: це довше, але лише раз.") }));
+  const progress = el("div", { className: "progress" }, el("span", { className: "spinner" }), el("p", { textContent: t("Читаю дані моделі…") }), el("i"));
+  const content = el("div", { className: "content" }, progress);
   const close = el("button", { type: "button", className: "close", title: t("Закрити"), textContent: "×" });
   close.addEventListener("click", () => dialog.close());
   dialog.replaceChildren(content, close);
   dialog.showModal();
-  const data = await info(kind, name);
+  const steps = { hash: "Рахую хеш файла (великий файл читається довго, але лише раз)…", civitai: "Шукаю на Civitai…" };
+  const data = await infoSteps(kind, name, step => { progress.querySelector("p").textContent = t(steps[step]); });
   if (!dialog.open) return;
   if (data.error === "key") return content.replaceChildren(el("h2", { textContent: name }), keyNotice());
   if (data.error) return content.replaceChildren(el("h2", { textContent: name }), el("p", { className: "note", textContent: t("Не вдалося зв'язатися з Civitai.") }));
@@ -142,10 +144,11 @@ export async function openCard(kind, name, blur) {
     if (!dialog.open) return;
     // The pictures of other people need the key for some models: ask for it here, where it is wanted.
     if (found.error === "key") return panes.overview.prepend(keyNotice());
-    if (!found.images?.length) return;
-    const more = { ...data, images: found.images };
-    for (const [id, make] of [["overview", overview], ["gallery", gallery]]) {
-      const next = make(more, blur);
+    // The Overview is the model's own pictures, in the order its author gave (as on the site); the Gallery is what others made.
+    const own = found.versionImages?.length ? found.versionImages : data.images;
+    const others = found.images?.length ? found.images : own;
+    for (const [id, make, images] of [["overview", overview, own], ["gallery", gallery, others]]) {
+      const next = make({ ...data, images }, blur);
       next.hidden = panes[id].hidden;
       panes[id].replaceWith(next);
       panes[id] = next;

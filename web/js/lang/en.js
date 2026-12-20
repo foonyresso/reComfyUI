@@ -330,5 +330,7 @@ export default {
   "Наступна": "Next",
   "Завантажено": "Uploaded",
   "Використані ресурси": "Resources used",
-  "Читаю дані моделі. Якщо їх немає поруч із файлом, рахую хеш і питаю Civitai: це довше, але лише раз.": "Reading the model's data. If there is none beside the file, its hash is computed and Civitai is asked: slower, but only once.",
+  "Читаю дані моделі…": "Reading the model's data…",
+  "Рахую хеш файла (великий файл читається довго, але лише раз)…": "Computing the file's hash (a big file takes a while, but only once)…",
+  "Шукаю на Civitai…": "Looking it up on Civitai…",
 };
