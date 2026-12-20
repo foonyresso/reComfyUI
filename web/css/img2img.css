@@ -1,6 +1,18 @@
-/* The i2i block of the base settings: shown only in i2i. */
-#i2i { display: none; grid-column: 1 / -1; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
-[data-mode="i2i"] #i2i { display: grid; }
-#i2i label[hidden] { display: none; }
-#i2i .i2i-title { grid-column: 1 / -1; color: var(--text); font-size: 12px; font-weight: 600; }
-#i2i label:has(:disabled) { opacity: .55; }
+/* The i2i block of the base settings: shown only in i2i. Its parts sit in the grid of the settings in this order. */
+#i2i { display: none; }
+[data-mode="i2i"] #i2i { display: contents; }
+#i2i [hidden] { display: none; }
+#i2i .seg { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#i2i .seg button { padding: 5px 0; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
+#i2i .seg button:hover { color: var(--text); }
+#i2i .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+#i2i .seg button:focus-visible { outline: 1px solid var(--accent); }
+#i2i label { grid-column: 1 / -1; position: relative; }
+#i2i label output { position: absolute; top: 0; right: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+#i2i .i2i-feather { grid-column: 1 / -1; }
+/* Order: Resize to/by, the factor (or the size picker), denoise, the mode, the blend width, then the seed. */
+#i2i .i2i-resize { order: 1; }
+#i2i .i2i-scale { order: 2; }
+#i2i .i2i-denoise { order: 3; }
+#i2i .i2i-fill { order: 4; }
+#i2i .i2i-feather { order: 5; }

@@ -340,12 +340,19 @@
         <label>Кроки<input type="number" data-key="steps" placeholder="Авто" min="1" max="150"></label>
         <label>CFG<input type="number" data-key="cfg" placeholder="Авто" min="0" max="30" step="0.1"></label>
         <div id="i2i" role="group" aria-label="Налаштування i2i">
-          <span class="i2i-title">Перемальовування</span>
-          <label class="wide">Розмір<select data-key="i2iResize"><option value="">Resize to — задати розмір</option><option value="by">Resize by — множник</option></select></label>
-          <label>Множник<input type="number" data-key="i2iScale" placeholder="1" min="0.5" max="4" step="0.1"></label>
-          <label class="wide">Режим<select data-key="i2iFill"><option value="">Просто змінити розмір</option><option value="fill">Залити краї, яких не вистачає</option></select></label>
-          <label>Перехід країв, px<input type="number" data-key="i2iFeather" placeholder="40" min="0" max="512" step="8"></label>
-          <label class="wide">Denoise<input type="number" data-key="i2iDenoise" placeholder="0.6" min="0.01" max="1" step="0.05" data-fill-hint="Краї заливаються повністю: denoise не потрібен"></label>
+          <input type="hidden" data-key="i2iResize">
+          <input type="hidden" data-key="i2iFill">
+          <div class="seg i2i-resize" role="group" aria-label="Розмір">
+            <button type="button" data-set="i2iResize" data-value="" title="Задати розмір у пікселях">Resize to</button>
+            <button type="button" data-set="i2iResize" data-value="by" title="Помножити розмір картинки">Resize by</button>
+          </div>
+          <label class="i2i-scale wide">Множник<output id="i2i-size"></output><input type="range" data-key="i2iScale" min="0.5" max="4" step="0.1"></label>
+          <label class="i2i-denoise wide">Denoise<output></output><input type="range" data-key="i2iDenoise" min="0.01" max="1" step="0.01"></label>
+          <div class="seg i2i-fill" role="group" aria-label="Режим">
+            <button type="button" data-set="i2iFill" data-value="" title="Просто змінити розмір">Resize</button>
+            <button type="button" data-set="i2iFill" data-value="fill" title="Залити краї, яких не вистачає, з м'яким переходом">Fill edges</button>
+          </div>
+          <label class="i2i-feather">Перехід країв, px<input type="number" data-key="i2iFeather" placeholder="40" min="0" max="512" step="8"></label>
         </div>
         <div class="wide" id="size" role="group" aria-label="Розмір">
           <span class="size-title">Розмір</span>

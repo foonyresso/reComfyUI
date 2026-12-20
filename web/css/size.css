@@ -37,3 +37,4 @@
 #size-swap .icon { width: 16px; height: 16px; }
 /* i2i "Resize by" sets the size from the picture, so the picker is not needed. */
 [data-i2i-resize="by"][data-mode="i2i"] #size { display: none; }
+[data-mode="i2i"] #size { order: 2; }
