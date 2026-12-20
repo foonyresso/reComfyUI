@@ -9,7 +9,7 @@ let lists = null;
 const infos = new Map();
 
 export function forgetLists() { lists = null; }
-export function forgetInfos() { infos.clear(); }
+export function forgetInfos() { infos.clear(); locals.clear(); }
 export async function loadLists() {
   // A failed answer is not kept, so that the next opening of the tab asks again (the server may have been restarting).
   if (!lists) lists = await fetch("api/models").then(r => r.ok ? r.json() : null).catch(() => null);
@@ -18,6 +18,20 @@ export async function loadLists() {
 
 // {found: false}, {error: "key" | "network"} or the details. Asks one file at a time, so that hashing does not pile up.
 let queue = Promise.resolve();
+// What is already on the disk beside the model (its info file and picture): quick, no hashing and no Civitai.
+// Tiles and layers ask this, so that opening the tab never waits for a big file or for the network.
+const locals = new Map();
+export function localInfo(kind, name) {
+  const id = `${kind}/${name}`;
+  if (!locals.has(id)) {
+    locals.set(id, fetch(`api/civitai/info?local=1&kind=${encodeURIComponent(kind)}&name=${encodeURIComponent(name)}`)
+      .then(r => r.ok ? r.json() : { error: "network" }).catch(() => ({ error: "network" })));
+    locals.get(id).then(answer => { if (answer.error) locals.delete(id); });
+  }
+  return locals.get(id);
+}
+
+// The whole answer for the card: the same, and if nothing is beside the model, its hash is asked of Civitai.
 export function info(kind, name) {
   const id = `${kind}/${name}`;
   if (!infos.has(id)) {

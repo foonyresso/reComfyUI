@@ -298,7 +298,6 @@ export default {
   "Завантажень": "Downloads",
   "Вподобань": "Likes",
   "Копіювати промпт": "Copy prompt",
-  "Питаю Civitai…": "Asking Civitai…",
   "Не вдалося зв'язатися з Civitai.": "Could not reach Civitai.",
   "Civitai не знає цього файла: він, мабуть, не звідти.": "Civitai does not know this file; it probably is not from there.",
   "Огляд": "Overview",
@@ -315,7 +314,6 @@ export default {
   "(розділ API Keys на сторінці облікового запису)": "(the API Keys section of the account page)",
   "Прибрати з активного набору": "Remove from the active set",
   "«Авто» означає, що програма вибере сама. Додавай моделі кнопкою «+» на плитці.": "\"Auto\" lets the program choose. Add models with the \"+\" on a tile.",
-  "Рахую хеш і шукаю на Civitai…": "Hashing and looking up on Civitai…",
   "Умови ліцензії дивись на сторінці моделі на Civitai.": "See the licence terms on the model's Civitai page.",
   "Оновити відсутні": "Fetch missing",
   "Перевірити всі заново": "Check all again",
@@ -332,4 +330,5 @@ export default {
   "Наступна": "Next",
   "Завантажено": "Uploaded",
   "Використані ресурси": "Resources used",
+  "Читаю дані моделі. Якщо їх немає поруч із файлом, рахую хеш і питаю Civitai: це довше, але лише раз.": "Reading the model's data. If there is none beside the file, its hash is computed and Civitai is asked: slower, but only once.",
 };

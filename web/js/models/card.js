@@ -108,7 +108,7 @@ function finish(box, data) {
 }
 
 export async function openCard(kind, name, blur) {
-  const content = el("div", { className: "content" }, el("p", { className: "note", textContent: t("Питаю Civitai…") }));
+  const content = el("div", { className: "content" }, el("p", { className: "note", textContent: t("Читаю дані моделі. Якщо їх немає поруч із файлом, рахую хеш і питаю Civitai: це довше, але лише раз.") }));
   const close = el("button", { type: "button", className: "close", title: t("Закрити"), textContent: "×" });
   close.addEventListener("click", () => dialog.close());
   dialog.replaceChildren(content, close);
@@ -139,7 +139,10 @@ export async function openCard(kind, name, blur) {
   content.replaceChildren(main, side(kind, name, data));
   // The pictures people made with the model (with authors, reactions and data) come from Civitai on their own.
   if (data.versionId) loadGallery(data.versionId).then(found => {
-    if (!dialog.open || !found.images?.length) return;
+    if (!dialog.open) return;
+    // The pictures of other people need the key for some models: ask for it here, where it is wanted.
+    if (found.error === "key") return panes.overview.prepend(keyNotice());
+    if (!found.images?.length) return;
     const more = { ...data, images: found.images };
     for (const [id, make] of [["overview", overview], ["gallery", gallery]]) {
       const next = make(more, blur);

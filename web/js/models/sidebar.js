@@ -1,6 +1,6 @@
 // The left menu of the Models tab: the active set as layers, like in a photo editor. Each layer is a picture
 // and a name; the "+" on a model's tile adds one, the cross takes it out. LoRAs also have a weight.
-import { activeSet, saveSet, info, sized } from "./store.js";
+import { activeSet, saveSet, localInfo, sized } from "./store.js";
 import { openCard } from "./card.js";
 import { t } from "../lang/index.js";
 
@@ -14,7 +14,7 @@ function el(tag, props = {}, ...children) {
 
 function layer(kind, name, remove, weight) {
   const thumb = el("span", { className: "thumb" });
-  info(kind, name).then(data => {
+  localInfo(kind, name).then(data => {
     const first = data.images?.find(i => !i.video);
     if (first) thumb.replaceChildren(el("img", { src: sized(first.url, 100), alt: "" }));
   });

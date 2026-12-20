@@ -1,13 +1,11 @@
 // The tiles of the Models tab: a filter by kind, a search, and a tile for each file ComfyUI lists.
 // A tile's picture and title come from Civitai, asked when the tile scrolls into view.
-import { KINDS, loadLists, info, sized, canAdd, inSet, toggleInSet } from "./store.js";
-import { keyNotice } from "./key.js";
+import { KINDS, loadLists, localInfo, sized, canAdd, inSet, toggleInSet } from "./store.js";
 import { openCard } from "./card.js";
 import { t } from "../lang/index.js";
 
 const root = document.querySelector("#models .library");
 const bar = root.querySelector(".bar");
-const notice = root.querySelector(".notice");
 const tiles = root.querySelector(".tiles");
 const search = root.querySelector("input[type=search]");
 const blurSwitch = root.querySelector("[data-blur]");
@@ -32,16 +30,7 @@ function el(tag, props = {}, ...children) {
 const baseName = name => name.replace(/\.[^.\\/]+$/, "").split(/[\\/]/).pop();
 
 async function fill(tile, name) {
-  // The first look at a big file takes a while: it is read to get its hash, then Civitai is asked.
-  tile.classList.add("loading");
-  const data = await info(kind, name);
-  tile.classList.remove("loading");
-  if (data.error === "key") {
-    notice.replaceChildren(keyNotice());
-    notice.hidden = false;
-    tile.classList.add("locked");
-    return;
-  }
+  const data = await localInfo(kind, name);
   if (data.error) return tile.classList.add("offline");
   if (!data.found) return tile.classList.add("unknown");
   tile.querySelector("b").textContent = data.name ?? baseName(name);
@@ -75,7 +64,6 @@ function render() {
   }, { root: tiles, rootMargin: "300px" });
   tiles.replaceChildren(...found.map(name => {
     const open = el("button", { type: "button", className: "open", title: name }, el("span", { className: "base" }), el("b", { textContent: baseName(name) }));
-    open.dataset.wait = t("Рахую хеш і шукаю на Civitai…");
     const tile = el("div", { className: "tile" }, open);
     tile.dataset.name = name;
     open.addEventListener("click", () => openCard(kind, name, blur));
@@ -102,7 +90,6 @@ async function start() {
       kind = id;
       localStorage.recomfyModelsKind = id;
       for (const b of button.parentElement.children) b.setAttribute("aria-pressed", b === button);
-      notice.hidden = true;
       render();
     });
     return button;
@@ -114,5 +101,5 @@ async function start() {
 search.addEventListener("input", render);
 addEventListener("recomfy:modelset", marks);
 addEventListener("recomfy:covers-done", start);
-addEventListener("recomfy:civitai-key", () => { notice.hidden = true; start(); });
+addEventListener("recomfy:civitai-key", start);
 export const showLibrary = start;

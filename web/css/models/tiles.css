@@ -1,4 +1,4 @@
-/* The library of the Models tab: the filter bar, the notice about the key, and the tiles. */
+/* The library of the Models tab: the filter bar, and the tiles. */
 #models .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 #models .kinds { display: flex; flex-wrap: wrap; gap: 6px; }
 #models .kinds button {
@@ -39,15 +39,7 @@
 #models .tile.unknown b, #models .tile.offline b, #models .tile.locked b { background: none; color: var(--muted); }
 #models .tiles.blur-adult .tile.adult img { filter: blur(18px); }
 #models .tiles .empty { grid-column: 1 / -1; margin: 0; color: var(--muted); }
-#models .notice { padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
 /* The line that asks for the key; also used inside the card. */
 .key-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; font-size: 13px; }
 .key-notice a { color: var(--accent); }
 .key-notice button { padding: 4px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
-/* While a tile waits for its hash and for Civitai. */
-#models .tile.loading .open::after {
-  content: attr(data-wait); position: absolute; top: 40%; left: 0; right: 0; padding: 0 10px; color: var(--muted); font-size: 12px; text-align: center;
-  animation: tile-wait 1.2s ease-in-out infinite alternate;
-}
-@keyframes tile-wait { from { opacity: .35; } to { opacity: 1; } }
-.still #models .tile.loading .open::after { animation: none; }

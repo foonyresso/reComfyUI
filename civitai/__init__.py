@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import os
+import threading
 import time
 from urllib.parse import quote
 
@@ -46,12 +47,20 @@ def folder_of(kind):
     return None
 
 
+_listing = {"time": 0.0, "value": {}}
+
+
 def listing():
+    """The model files ComfyUI knows. Remembered for a few seconds: every request asks for it, and looking
+    through all the folders each time is slow on a big collection."""
+    if time.time() - _listing["time"] < 5:
+        return _listing["value"]
     found = {}
     for kind in KINDS:
         folder = folder_of(kind)
         if folder:
             found[kind] = sorted(folder_paths.get_filename_list(folder))
+    _listing.update(time=time.time(), value=found)
     return found
 
 
@@ -191,13 +200,17 @@ def image_type(data):
     return "application/octet-stream"
 
 
+thumbs_at_once = threading.Semaphore(3)
+
+
 def thumbnail(path, width):
     """A small copy of a preview, made once and remembered: the originals are often megabytes each."""
     stat = os.stat(path)
     made = os.path.join(THUMBS, hashlib.sha1(f"{path}|{stat.st_mtime_ns}|{stat.st_size}|{width}".encode()).hexdigest() + ".webp")
     if not os.path.isfile(made):
         from PIL import Image  # ComfyUI itself needs Pillow
-        with Image.open(path) as image:
+        with thumbs_at_once, Image.open(path) as image:
+            image.draft("RGB", (width, width * 2))  # a JPEG is then decoded already small
             image = image.convert("RGB")
             image.thumbnail((width, width * 2))
             os.makedirs(THUMBS, exist_ok=True)
@@ -308,6 +321,9 @@ def setup(routes, require_own_page):
         local = from_sidecar(kind, name, path)
         if local:
             return web.json_response(local, headers=NO_CACHE)
+        if request.query.get("local"):
+            # A tile only asks what is already on the disk: hashing a big file or asking Civitai waits for the card.
+            return web.json_response({"found": False, "local": True}, headers=NO_CACHE)
         digest = await asyncio.get_running_loop().run_in_executor(None, sha256_of, kind, name)
         if not digest:
             raise web.HTTPNotFound()
