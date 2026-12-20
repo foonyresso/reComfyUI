@@ -7,7 +7,7 @@ let current = null;
 let pinned = false;
 let timer = 0;
 
-function show(name, pin = false) {
+export function show(name, pin = false) {
   clearTimeout(timer);
   current = name;
   pinned = !!name && pin;
