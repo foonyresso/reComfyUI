@@ -1,4 +1,5 @@
 // Sorts what is known about an image into groups for the card. Pure: no page needed.
+// `open` groups are not spoilers: the prompts are almost always needed, so they are always shown.
 // An item can carry `send`: the part of a selection (see send.js) that it puts into the generator.
 // Items without `send` cannot be sent yet (the generator has no field for them).
 const LABELS = {
@@ -24,8 +25,8 @@ export function buildGroups(meta, label = text => text) {
   };
   const from = keys => keys.filter(key => settings[key] !== undefined).map(item);
   const groups = [
-    { id: "prompt", title: label("Промпт"), text: meta.positive || "", send: { positive: meta.positive } },
-    { id: "negative", title: label("Негативний промпт"), text: meta.negative || "", send: { negative: meta.negative } },
+    { id: "prompt", open: true, title: label("Промпт"), text: meta.positive || "", send: { positive: meta.positive } },
+    { id: "negative", open: true, title: label("Негативний промпт"), text: meta.negative || "", send: { negative: meta.negative } },
     { id: "main", title: label("Основне"), items: from(MAIN) },
     { id: "models", title: label("Моделі"), items: from(MODELS) },
   ];

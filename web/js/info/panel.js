@@ -52,11 +52,11 @@ function sendButton(parts, onSend, title) {
 
 // A spoiler: closed until the user opens it.
 function group(g, onSend) {
-  const box = el("details", "group");
-  const head = el("summary");
+  const box = el(g.open ? "section" : "details", g.open ? "group plain" : "group");
+  const head = el(g.open ? "div" : "summary", "group-head");
   head.append(el("h3", "", g.title));
   const tools = el("span", "tools");
-  tools.addEventListener("click", event => event.preventDefault()); // buttons do not open or close the spoiler
+  tools.addEventListener("click", event => event.preventDefault()); // buttons do not open or close a spoiler
   if (g.text) tools.append(copyButton(() => g.text));
   tools.append(sendButton(g.send, onSend, t("Передати в генератор")));
   head.append(tools);
