@@ -2,7 +2,7 @@
 #models {
   position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4;
   display: grid; grid-template: minmax(0, 1fr) / 270px minmax(0, 1fr); gap: var(--gap);
-  padding: 0 var(--gap) var(--gap); background: var(--bg);
+  padding: 0 var(--gap) var(--gap); background: var(--noise) var(--bg);
 }
 #models .set {
   display: flex; flex-direction: column; gap: 10px; min-height: 0; overflow-y: auto; padding: 14px;

@@ -6,6 +6,7 @@ import * as progress from "./progress.js";
 import { status, startTimer, resumeTimer, stopTimer, clearTimer } from "./status.js";
 import { t } from "./lang/index.js";
 import { onAdetailer, takePreview, stopLive } from "./adetailer/live.js";
+import { nodeText, stepText, adetailerText } from "./stages.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, go, image, empty] = ["form", "editors", "go", "image", "empty"].map($);
@@ -206,12 +207,17 @@ function connect() {
       return takePreview(url) || show(url, true);
     }
     const message = JSON.parse(data);
-    if (message.type === "recomfy.adetailer") return onAdetailer(message.data);
+    const say = text => { if (text && !stopAsked) status(text); };
+    if (message.type === "recomfy.adetailer") {
+      say(adetailerText(message.data));
+      return onAdetailer(message.data);
+    }
     if (message.data?.prompt_id !== job) return;
-    if (message.type === "progress" && !stopAsked) {
-      const part = message.data.value / message.data.max;
-      progress.done(part);
-      status(part < 1 ? t("Малюю… {0}%", Math.round(part * 100)) : t("Майже готово…"));
+    if (message.type === "executing") say(nodeText(message.data.node));
+    else if (message.type === "progress") {
+      const { node, value, max } = message.data;
+      if (!stopAsked) progress.done(value / max);
+      say(stepText(node, value, max));
     } else if (/^execution_(success|error|interrupted)$/.test(message.type)) check();
   };
 }
@@ -247,7 +253,7 @@ fit();
 showLast();
 refreshButton();
 if (job) {
-  status(t("Малюю…"));
+  status(t("Генерація триває…"));
   resumeTimer();
 }
 connect();

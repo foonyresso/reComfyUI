@@ -170,13 +170,13 @@ class ReComfyDetailer:
             for i, mask in enumerate(masks):
                 comfy.model_management.throw_exception_if_processing_interrupted()
                 picture = self.repaint(picture, mask, model, vae, positive, negative, mask_blur, denoise, only_masked,
-                                       padding, width or w, height or h, seed + i, steps, cfg, sampler_name, scheduler)
+                                       padding, width or w, height or h, seed + i, steps, cfg, sampler_name, scheduler, len(masks))
                 live.update(picture)
             results.append(picture)
         return (torch.cat(results),)
 
     def repaint(self, picture, mask, model, vae, positive, negative, mask_blur, denoise, only_masked, padding,
-                target_w, target_h, seed, steps, cfg, sampler_name, scheduler):
+                target_w, target_h, seed, steps, cfg, sampler_name, scheduler, total):
         if denoise <= 0:
             return picture
         h, w = picture.shape[1:3]
@@ -188,7 +188,7 @@ class ReComfyDetailer:
             x1, y1, x2, y2 = 0, 0, w, h
             tw, th = w, h
         tw, th = max(64, round(tw / 16) * 16), max(64, round(th / 16) * 16)
-        live.crop((x1, y1, x2, y2))
+        live.crop((x1, y1, x2, y2), total)
         part = resize(picture[:, y1:y2, x1:x2, :3], tw, th)
         part_mask = F.interpolate(soft[y1:y2, x1:x2][None, None], size=(th, tw), mode="bilinear", align_corners=False)
         latent = nodes.VAEEncode().encode(vae, part)[0]

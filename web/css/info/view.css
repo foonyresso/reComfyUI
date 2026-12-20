@@ -2,7 +2,7 @@
 #pnginfo {
   position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4;
   display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 440px); gap: var(--gap);
-  padding: 0 var(--gap) var(--gap); background: var(--bg);
+  padding: 0 var(--gap) var(--gap); background: var(--noise) var(--bg);
 }
 #pnginfo .zone {
   position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; cursor: pointer;
@@ -11,7 +11,7 @@
 #pnginfo .zone:hover, body.dropping #pnginfo .zone { border-color: var(--accent); background: var(--hover); }
 #pnginfo .zone p { max-width: 24em; margin: 0; padding: 0 20px; color: var(--muted); text-align: center; }
 /* Out of the grid, so that the percentages are of the zone and a tall picture cannot stretch it. */
-#pnginfo .zone img { display: none; position: absolute; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--gap)); max-height: calc(100% - 2 * var(--gap)); box-shadow: 0 18px 60px rgb(0 0 0 / .5); }
+#pnginfo .zone img { display: none; position: absolute; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--gap)); max-height: calc(100% - 2 * var(--gap)); box-shadow: 0 0 0 1px var(--line); }
 #pnginfo .zone.filled { border-style: solid; }
 #pnginfo .zone.filled p { display: none; }
 #pnginfo .zone.filled img { display: block; }

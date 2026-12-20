@@ -3,7 +3,7 @@
   background: var(--glass);
   border: 1px solid var(--line);
   border-radius: 12px;
-  box-shadow: 0 8px 30px rgb(0 0 0 / .35);
+  box-shadow: 0 2px 8px rgb(0 0 0 / .3); /* small: a wide soft shadow shows as bands on a dark screen */
   backdrop-filter: blur(18px);
 }
 

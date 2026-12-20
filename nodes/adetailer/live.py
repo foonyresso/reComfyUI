@@ -40,8 +40,8 @@ def start(picture, found, detector):
           "boxes": [{"box": [round(v, 1) for v in box], "score": round(score, 2)} for box, score, _ in found]})
 
 
-def crop(region):
-    send({"step": "crop", "region": list(region)})
+def crop(region, total):
+    send({"step": "crop", "region": list(region), "total": total})
 
 
 def update(picture):
