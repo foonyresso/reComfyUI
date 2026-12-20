@@ -17,6 +17,7 @@ jobs:
       - run: node tests/prompt.mjs
       - run: node tests/info.mjs
       - run: node tests/batch.mjs
+      - run: node tests/xyz.mjs
 
   window:
     strategy:

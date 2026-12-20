@@ -1,0 +1,15 @@
+/* The X/Y/Z plot in the Scripts panel. */
+#xyz { grid-column: 1 / -1; }
+#xyz .xyz-axis { display: grid; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+#xyz .xyz-values label { display: flex; flex-direction: column; gap: 4px; }
+#xyz .xyz-tools { display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12px; }
+#xyz .xyz-tools button:first-of-type { margin-left: auto; }
+#xyz .xyz-tools button { padding: 1px 8px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--muted); font: inherit; font-size: 11px; cursor: pointer; }
+#xyz .xyz-tools button:hover { color: var(--text); }
+#xyz .xyz-list { display: grid; gap: 1px; max-height: 150px; margin-top: 4px; padding: 4px; overflow-y: auto; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+#xyz .xyz-pick { flex-direction: row !important; align-items: center; gap: 8px !important; padding: 3px 4px; border-radius: 6px; color: var(--text) !important; cursor: pointer; }
+#xyz .xyz-pick:hover { background: rgb(255 255 255 / .05); }
+#xyz .xyz-pick span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+#xyz .xyz-error { margin: 0; color: #ff8d8d; font-size: 12px; }
+#xyz .xyz-count { color: var(--muted); font-size: 12px; }
+#xyz .note { margin: 0; color: var(--muted); font-size: 12px; }

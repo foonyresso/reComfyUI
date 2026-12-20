@@ -75,7 +75,11 @@ async function saveNode(own, images) {
 export async function buildWorkflow(prompt, own = {}) {
   const tagged = takeLoraTags(prompt), negative = takeLoraTags(own.negative);
   prompt = tagged.text;
-  const m = await findModel(activeSet(), tagged.loras);
+  // The X/Y/Z plot (and other scripts) may swap the model or the VAE for one picture.
+  const chosen = { ...activeSet() };
+  if (own.axisModel) chosen.checkpoint = own.axisModel;
+  if (own.axisVae) chosen.vae = own.axisVae;
+  const m = await findModel(chosen, tagged.loras);
   const number = (key, fallback) => own[key] ? Number(own[key]) : fallback;
   const graph = {};
   let model, clip, vae;
@@ -96,17 +100,23 @@ export async function buildWorkflow(prompt, own = {}) {
     graph[`lora${i}`] = { class_type: "LoraLoader", inputs: { model, clip, lora_name: lora.name, strength_model: lora.weight, strength_clip: lora.weight } };
     [model, clip] = [[`lora${i}`, 0], [`lora${i}`, 1]];
   });
+  // Clip skip 2 means the second layer from the end; 1 is the normal way.
+  if (Number(own.clipSkip) > 1) {
+    graph.clipSkip = { class_type: "CLIPSetLastLayer", inputs: { clip, stop_at_clip_layer: -Math.round(Number(own.clipSkip)) } };
+    clip = ["clipSkip", 0];
+  }
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
   graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: negative.text } };
   graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
     inputs: { width: number("width", SIZE), height: number("height", SIZE), batch_size: 1 } };
   graph.sampler = { class_type: "KSampler", inputs: {
     model, positive: ["positive", 0], negative: ["negative", 0], latent_image: ["latent", 0],
-    seed: number("seed", Math.floor(Math.random() * 2 ** 48)), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
+    seed: own.seed === undefined || own.seed === "" ? Math.floor(Math.random() * 2 ** 48) : Number(own.seed), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
     sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
   graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, width: graph.latent.inputs.width, height: graph.latent.inputs.height }), vae } };
   const image = await addAdetailer(graph, own, ["decode", 0], { model, clip, vae, sampler: graph.sampler.inputs,
     prompt, negative: graph.negative.inputs.text });
-  graph.save = await saveNode(own, image);
+  // `noSave`: the picture is only shown (ComfyUI keeps it in its temporary folder), such as a cell of a plot.
+  graph.save = own.noSave ? { class_type: "PreviewImage", inputs: { images: image } } : await saveNode(own, image);
   return graph;
 }

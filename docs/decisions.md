@@ -63,3 +63,8 @@ A pass runs exactly the steps that are set; denoise only says how strong the cha
 A1111 and Forge run `steps * denoise` steps plus one (11 at 0.25 are 3), so their pass is faster. The user was shown
 the difference and chose this on purpose: do not "fix" it. Fewer steps for speed: the pass's own steps field.
 
+## The X/Y/Z plot is made in the page, picture by picture
+Each cell is an ordinary generation sent through the same path as Create, so Hires fix, ADetailer, LoRAs and the
+Models tab apply to every cell. The grid is drawn on a canvas (pictures loaded one at a time) and uploaded to the
+output folder with `/upload/image`; no node and no ComfyUI restart is needed. Cells are saved or only previewed
+("Save every picture"). A script is a small `{ id, name, pane, run(api) }` registered in `web/js/scripts/registry.js`.

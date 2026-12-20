@@ -18,6 +18,7 @@
   <link rel="stylesheet" href="css/seed.css">
   <link rel="stylesheet" href="css/hires.css">
   <link rel="stylesheet" href="css/batch.css">
+  <link rel="stylesheet" href="css/xyz.css">
   <link rel="stylesheet" href="css/adetailer.css">
   <link rel="stylesheet" href="css/adetailer-live.css">
   <link rel="stylesheet" href="css/splash.css">
@@ -307,14 +308,9 @@
       <h2>Скрипти</h2>
       <label class="script-pick">Скрипт<select id="script-pick">
         <option value="batch">Пакетна генерація</option>
-        <option value="xyz">X/Y/Z plot (скоро)</option>
+        <option value="xyz">X/Y/Z plot</option>
       </select></label>
-      <fieldset class="fields" data-script="xyz" disabled hidden>
-        <label class="wide">Вісь X<select><option>Кроки</option><option>CFG</option><option>Семплер</option></select></label>
-        <label class="wide">Значення X<input type="text" placeholder="10, 20, 30"></label>
-        <label class="wide">Вісь Y<select><option>Немає</option></select></label>
-        <label class="wide">Вісь Z<select><option>Немає</option></select></label>
-      </fieldset>
+      <div class="fields" id="xyz" data-script="xyz" hidden></div>
       <div id="batch" data-script="batch">
         <div id="batch-modes" role="tablist">
           <button type="button" role="tab" data-mode="file" aria-selected="true">Файл із промптами</button>
@@ -410,6 +406,7 @@
   <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/scripts.js"></script>
   <script type="module" src="js/batch/panel.js"></script>
+  <script type="module" src="js/xyz/panel.js"></script>
   <script type="module" src="js/hotkeys.js"></script>
   <script type="module" src="js/size.js"></script>
   <script type="module" src="js/seed.js"></script>

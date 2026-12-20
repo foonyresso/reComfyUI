@@ -11,3 +11,10 @@ const saved = localStorage.recomfyScript;
 if ([...pick.options].some(option => option.value === saved)) pick.value = saved;
 pick.addEventListener("input", show);
 show();
+
+// A script that takes over Create (the X/Y/Z plot) registers { id, run(api) }; it runs while its block is the chosen one.
+// `api` is given by app.js: prompt, own, generate(prompt, own), stopped(), say(text), step(label, progress), finish(url).
+// Scripts that run on their own (batch) have their own button and do not register.
+const scripts = new Map();
+export const register = script => scripts.set(script.id, script);
+export const activeScript = () => scripts.get(pick.value) ?? null;
