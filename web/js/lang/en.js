@@ -330,4 +330,6 @@ export default {
   "не вдалося записати файл": "could not write the file",
   "Попередня": "Previous",
   "Наступна": "Next",
+  "Завантажено": "Uploaded",
+  "Використані ресурси": "Resources used",
 };

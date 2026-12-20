@@ -1,5 +1,5 @@
 // The card of one model: Overview and Gallery on the left, the facts and licence on the right.
-import { info, sized, toggleInSet, inSet, canAdd } from "./store.js";
+import { info, loadGallery, sized, toggleInSet, inSet, canAdd } from "./store.js";
 import { keyNotice } from "./key.js";
 import { openViewer } from "./viewer.js";
 import { positivePrompt, setPrompt } from "../prompt/editor.js";
@@ -45,7 +45,7 @@ function overview(data, blur) {
   const pictures = data.images.filter(i => !i.video);
   pictures.slice(0, 12).forEach((image, i) => {
     const picture = el("img", { src: sized(image.url, 1000), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" });
-    picture.addEventListener("click", () => openViewer(pictures, i, blur));
+    picture.addEventListener("click", () => openViewer(pictures, i, blur, data.tags));
     strip.append(picture);
   });
   pane.append(strip);
@@ -62,7 +62,7 @@ function gallery(data, blur) {
     const copy = el("button", { type: "button", title: t("Копіювати промпт"), textContent: "⧉", hidden: !image.meta.prompt });
     copy.addEventListener("click", event => { event.stopPropagation(); navigator.clipboard?.writeText(image.meta.prompt); });
     const picture = el("img", { src: sized(image.url, 700), alt: "", loading: "lazy", className: image.nsfw >= 4 && blur() ? "blur" : "" });
-    picture.addEventListener("click", () => openViewer(pictures, i, blur));
+    picture.addEventListener("click", () => openViewer(pictures, i, blur, data.tags));
     pane.append(el("figure", {}, picture, copy));
   }
   return pane;
@@ -137,6 +137,17 @@ export async function openCard(kind, name, blur) {
     tab.setAttribute("aria-selected", id === "overview");
   }
   content.replaceChildren(main, side(kind, name, data));
+  // The pictures people made with the model (with authors, reactions and data) come from Civitai on their own.
+  if (data.versionId) loadGallery(data.versionId).then(found => {
+    if (!dialog.open || !found.images?.length) return;
+    const more = { ...data, images: found.images };
+    for (const [id, make] of [["overview", overview], ["gallery", gallery]]) {
+      const next = make(more, blur);
+      next.hidden = panes[id].hidden;
+      panes[id].replaceWith(next);
+      panes[id] = next;
+    }
+  });
 }
 
 dialog.addEventListener("pointerdown", event => { if (event.target === dialog) dialog.close(); });

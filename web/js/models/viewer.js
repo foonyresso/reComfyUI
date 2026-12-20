@@ -3,12 +3,17 @@
 import { createPanel } from "../info/panel.js";
 import { sendToGenerator } from "../info/send.js";
 import { sized } from "./store.js";
+import { authorBlock } from "./image/author.js";
+import { resourcesBlock } from "./image/resources.js";
+import { reactionsBar } from "./image/reactions.js";
+import { tagsBlock } from "./image/tags.js";
 import { t } from "../lang/index.js";
 
 const dialog = document.getElementById("model-viewer");
 let images = [];
 let index = 0;
 let blur = () => false;
+let modelTags = [];
 
 const KNOWN = ["prompt", "negativePrompt", "sampler", "cfgScale", "steps", "seed", "Size", "Clip skip", "clipSkip", "Model", "scheduler", "Schedule type"];
 
@@ -37,6 +42,8 @@ function render() {
   const close = () => dialog.close();
   const picture = el("img", { src: sized(image.url, 1600), alt: "", className: image.nsfw >= 4 && blur() ? "blur" : "" });
   const stage = el("div", { className: "stage" }, picture);
+  const reactions = reactionsBar(image);
+  if (reactions) stage.append(reactions);
   if (images.length > 1) {
     const step = delta => { index = (index + delta + images.length) % images.length; render(); };
     const prev = el("button", { type: "button", className: "step prev", title: t("Попередня"), textContent: "‹" });
@@ -57,11 +64,13 @@ function render() {
       }
     },
   });
-  dialog.replaceChildren(stage, el("div", { className: "side" }, panel));
+  // Civitai's own blocks above, then the shared card (prompt, negative, settings) that PNG Info uses.
+  dialog.replaceChildren(stage, el("div", { className: "side" }, ...[authorBlock(image), tagsBlock(modelTags), resourcesBlock(image)].filter(Boolean), panel));
 }
 
-export function openViewer(list, start, shouldBlur) {
+export function openViewer(list, start, shouldBlur, tags = []) {
   images = list;
+  modelTags = tags;
   index = start;
   blur = shouldBlur;
   render();

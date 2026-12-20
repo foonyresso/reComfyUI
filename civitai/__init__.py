@@ -8,6 +8,7 @@ import asyncio
 import hashlib
 import json
 import os
+import time
 from urllib.parse import quote
 
 import aiohttp
@@ -138,12 +139,27 @@ def shape(version, model):
             "derivatives": parent.get("allowDerivatives"),
             "different": parent.get("allowDifferentLicense"),
         },
-        "images": [
-            {"url": i.get("url"), "width": i.get("width"), "height": i.get("height"),
-             "nsfw": i.get("nsfwLevel") or 0, "video": i.get("type") == "video",
-             "meta": {k: v for k, v in (i.get("meta") or {}).items() if isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v)) < 8000}}
-            for i in version.get("images", []) if i.get("url")
-        ],
+        "images": [shape_image(i) for i in version.get("images", []) if i.get("url")],
+    }
+
+
+def shape_image(i):
+    """One Civitai picture: the address, the author and reactions (when Civitai sends them), and how it was made."""
+    meta = i.get("meta") or {}
+    resources = []
+    for list_name in ("civitaiResources", "resources", "additionalResources"):
+        for r in meta.get(list_name) or []:
+            if isinstance(r, dict):
+                resources.append({
+                    "name": r.get("modelName") or r.get("name") or r.get("modelVersionName"), "version": r.get("modelVersionName"),
+                    "type": r.get("type"), "weight": r.get("weight", r.get("strength")), "versionId": r.get("modelVersionId")})
+    stats = i.get("stats") or {}
+    return {
+        "url": i.get("url"), "width": i.get("width"), "height": i.get("height"), "nsfw": i.get("nsfwLevel") or 0,
+        "video": i.get("type") == "video", "id": i.get("id"), "user": i.get("username"), "created": i.get("createdAt"),
+        "stats": {k: stats.get(k) for k in ("likeCount", "heartCount", "laughCount", "cryCount", "tippedAmountCount", "commentCount") if stats.get(k)},
+        "resources": resources[:20],
+        "meta": {k: v for k, v in meta.items() if isinstance(v, (str, int, float)) and not isinstance(v, bool) and len(str(v)) < 8000},
     }
 
 
@@ -239,6 +255,27 @@ def setup(routes, require_own_page):
     @routes.get("/recomfy/api/models")
     async def models_list(request):
         return web.json_response(listing(), headers=NO_CACHE)
+
+    @routes.get("/recomfy/api/civitai/gallery")
+    async def gallery(request):
+        """The pictures people made with a model version, with their authors, reactions and data: {"images": [...]}."""
+        version = request.query.get("version", "")
+        if not version.isdigit():
+            raise web.HTTPBadRequest()
+        cached = os.path.join(CACHE, f"gallery-{version}.json")
+        fresh = os.path.isfile(cached) and time.time() - os.path.getmtime(cached) < 86400
+        if fresh:
+            return web.json_response(read_json(cached, {"images": []}), headers=NO_CACHE)
+        try:
+            async with aiohttp.ClientSession() as session:
+                answer = await ask(session, f"images?modelVersionId={version}&limit=60&sort=Most%20Reactions&period=AllTime")
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"error": "network"}, headers=NO_CACHE)
+        if answer == "key":
+            return web.json_response({"error": "key"}, headers=NO_CACHE)
+        result = {"images": [shape_image(i) for i in (answer or {}).get("items", []) if i.get("url")]}
+        write_json(cached, result)
+        return web.json_response(result, headers=NO_CACHE)
 
     @routes.get("/recomfy/api/civitai/key")
     async def key_state(request):
