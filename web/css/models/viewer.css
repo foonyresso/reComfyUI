@@ -1,12 +1,13 @@
 /* The big picture of a model's gallery, with the info card beside it. */
 #model-viewer {
-  width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); max-width: none; max-height: none; padding: 0; overflow: hidden;
+  width: 80%; height: 80%; max-width: none; max-height: none; padding: 0; overflow: hidden;
   background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / .55);
 }
 #model-viewer[open] { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 30vw, 480px); }
 #model-viewer::backdrop { background: rgb(0 0 0 / .6); backdrop-filter: blur(3px); }
-#model-viewer .stage { position: relative; display: grid; place-items: center; min-width: 0; min-height: 0; padding: 14px; background: var(--bg); }
-#model-viewer .stage img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
+#model-viewer .stage { position: relative; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg); }
+/* Filled to the frame, so that a picture of any size fits whole, never cut. */
+#model-viewer .stage img { position: absolute; inset: 14px; width: calc(100% - 28px); height: calc(100% - 28px); object-fit: contain; }
 #model-viewer img.blur { filter: blur(24px); }
 #model-viewer .step {
   position: absolute; top: 50%; translate: 0 -50%; width: 40px; height: 56px; border: 0; border-radius: 10px;
