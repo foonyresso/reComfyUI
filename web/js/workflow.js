@@ -1,6 +1,7 @@
 // Picks a model and builds the ComfyUI workflow, so the user never sees the nodes.
 import { t } from "./lang/index.js";
 import { activeSet } from "./models/store.js";
+import { takeLoraTags, mergeLoras } from "./prompt/loras.js";
 import { addHires } from "./hires/graph.js";
 import { addAdetailer } from "./adetailer/graph.js";
 
@@ -27,12 +28,12 @@ export async function options(node, input) {
 }
 
 // What the user picked in the Models tab ("Auto" is an empty choice) wins over the automatic pick.
-async function findModel(chosen) {
+async function findModel(chosen, tagLoras = []) {
   const [unets, clips, vaes, checkpoints, loras] = await Promise.all([
     options("UNETLoader", "unet_name"), options("CLIPLoader", "clip_name"),
     options("VAELoader", "vae_name"), options("CheckpointLoaderSimple", "ckpt_name"), options("LoraLoader", "lora_name"),
   ]);
-  const extra = { loras: chosen.loras.filter(l => loras.includes(l.name)), vae: vaes.includes(chosen.vae) ? chosen.vae : null };
+  const extra = { loras: mergeLoras(chosen.loras.filter(l => loras.includes(l.name)), tagLoras, loras), vae: vaes.includes(chosen.vae) ? chosen.vae : null };
   const pick = chosen.checkpoint;
   if (pick?.kind === "checkpoints" && checkpoints.includes(pick.name))
     return { ...CHECKPOINT, name: pick.name, checkpoint: pick.name, ...extra };
@@ -65,7 +66,9 @@ async function saveNode(own, images) {
 
 // `own` holds what the user typed in the base settings. An empty field keeps the model's own value.
 export async function buildWorkflow(prompt, own = {}) {
-  const m = await findModel(activeSet());
+  const tagged = takeLoraTags(prompt), negative = takeLoraTags(own.negative);
+  prompt = tagged.text;
+  const m = await findModel(activeSet(), tagged.loras);
   const number = (key, fallback) => own[key] ? Number(own[key]) : fallback;
   const graph = {};
   let model, clip, vae;
@@ -87,7 +90,7 @@ export async function buildWorkflow(prompt, own = {}) {
     [model, clip] = [[`lora${i}`, 0], [`lora${i}`, 1]];
   });
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
-  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: own.negative ?? "" } };
+  graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: negative.text } };
   graph.latent = { class_type: m.clipType === "lumina2" ? "EmptySD3LatentImage" : "EmptyLatentImage",
     inputs: { width: number("width", SIZE), height: number("height", SIZE), batch_size: 1 } };
   graph.sampler = { class_type: "KSampler", inputs: {
