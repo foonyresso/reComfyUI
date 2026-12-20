@@ -11,7 +11,7 @@ export function takeLoraTags(text) {
   return { text: clean, loras: found };
 }
 
-const base = n => n.replace(/\\/g, "/").split("/").pop().replace(/\.[a-z0-9]+$/i, "").toLowerCase();
+const base = n => n.replace(/\\/g, "/").split("/").pop().replace(/\.(safetensors|sft|ckpt|pt|pth|bin)$/i, "").toLowerCase();
 
 // Finds the file ComfyUI lists for a tag name: exact, then by file name without folder and extension.
 export function matchLora(name, files) {
@@ -26,6 +26,7 @@ export function mergeLoras(fromSet, fromTags, files) {
   for (const tag of fromTags) {
     const file = matchLora(tag.name, files);
     if (file) result.set(file, { name: file, weight: tag.weight });
+    else console.warn(`reComfyUI: LoRA "${tag.name}" from the prompt is not in ComfyUI's list`);
   }
   return [...result.values()];
 }
