@@ -23,9 +23,10 @@ export function scan(rect, ms = 1200) {
   ctx.textBaseline = "top";
   const { width, height } = rect;
   // Each column: where it starts, how fast it falls, how long its tail is, and its own letters.
-  const columns = Array.from({ length: Math.ceil(width / CELL) }, () => {
-    const tail = 8 + Math.floor(Math.random() * 12);
-    return { offset: Math.random() * (height + tail * CELL), speed: 140 + Math.random() * 220, tail,
+  // Two streams in every column, so the code is dense.
+  const columns = Array.from({ length: Math.ceil(width / CELL) * 2 }, (_, i) => {
+    const tail = 12 + Math.floor(Math.random() * 16);
+    return { x: (i >> 1) * CELL, offset: Math.random() * (height + tail * CELL), speed: 180 + Math.random() * 260, tail,
       letters: Array.from({ length: tail }, glyph) };
   });
   const started = performance.now();
@@ -39,9 +40,9 @@ export function scan(rect, ms = 1200) {
 
     // Behind the line: a blue glow that is strongest at the line and fades upwards, thin dark lines across it.
     const glow = ctx.createLinearGradient(0, 0, 0, line);
-    glow.addColorStop(0, "rgb(30 90 255 / .10)");
-    glow.addColorStop(.75, "rgb(60 150 255 / .28)");
-    glow.addColorStop(1, "rgb(130 230 255 / .6)");
+    glow.addColorStop(0, "rgb(10 40 140 / .30)");
+    glow.addColorStop(.75, "rgb(30 100 220 / .45)");
+    glow.addColorStop(1, "rgb(130 230 255 / .7)");
     ctx.fillStyle = glow;
     ctx.fillRect(0, 0, width, line);
     ctx.fillStyle = "rgb(0 8 40 / .38)";
@@ -52,17 +53,25 @@ export function scan(rect, ms = 1200) {
       lastShuffle = now;
       for (const column of columns) column.letters[Math.floor(Math.random() * column.tail)] = glyph();
     }
-    columns.forEach((column, c) => {
+    // The code runs only over what the line has already read.
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, width, line);
+    ctx.clip();
+    ctx.shadowColor = "rgb(0 40 25 / .9)"; // a dark halo, so the code reads on a light picture too
+    ctx.shadowBlur = 4;
+    for (const column of columns) {
       const cycle = height + column.tail * CELL;
       const head = (column.offset + spent / 1000 * column.speed) % cycle;
       for (let k = 0; k < column.tail; k++) {
         const y = head - k * CELL;
         if (y < -CELL || y > height) continue;
-        if (k === 0) ctx.fillStyle = "rgb(225 255 235 / .95)";
-        else ctx.fillStyle = `rgb(60 255 140 / ${(0.75 * (1 - k / column.tail) ** 1.6).toFixed(3)})`;
-        ctx.fillText(column.letters[k], c * CELL, y);
+        if (k === 0) ctx.fillStyle = "rgb(235 255 240)";
+        else ctx.fillStyle = `rgb(70 255 150 / ${(1 - k / column.tail) ** 1.1})`;
+        ctx.fillText(column.letters[k], column.x, y);
       }
-    });
+    }
+    ctx.restore();
 
     // The line itself: thin and bright.
     ctx.shadowColor = "rgb(140 235 255)";
