@@ -3,11 +3,11 @@ import { expand, loadWildcards } from "./dynamic.js";
 import { positivePrompt, prefs } from "./prompt/editor.js";
 import { settings } from "./options.js";
 import * as progress from "./progress.js";
+import { status, startTimer, resumeTimer, stopTimer, clearTimer } from "./status.js";
 import { t } from "./lang/index.js";
 
 const $ = id => document.getElementById(id);
-const [form, editors, go, statusLine, image, empty] =
-  ["form", "editors", "go", "status", "image", "empty"].map($);
+const [form, editors, go, image, empty] = ["form", "editors", "go", "image", "empty"].map($);
 const boxes = () => [...editors.querySelectorAll("textarea")];
 
 // Kept for this tab, so a live reload in the middle of a generation loses nothing.
@@ -17,11 +17,6 @@ let job = sessionStorage.recomfyJob || null;
 let sending = false;
 let stopAsked = false;
 let previewUrl = null;
-
-function status(text = "", isError = false) {
-  statusLine.textContent = text;
-  statusLine.classList.toggle("error", isError);
-}
 
 function refreshButton() {
   const busy = sending || job;
@@ -67,6 +62,7 @@ function showLast() {
 }
 
 function fail(text) {
+  clearTimer();
   setJob(null);
   showLast();
   status(text, true);
@@ -84,6 +80,7 @@ async function start() {
   document.activeElement?.blur();
   refreshButton();
   status(t("Готую модель…"));
+  startTimer();
   try {
     const own = { ...settings() }; // a copy: the seed and negative filled in below must not become settings
     sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
@@ -123,6 +120,19 @@ async function stop() {
   check();
 }
 
+// ComfyUI's own start and end times leave out the wait in the queue. The server also writes the time into the file.
+async function finishTimer(id, messages) {
+  const at = name => messages.find(m => m[0] === name)?.[1]?.timestamp;
+  const seconds = (at("execution_success") - at("execution_start")) / 1000;
+  stopTimer(Number.isFinite(seconds) ? seconds : undefined);
+  try {
+    const response = await fetch("/recomfy/api/time", { method: "POST",
+      headers: { "Content-Type": "application/json", "X-reComfyUI": "1" }, body: JSON.stringify({ id }) });
+    // A repeated run gives the old picture back at once; its own time is the true one.
+    if (response.ok && !job && !sending) stopTimer((await response.json()).seconds);
+  } catch { /* the time is already on the screen */ }
+}
+
 // The history is the source of truth; websocket messages only make the page feel faster.
 let checking = false;
 async function check() {
@@ -142,13 +152,14 @@ async function check() {
         localStorage.recomfyLast = `/view?${new URLSearchParams({ filename: file.filename, subfolder: file.subfolder, type: file.type })}`;
         setJob(null);
         showLast();
-        status();
+        status(t("Готово"));
+        finishTimer(id, messages);
       } else if (error) fail(t("Помилка: {0}", error[1].exception_message));
-      else { setJob(null); showLast(); status(t("Зупинено")); }
+      else { clearTimer(); setJob(null); showLast(); status(t("Зупинено")); }
       return;
     }
     const waiting = [...queue.queue_running, ...queue.queue_pending].some(item => item[1] === id);
-    if (!waiting) { setJob(null); showLast(); status(t(stopAsked ? "Зупинено" : "Завдання зникло. Спробуй ще раз."), !stopAsked); }
+    if (!waiting) { clearTimer(); setJob(null); showLast(); status(t(stopAsked ? "Зупинено" : "Завдання зникло. Спробуй ще раз."), !stopAsked); }
     else if (!stopAsked && queue.queue_pending.some(item => item[1] === id)) status(t("Чекаю на чергу…"));
   } catch {
     status(t("ComfyUI не відповідає. Чекаю…"), true);
@@ -210,6 +221,9 @@ image.addEventListener("error", () => {
 fit();
 showLast();
 refreshButton();
-if (job) status(t("Малюю…"));
+if (job) {
+  status(t("Малюю…"));
+  resumeTimer();
+}
 connect();
 setInterval(check, 2000);

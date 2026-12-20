@@ -50,7 +50,9 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `comfy/button.js` | The reComfy button in the left sidebar of ComfyUI's own interface: opens the window, or the page in a tab |
 | `web/index.html` | The page |
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
-| `web/css/controls.css` | The toolbar, the left menus, the switches and the buttons of the prompt box |
+| `web/css/controls.css` | The left menus, the gear, the switches and the buttons of the prompt box |
+| `web/js/tabs.js`, `web/css/tabs.css` | The row of sections above the image and the empty page of the unbuilt ones. `#generation` in `index.html` holds everything of the first tab; any button with `data-view` opens a section |
+| `web/js/toolbar.js`, `web/css/toolbar.css` | The vertical editing toolbar, `--gap` to the right of the image |
 | `web/js/settings/`, `web/css/settings/` | The settings window in the middle of the screen: `window.js` (frame and tabs), then one module per tab: `general.js` (autostart; the other switches are `data-key` fields), `interface.js` (language, theme, panels, accent), `lists.js` (which samplers and schedulers are offered), `files.js` (files on the disk with delete, downloads, log) |
 | `web/js/downloads/`, `web/css/notice.css` | `store.js` (asks ComfyUI what is downloaded), `parts.js`, `notice.js` (the card at the right when a needed file is missing) |
 | `updates/`, `pyproject.toml` | Python side of updating: reads the version from `pyproject.toml` (the one place to bump it), compares with `main` on GitHub, installs with `git fetch` + fast-forward (git checkout) or the repository archive (copy without git; files not in the archive, like the user's tag files, stay). Routes `/recomfy/api/update` |
@@ -59,11 +61,13 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `downloads/` | Python side of downloads: `catalog.json` (address, size, SHA-256, source and licence of every file that can be got) and the routes. Only catalog addresses are fetched; the log is `reComfyUI/downloads.json` in ComfyUI's user folder |
 | `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
 | `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |
+| `web/js/status.js`, `web/css/status.css` | The line under the image: state in the middle, generation time in the right corner |
+| `metadata/` | Writes our own text chunk into a finished PNG: `recomfy_time` (seconds, from ComfyUI's history) |
 | `web/css/go.css` | The Create/Stop button |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
-| `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
+| `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the zoom buttons |
 | `web/js/menus.js` | Left menus (hover peeks, click pins), the logo's restart |
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
@@ -72,7 +76,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The files are not in git: downloaded from the settings or put there by hand. `__init__.py` lists and serves them |
 | `web/js/prompt/collapse.js`, `web/css/collapse.css` | The prompt box folds to two lines and a fading third (height only) at the start, on Create and on a click elsewhere, and opens on a click in it |
 | `web/js/progress.js`, `web/css/progress.css` | Progress: light running along the edge of the prompt box |
-| `web/js/info/` | Image info. `parse.js` + `exif.js` (JPEG, WebP; reads our own `recomfy` PNG chunk, ComfyUI's `prompt` graph, A1111 `parameters`; pure), `panel.js` (the card), `scan.js` (matrix code effect), `overlay.js` (the ⓘ button: scan, then the card on the picture), `view.js` (the PNG Info screen: `openPngInfo()` / `closePngInfo()`), `entry.js` (temporary "PNG Info" button until the tab bar exists), `input.js` (Ctrl/Cmd+V and drag-drop; the open screen sets the target), `generation.js` (target for Generation: picture replaces the image, text goes to the prompt), `send.js` ("send to generator"), `clipboard.js`. Styles in `web/css/info/` |
+| `web/js/info/` | Image info. `parse.js` + `exif.js` (JPEG, WebP; reads our own `recomfy` PNG chunk, ComfyUI's `prompt` graph, A1111 `parameters`; pure), `panel.js` (the card), `scan.js` (matrix code effect), `overlay.js` (the ⓘ button: scan, then the card on the picture), `view.js` (the PNG Info screen: `openPngInfo()` / `closePngInfo()`), `input.js` (Ctrl/Cmd+V and drag-drop; the open screen sets the target), `generation.js` (target for Generation: picture replaces the image, text goes to the prompt), `send.js` ("send to generator"), `clipboard.js`. Styles in `web/css/info/` |
 | `web/js/live.js` | Live refresh |
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
@@ -139,7 +143,7 @@ theme, panels, accent; samplers and schedulers; files), downloads of tag files a
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
 user folder) or ComfyUI is started with `--disable-auto-launch`.
 
-Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
+Layout only, not wired yet: the sections Tagger, Models, Model Merger, 3D, Video, History and Gallery; the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
 Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate picture button beside the box (`web/img/icons/`; the other buttons are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;

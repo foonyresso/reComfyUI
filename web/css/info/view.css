@@ -1,13 +1,9 @@
 /* The PNG Info screen: below the top bar, the drop zone on the left and the card on the right. */
 #pnginfo {
   position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4;
-  display: grid; grid-template: auto minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 440px); gap: var(--gap);
+  display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) minmax(320px, 440px); gap: var(--gap);
   padding: 0 var(--gap) var(--gap); background: var(--bg);
 }
-#pnginfo > header { grid-column: 1 / -1; display: flex; align-items: center; justify-content: space-between; }
-#pnginfo h2 { margin: 0; font-size: 15px; }
-#pnginfo [data-close] { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
-#pnginfo [data-close]:hover { background: var(--hover); }
 #pnginfo .zone {
   position: relative; display: grid; place-items: center; min-height: 0; overflow: hidden; cursor: pointer;
   border: 2px dashed var(--line); border-radius: 12px; transition: border-color .15s, background .15s;
@@ -23,4 +19,4 @@
 #pnginfo .hint { margin: 0; color: var(--muted); }
 #pnginfo .hint.error { color: var(--error); }
 body.dropping #stage { outline: 2px dashed var(--accent); outline-offset: -6px; }
-@media (max-width: 800px) { #pnginfo { grid-template: auto minmax(0, 1fr) minmax(0, 1fr) / 1fr; } }
+@media (max-width: 800px) { #pnginfo { grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr; } }

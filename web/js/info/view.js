@@ -1,5 +1,5 @@
 // The PNG Info screen: a drop zone with the picture, and the card with its record beside it.
-// A tab bar can mount it with openPngInfo() / closePngInfo(); until then entry.js has a button.
+// The tab bar mounts it with openPngInfo() / closePngInfo().
 import { readMeta } from "./parse.js";
 import { createPanel } from "./panel.js";
 import { setTarget } from "./input.js";
@@ -25,7 +25,7 @@ async function load(blob) {
   side.replaceChildren(Object.assign(document.createElement("p"), { className: "hint", textContent: t("Читаю…") }));
   const meta = await readMeta(await blob.arrayBuffer()).catch(() => null);
   if (mine !== token) return;
-  side.replaceChildren(createPanel(meta, { onSend: data => { sendToGenerator(data); closePngInfo(); } }));
+  side.replaceChildren(createPanel(meta, { onSend: data => { sendToGenerator(data); dispatchEvent(new CustomEvent("recomfy:view", { detail: "generate" })); } }));
 }
 
 const target = {
@@ -47,5 +47,3 @@ export function closePngInfo() {
 
 zone.addEventListener("click", () => picker.click());
 picker.addEventListener("change", () => { if (picker.files[0]) load(picker.files[0]); picker.value = ""; });
-layer.querySelector("[data-close]").addEventListener("click", closePngInfo);
-addEventListener("keydown", event => { if (event.code === "Escape" && !layer.hidden) closePngInfo(); });
