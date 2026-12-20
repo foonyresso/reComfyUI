@@ -50,6 +50,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions) |
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
+| `nodes/save.py` | The node that saves the image: WebP (default, quality 80), JPEG or PNG, with the A1111 text in EXIF (PNG: `parameters` chunk). Chosen in the settings window. Needs a ComfyUI restart; until then `workflow.js` falls back to `SaveImage` (PNG) |
 | `web/js/live.js` | Live refresh |
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
@@ -64,7 +65,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 - The page talks to ComfyUI directly: `POST /prompt` to start, `/ws` for progress and previews,
   `/history/<id>` for the result, `/queue` and `/interrupt` to stop. `/history` is the source of truth;
   the websocket only makes the page feel faster.
-- Results are saved by ComfyUI's `SaveImage` in its output folder, under `reComfyUI/`.
+- Results are saved by our `ReComfySave` node (`nodes/save.py`) in ComfyUI's output folder, under `reComfyUI/`.
 - Live refresh: the page asks for the file times in `web/`. Changed CSS is swapped in place, anything else
   reloads the page. A running generation (`sessionStorage`) survives it.
   New features must survive a reload, an app restart and a reboot: keep what the user would miss in a

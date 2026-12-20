@@ -40,6 +40,16 @@ async function findModel() {
   throw new Error("Не знайшов моделі, з якою вмію працювати. Поклади модель у папку ComfyUI.");
 }
 
+// Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
+// it does not know the node yet, and then the plain PNG saving is used.
+async function saveNode(own) {
+  const prefix = "reComfyUI/img", images = ["decode", 0];
+  if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: prefix } };
+  const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 80)));
+  return { class_type: "ReComfySave", inputs: { images, filename_prefix: prefix,
+    format: own.format || "webp", quality, metadata: own.metadata ?? true } };
+}
+
 // `own` holds what the user typed in the base settings. An empty field keeps the model's own value.
 export async function buildWorkflow(prompt, own = {}) {
   const m = await findModel();
@@ -64,6 +74,6 @@ export async function buildWorkflow(prompt, own = {}) {
     seed: number("seed", Math.floor(Math.random() * 2 ** 48)), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
     sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
   graph.decode = { class_type: "VAEDecode", inputs: { samples: ["sampler", 0], vae } };
-  graph.save = { class_type: "SaveImage", inputs: { images: ["decode", 0], filename_prefix: "reComfyUI/img" } };
+  graph.save = await saveNode(own);
   return graph;
 }
