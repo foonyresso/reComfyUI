@@ -8,6 +8,13 @@ permissions:
   contents: read
 
 jobs:
+  paths:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - run: python3 tests/check_paths.py
+
   window:
     strategy:
       fail-fast: false

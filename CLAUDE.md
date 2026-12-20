@@ -1,0 +1,81 @@
+# reComfyUI
+
+A ComfyUI extension that gives people a comfortable, clear interface instead of the node graph.
+It uses ComfyUI's own backend and changes nothing in ComfyUI itself. It is meant for many users on
+Windows, macOS and Linux, and it is planned to grow large, with many separate features.
+
+Read this file first. Why things are the way they are: [docs/decisions.md](docs/decisions.md).
+
+## Hard rules
+
+1. **Never write a path that exists only on somebody's computer.** Every user has ComfyUI in a different
+   place. No drive letters, home folders or user names, in code, docs or tests. Allowed:
+   - ComfyUI's own folders through its API. In Python: `folder_paths` (`get_filename_list("loras")`,
+     `get_full_path`, `get_input_directory`, `get_output_directory`, `get_user_directory`). It also covers
+     model folders the user added in `extra_model_paths.yaml`, so never assume `ComfyUI/models`.
+     In the page: the lists in `/object_info/<node>`, `/view`, `/upload/image`.
+   - The extension's own folder, found from the file itself (`os.path.dirname(os.path.abspath(__file__))`,
+     `__dirname`). Do not assume the folder is called `reComfyUI`.
+   - `tests/check_paths.py` fails the GitHub check when a direct path gets in.
+2. **Do not assume the user's models.** Take what ComfyUI lists, and say clearly when nothing fits.
+3. **The interface stays an ordinary web page.** It must work in a browser; the desktop window is only a shell.
+4. **Shortcuts work with Cmd on macOS and Ctrl elsewhere**, and use `event.code`, not `event.key`:
+   with a Ukrainian or other non-Latin layout `event.key` is a different letter.
+5. **Keep these docs true.** A change that adds, moves or removes something updates this file in the same commit.
+
+## Where things are
+
+| Path | What it does |
+| --- | --- |
+| `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window |
+| `web/index.html`, `web/style.css` | The page and its look; colours are variables at the top of the CSS |
+| `web/app.js` | Prompt, Create/Stop, progress, showing the image |
+| `web/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
+| `web/live.js` | Live refresh |
+| `web/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
+| `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
+| `desktop/app/` | The Electron window: `main.js`, and `waiting.html` shown until ComfyUI answers |
+| `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
+| `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
+
+## How it works
+
+- The page talks to ComfyUI directly: `POST /prompt` to start, `/ws` for progress and previews,
+  `/history/<id>` for the result, `/queue` and `/interrupt` to stop. `/history` is the source of truth;
+  the websocket only makes the page feel faster.
+- Results are saved by ComfyUI's `SaveImage` in its output folder, under `reComfyUI/`.
+- Live refresh: the page asks for the file times in `web/`. Changed CSS is swapped in place, anything else
+  reloads the page. The prompt (`localStorage`) and a running generation (`sessionStorage`) survive it.
+  New features must survive a reload too.
+- So put as much as possible in `web/`. Only `__init__.py` needs a ComfyUI restart.
+
+## Run and test
+
+Page: `http://127.0.0.1:8188/recomfy/` (or the port ComfyUI uses). Window: `reComfyUI.bat` or `reComfyUI.sh`,
+with `--comfy-url=http://127.0.0.1:<port>` for another port.
+
+To test without disturbing a running ComfyUI, start a second one from the ComfyUI folder:
+
+    python main.py --port 8190 --disable-all-custom-nodes --whitelist-custom-nodes <this folder's name> --output-directory <temp> --input-directory <temp> --user-directory <temp> --temp-directory <temp> --database-url sqlite:///:memory:
+
+- `python tests/check_paths.py`: direct paths. Instant.
+- `python tests/check.py`: the window, with real key presses. It takes over the keyboard for a few seconds,
+  so on somebody's computer leave it to GitHub, which runs it on every push.
+- GitHub uses a stub instead of ComfyUI. Generation is tested by hand with a real one.
+
+## Conventions
+
+- Text the user sees is Ukrainian for now; code, comments, docs and commits are English.
+- Plain JavaScript modules and Python's standard library: no build step, nothing for the user to install.
+- Work goes to the `dev` branch. `main` waits for the first version that is good enough for other people.
+
+## State
+
+Works: image with a prompt line, Create/Stop, live preview and progress, automatic model choice, 1024×1024,
+live refresh, desktop window.
+
+Not built: any settings (model, size, LoRA), shortcuts (the keys reach the page, nothing uses them yet;
+Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
+
+Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows
+the real port. Nobody has tried the window by hand on a Mac or on Linux.
