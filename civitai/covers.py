@@ -72,12 +72,22 @@ async def fetch_cover(session, kind, name, replace):
         # The picture comes from Civitai's image server: the user's key is not sent there.
         async with session.get(address, timeout=aiohttp.ClientTimeout(total=90)) as response:
             response.raise_for_status()
-            data = await response.content.read(MAX_BYTES + 1)
+            # read() of a stream returns only what has arrived so far, so read to the end in chunks
+            data = bytearray()
+            async for chunk in response.content.iter_chunked(1 << 16):
+                data += chunk
+                if len(data) > MAX_BYTES:
+                    return "nopicture"
+            data = bytes(data)
+            if response.content_length is not None and len(data) != response.content_length:
+                return "network"
     except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
         return "network"
     kind_of = image_type(data)
     if len(data) > MAX_BYTES or kind_of not in EXTENSIONS:
         return "nopicture"
+    if not opens_whole(data):
+        return "network"
     existing = preview_of(path)
     if existing:
         if not replace:
@@ -95,6 +105,20 @@ async def fetch_cover(session, kind, name, replace):
     except OSError:
         return "disk"
     return "saved"
+
+
+def opens_whole(data):
+    """A cut-off picture must never be saved as a cover. Without Pillow only the size check above protects."""
+    try:
+        from PIL import Image
+        import io
+        with Image.open(io.BytesIO(data)) as picture:
+            picture.load()
+    except ImportError:
+        return True
+    except Exception:
+        return False
+    return True
 
 
 async def work(mode):
