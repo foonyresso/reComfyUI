@@ -34,7 +34,8 @@ function nearest(ratio, long) {
   return long;
 }
 
-const portrait = () => read(hField) > read(wField);
+// Portrait is the default: a square or an empty field counts as portrait.
+const portrait = () => read(hField) >= read(wField);
 function apply(ratio, long) {
   const short = fit(ratio, long) ?? loose(ratio, long);
   portrait() ? write(short, long) : write(long, short);
@@ -47,6 +48,13 @@ const longSide = () => Math.max(read(wField), read(hField));
 
 function mark() {
   const ratio = activeRatio(), long = longSide();
+  const up = portrait();
+  ratioBox.dataset.orient = up ? "portrait" : "landscape";
+  for (const button of ratioBox.children) {
+    const [a, b] = button.dataset.ratio.split(":");
+    button.lastChild.textContent = up ? `${b}:${a}` : `${a}:${b}`;
+    button.firstChild.style.aspectRatio = up ? `${b} / ${a}` : `${a} / ${b}`;
+  }
   for (const button of ratioBox.children) button.setAttribute("aria-pressed", ratio && button.dataset.ratio === ratio.join(":"));
   for (const button of longBox.children) button.setAttribute("aria-pressed", Number(button.dataset.long) === long);
 }
@@ -55,8 +63,7 @@ for (const ratio of RATIOS) {
   const button = document.createElement("button");
   button.type = "button";
   const shape = document.createElement("i"); // a rectangle of this shape
-  shape.style.aspectRatio = ratio.join(" / ");
-  button.append(shape, ratio.join(":"));
+  button.append(shape, document.createElement("span"));
   button.dataset.ratio = ratio.join(":");
   button.title = t("Пропорції. Ще раз — більший розмір з тими ж пропорціями");
   button.addEventListener("click", () => {
