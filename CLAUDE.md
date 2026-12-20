@@ -5,6 +5,7 @@ It uses ComfyUI's own backend and changes nothing in ComfyUI itself. It is meant
 Windows, macOS and Linux, and it is planned to grow large, with many separate features.
 
 Read this file first. Why things are the way they are: [docs/decisions.md](docs/decisions.md).
+The look and the user's design sheets: [docs/design.md](docs/design.md).
 
 ## Hard rules
 
@@ -21,20 +22,30 @@ Read this file first. Why things are the way they are: [docs/decisions.md](docs/
 3. **The interface stays an ordinary web page.** It must work in a browser; the desktop window is only a shell.
 4. **Shortcuts work with Cmd on macOS and Ctrl elsewhere**, and use `event.code`, not `event.key`:
    with a Ukrainian or other non-Latin layout `event.key` is a different letter.
-5. **Keep these docs true.** A change that adds, moves or removes something updates this file in the same commit.
+5. **Keep the folders tidy.** The user asked for this in particular.
+   - The top folder holds only what ComfyUI, GitHub or the user needs to find there.
+   - A new file goes into the folder for its kind (table below). A feature that needs several files gets its own
+     folder with a clear name, such as `web/js/<feature>/`. No folder for a single file "for the future".
+   - No temporary files, test results, copies or old versions, here or anywhere in ComfyUI. Tests write to the
+     system's temporary folder. Only `desktop/runtime/` and `__pycache__/` may appear by themselves.
+   - Delete what is no longer used in the same commit.
+6. **Keep these docs true.** A change that adds, moves or removes something updates this file in the same commit.
 
 ## Where things are
 
 | Path | What it does |
 | --- | --- |
 | `__init__.py` | ComfyUI loads it. Serves `web/` at `/recomfy/`, lists file times for live refresh, opens the window |
-| `web/index.html`, `web/style.css` | The page and its look; colours are variables at the top of the CSS |
-| `web/app.js` | Prompt, Create/Stop, progress, showing the image |
-| `web/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
-| `web/live.js` | Live refresh |
-| `web/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
+| `web/index.html` | The page |
+| `web/css/base.css` | Colours (variables at the top) and layout |
+| `web/css/loader.css` | Ring, progress bar, sparks; also used by the window's waiting screen |
+| `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
+| `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
+| `web/js/live.js` | Live refresh |
+| `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
+| `web/img/` | Logo and icon, SVG |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
-| `desktop/app/` | The Electron window: `main.js`, and `waiting.html` shown until ComfyUI answers |
+| `desktop/app/` | The Electron window: `main.js`, its icon, and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
 | `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
 

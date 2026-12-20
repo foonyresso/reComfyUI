@@ -12,6 +12,8 @@ Menu.setApplicationMenu(process.platform === "darwin"
   ? Menu.buildFromTemplate([{ role: "appMenu" }, { role: "editMenu" }])
   : null);
 
+const icon = path.join(__dirname, "icon.png");
+
 function isOurs(url) {
   try { return new URL(url).origin === server.origin; } catch { return false; }
 }
@@ -39,7 +41,7 @@ async function isReady() {
 
 async function open() {
   const window = new BrowserWindow({ width: 1280, height: 900, minWidth: 360, minHeight: 400,
-    backgroundColor: "#16171a", title: "reComfyUI" });
+    backgroundColor: "#1b212b", title: "reComfyUI", icon });
   if (!await isReady()) {
     await window.loadFile(path.join(__dirname, "waiting.html"));
     while (!window.isDestroyed() && !await isReady()) await new Promise(r => setTimeout(r, 1000));
@@ -55,5 +57,8 @@ if (app.requestSingleInstanceLock()) {
     window.focus();
   });
   app.on("window-all-closed", () => app.quit());
-  app.whenReady().then(open);
+  app.whenReady().then(() => {
+    app.dock?.setIcon(icon); // macOS takes the icon from the dock, not from the window
+    return open();
+  });
 } else app.quit();

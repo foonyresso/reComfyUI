@@ -4,25 +4,39 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>reComfyUI</title>
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="img/icon.svg">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/loader.css">
 </head>
 <body>
-  <button id="window" type="button" hidden>Відкрити у вікні</button>
+  <header>
+    <h1><img src="img/mark.svg" alt=""><span><b>re</b>ComfyUI</span></h1>
+    <button id="window" type="button" hidden>Відкрити у вікні</button>
+  </header>
   <main id="stage">
-    <p id="empty">Напиши внизу, що намалювати</p>
+    <div id="empty"><img src="img/mark.svg" alt=""><p>Напиши внизу, що намалювати</p></div>
     <a id="full" target="_blank" title="Відкрити в повному розмірі" hidden><img id="image" alt="Згенерована картинка"></a>
+    <div id="loader" class="ring" aria-hidden="true">
+      <svg viewBox="0 0 100 100">
+        <linearGradient id="ring" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#7fe6ee"/><stop offset=".5" stop-color="#ffb7a4"/><stop offset="1" stop-color="#b583f2"/></linearGradient>
+        <circle class="track" cx="50" cy="50" r="44"/>
+        <circle class="arc" cx="50" cy="50" r="44" pathLength="100" stroke="url(#ring)"/>
+        <circle class="head" cx="50" cy="50" r="44" pathLength="100"/>
+      </svg>
+      <img src="img/mark.svg" alt="">
+    </div>
+    <div id="sparks" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
   </main>
   <footer>
     <p id="status" role="status"></p>
+    <div id="progress" aria-hidden="true"><div></div></div>
     <form id="form">
       <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus></textarea>
       <button id="go">Створити</button>
-      <div id="bar"></div>
     </form>
   </footer>
-  <script type="module" src="app.js"></script>
-  <script type="module" src="desktop.js"></script>
-  <script type="module" src="live.js"></script>
+  <script type="module" src="js/app.js"></script>
+  <script type="module" src="js/desktop.js"></script>
+  <script type="module" src="js/live.js"></script>
 </body>
 </html>

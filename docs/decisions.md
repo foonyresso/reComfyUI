@@ -7,7 +7,7 @@ The point is to never see the node graph. The page lives at `/recomfy/` and is n
 `WEB_DIRECTORY`, because ComfyUI would then load our scripts into its own interface.
 
 ## The workflow is built in the page
-`web/workflow.js` rather than Python, so that changes show without restarting ComfyUI.
+`web/js/workflow.js` rather than Python, so that changes show without restarting ComfyUI.
 
 ## Electron for the window
 A browser keeps Ctrl/Cmd+T, W and N for itself, and the interface needs them. pywebview is lighter, but uses a

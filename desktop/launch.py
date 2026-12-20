@@ -73,6 +73,9 @@ def install():
         unpack(archive, unpacked)
         if not os.path.isdir(folder):
             os.replace(unpacked, folder)
+        for old in os.listdir(RUNTIME):  # earlier Electron versions, about 350 MB each
+            if old.endswith("-" + name) and old != os.path.basename(folder):
+                shutil.rmtree(os.path.join(RUNTIME, old), ignore_errors=True)
     finally:
         shutil.rmtree(work, ignore_errors=True)
     return program

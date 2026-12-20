@@ -29,7 +29,7 @@ const server = http.createServer((request, response) => {
   if (url === "/recomfy/api/files") return response.end("{}");
   const file = path.join(WEB, url.replace(/^\/recomfy\//, "") || "index.html");
   if (!url.startsWith("/recomfy/") || !fs.existsSync(file)) return response.writeHead(404).end();
-  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css" }[path.extname(file)];
+  const type = { ".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".svg": "image/svg+xml" }[path.extname(file)];
   response.writeHead(200, { "Content-Type": type }).end(fs.readFileSync(file));
 });
 
@@ -86,7 +86,7 @@ async function run(window) {
   press("v");
   report("paste into the prompt", await until(() => js(`document.getElementById("prompt").value==="paste works"`), 5));
   report("no browser button inside the window", await js(`document.getElementById("window").hidden`));
-  fs.writeFileSync(path.join(__dirname, "window.png"), (await page.capturePage()).toPNG());
+  if (process.env.WINDOW_SHOT) fs.writeFileSync(process.env.WINDOW_SHOT, (await page.capturePage()).toPNG());
 }
 
 app.setPath("userData", fs.mkdtempSync(path.join(app.getPath("temp"), "recomfy-check-")));

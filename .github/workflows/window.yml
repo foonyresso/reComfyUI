@@ -21,6 +21,8 @@ jobs:
       matrix:
         os: [macos-latest, macos-15-intel, windows-latest, ubuntu-latest]
     runs-on: ${{ matrix.os }}
+    env:
+      WINDOW_SHOT: window.png
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v5
@@ -46,5 +48,5 @@ jobs:
         if: always()
         with:
           name: window-${{ matrix.os }}
-          path: tests/window.png
+          path: window.png
           if-no-files-found: ignore

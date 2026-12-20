@@ -14,10 +14,13 @@ for name in filter(None, listed.split("\0")):
     path = os.path.join(ROOT, name)
     if os.path.samefile(path, __file__):
         continue
-    with open(path, encoding="utf-8", errors="ignore") as f:
-        for number, line in enumerate(f, 1):
-            if DIRECT.search(line):
-                bad = True
-                print(f"{name}:{number}: {line.strip()[:160]}")
+    with open(path, "rb") as f:
+        data = f.read()
+    if b"\0" in data:  # a picture or another binary file
+        continue
+    for number, line in enumerate(data.decode("utf-8", "replace").splitlines(), 1):
+        if DIRECT.search(line):
+            bad = True
+            print(f"{name}:{number}: {line.strip()[:160]}")
 print("Direct paths found, use folder_paths or the extension's own folder." if bad else "No direct paths.")
 sys.exit(bad)
