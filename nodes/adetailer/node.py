@@ -105,11 +105,6 @@ def crop_region(mask, padding, target_w, target_h):
     return x1, y1, x2, y2
 
 
-def first_step(steps, denoise):
-    """A1111 runs only the last `steps * denoise` steps (plus one). ComfyUI's own denoise would run all of them."""
-    return max(0, steps - int(min(denoise, 0.999) * steps) - 1)
-
-
 def resize(pixels, w, h):
     """(1, H, W, C) to (1, h, w, C)."""
     return F.interpolate(pixels.movedim(-1, 1), size=(h, w), mode="bicubic", align_corners=False, antialias=True).movedim(1, -1).clamp(0, 1)
@@ -196,7 +191,7 @@ class ReComfyDetailer:
         latent = nodes.VAEEncode().encode(vae, part)[0]
         latent["noise_mask"] = part_mask
         latent = nodes.common_ksampler(model, seed, steps, cfg, sampler_name, scheduler, positive, negative, latent,
-                                       start_step=first_step(steps, denoise))[0]
+                                       denoise=denoise)[0]
         latent.pop("noise_mask", None)
         done = nodes.VAEDecode().decode(vae, latent)[0][:1].to(picture.device, picture.dtype)
         done = resize(done, x2 - x1, y2 - y1)

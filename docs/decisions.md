@@ -59,6 +59,7 @@ modules and refuses anything else (safer than a plain `torch.load`), and gives t
 ultralytics. The models are the Bingsu/adetailer files (Apache-2.0), fetched through the catalog into
 `models/ultralytics`, where ADetailer-style tools keep them; nothing is read from other programs' folders.
 
-A pass runs only the last `steps * denoise` steps plus one, as A1111 and Forge do (11 steps at denoise 0.25 are 3).
-ComfyUI's own `denoise` runs all 11 over the same noise range, which made a pass about 6 s slower on an RTX 3080.
+A pass runs exactly the steps that are set; denoise only says how strong the change is (ComfyUI's own `denoise`).
+A1111 and Forge run `steps * denoise` steps plus one (11 at 0.25 are 3), so their pass is faster. The user was shown
+the difference and chose this on purpose: do not "fix" it. Fewer steps for speed: the pass's own steps field.
 
