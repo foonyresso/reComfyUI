@@ -10,16 +10,17 @@
 }
 #models .set h2 { margin: 0; font-size: 15px; }
 #models .set h3 { margin: 6px 0 0; color: var(--muted); font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
-#models .set label { display: flex; flex-direction: column; gap: 4px; color: var(--muted); font-size: 12px; }
-#models .set select, #models .set input {
-  width: 100%; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px;
-}
+#models .set section { display: flex; flex-direction: column; gap: 6px; }
+#models .set ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
 #models .set .note { margin: 0; color: var(--muted); font-size: 12px; }
-#models .loras { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; }
-#models .loras li { display: grid; grid-template-columns: minmax(0, 1fr) 62px 24px; align-items: center; gap: 6px; font-size: 13px; }
-#models .loras li.none { display: block; color: var(--muted); font-size: 12px; }
-#models .loras span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-#models .loras button { border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
-#models .loras button:hover { background: var(--hover); color: var(--error); }
+#models .set .none { padding: 8px 10px; border: 1px dashed var(--line); border-radius: 10px; color: var(--muted); font-size: 12px; }
+#models .layer { display: flex; align-items: center; gap: 4px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); }
+#models .layer .open { flex: 1; display: flex; align-items: center; gap: 10px; min-width: 0; padding: 0; border: 0; background: none; color: var(--text); font: inherit; font-size: 13px; text-align: left; cursor: pointer; }
+#models .layer .thumb { flex: none; width: 44px; height: 44px; overflow: hidden; border-radius: 7px; background: var(--bg); }
+#models .layer .thumb img { width: 100%; height: 100%; object-fit: cover; }
+#models .layer .name { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+#models .layer input { flex: none; width: 56px; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; }
+#models .layer .remove { flex: none; width: 24px; height: 24px; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 16px; cursor: pointer; }
+#models .layer .remove:hover { background: var(--hover); color: var(--error); }
 #models .library { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
 @media (max-width: 800px) { #models { grid-template: auto minmax(0, 1fr) / 1fr; } #models .set { max-height: 40dvh; } }

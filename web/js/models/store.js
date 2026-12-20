@@ -8,9 +8,11 @@ export const KINDS = [
 let lists = null;
 const infos = new Map();
 
+export function forgetLists() { lists = null; }
 export async function loadLists() {
-  if (!lists) lists = await fetch("api/models").then(r => r.json()).catch(() => ({}));
-  return lists;
+  // A failed answer is not kept, so that the next opening of the tab asks again (the server may have been restarting).
+  if (!lists) lists = await fetch("api/models").then(r => r.ok ? r.json() : null).catch(() => null);
+  return lists ?? {};
 }
 
 // {found: false}, {error: "key" | "network"} or the details. Asks one file at a time, so that hashing does not pile up.
@@ -39,15 +41,22 @@ export function saveSet(set) {
   dispatchEvent(new CustomEvent("recomfy:modelset", { detail: set }));
 }
 
-// Adds a file to the set by its kind; the card's button calls this.
-export function addToSet(kind, name) {
-  const set = activeSet();
-  if (kind === "checkpoints" || kind === "diffusion_models") set.checkpoint = { kind, name };
-  else if (kind === "vae") set.vae = name;
-  else if (kind === "text_encoders") set.textEncoder = name;
-  else if (kind === "loras" && !set.loras.some(l => l.name === name)) set.loras.push({ name, weight: 1 });
-  else return false;
-  saveSet(set);
-  return true;
+const SINGLE = { checkpoints: "checkpoint", diffusion_models: "checkpoint", vae: "vae", text_encoders: "textEncoder" };
+export const canAdd = kind => kind in SINGLE || kind === "loras";
+
+export function inSet(kind, name, set = activeSet()) {
+  if (kind === "loras") return set.loras.some(l => l.name === name);
+  if (kind === "checkpoints" || kind === "diffusion_models") return set.checkpoint?.kind === kind && set.checkpoint.name === name;
+  return set[SINGLE[kind]] === name;
 }
-export const canAdd = kind => ["checkpoints", "diffusion_models", "vae", "text_encoders", "loras"].includes(kind);
+
+// The "+" on a tile and the card's button: adds a file to the set, or takes it out again.
+export function toggleInSet(kind, name) {
+  const set = activeSet();
+  const on = inSet(kind, name, set);
+  if (kind === "loras") set.loras = on ? set.loras.filter(l => l.name !== name) : [...set.loras, { name, weight: 1 }];
+  else if (SINGLE[kind] === "checkpoint") set.checkpoint = on ? null : { kind, name };
+  else set[SINGLE[kind]] = on ? null : name;
+  saveSet(set);
+  return !on;
+}

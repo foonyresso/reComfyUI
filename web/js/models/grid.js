@@ -1,6 +1,6 @@
 // The tiles of the Models tab: a filter by kind, a search, and a tile for each file ComfyUI lists.
 // A tile's picture and title come from Civitai, asked when the tile scrolls into view.
-import { KINDS, loadLists, info, sized } from "./store.js";
+import { KINDS, loadLists, info, sized, canAdd, inSet, toggleInSet } from "./store.js";
 import { keyNotice } from "./key.js";
 import { openCard } from "./card.js";
 import { t } from "../lang/index.js";
@@ -46,8 +46,21 @@ async function fill(tile, name) {
   const first = data.images.find(i => !i.video);
   if (first) {
     const img = el("img", { src: sized(first.url, 450), alt: "", loading: "lazy" });
-    if (first.nsfw >= 4) { tile.classList.add("adult"); tile.append(el("span", { className: "age", textContent: "18+" })); }
-    tile.prepend(img);
+    if (first.nsfw >= 4) { tile.classList.add("adult"); tile.querySelector(".open").append(el("span", { className: "age", textContent: "18+" })); }
+    tile.querySelector(".open").prepend(img);
+  }
+}
+
+// The "+" of each tile shows whether the file is in the active set.
+function marks() {
+  for (const tile of tiles.querySelectorAll(".tile")) {
+    const add = tile.querySelector(".add");
+    if (!add) continue;
+    const on = inSet(kind, tile.dataset.name);
+    tile.classList.toggle("active", on);
+    add.textContent = on ? "✓" : "+";
+    add.title = on ? t("Прибрати з активного набору") : t("Додати до активного набору");
+    add.setAttribute("aria-pressed", on);
   }
 }
 
@@ -58,12 +71,19 @@ function render() {
     for (const entry of entries) if (entry.isIntersecting) { seen.unobserve(entry.target); fill(entry.target, entry.target.dataset.name); }
   }, { root: tiles, rootMargin: "300px" });
   tiles.replaceChildren(...found.map(name => {
-    const tile = el("button", { type: "button", className: "tile", title: name }, el("span", { className: "base" }), el("b", { textContent: baseName(name) }));
+    const open = el("button", { type: "button", className: "open", title: name }, el("span", { className: "base" }), el("b", { textContent: baseName(name) }));
+    const tile = el("div", { className: "tile" }, open);
     tile.dataset.name = name;
-    tile.addEventListener("click", () => openCard(kind, name, blur));
+    open.addEventListener("click", () => openCard(kind, name, blur));
+    if (canAdd(kind)) {
+      const add = el("button", { type: "button", className: "add" });
+      add.addEventListener("click", () => toggleInSet(kind, name));
+      tile.append(add);
+    }
     seen.observe(tile);
     return tile;
   }));
+  marks();
   if (!found.length) tiles.append(el("p", { className: "empty", textContent: search.value ? t("Нічого не знайдено.") : t("ComfyUI не бачить тут жодного файла. Поклади файли в потрібну папку моделей.") }));
 }
 
@@ -84,8 +104,10 @@ async function start() {
     return button;
   }));
   render();
+  return shown.length > 0;
 }
 
 search.addEventListener("input", render);
+addEventListener("recomfy:modelset", marks);
 addEventListener("recomfy:civitai-key", () => { notice.hidden = true; start(); });
 export const showLibrary = start;

@@ -264,7 +264,6 @@ export default {
   "Активний набір": "Active set",
   "Чекпоінт": "Checkpoint",
   "Текст-енкодер": "Text encoder",
-  "«Авто» означає, що програма вибере сама. Модель і LoRA додаються з картки моделі.": "\"Auto\" lets the program choose. Models and LoRAs are added from a model card.",
   "Для цього потрібен ключ Civitai. Введи його в налаштуваннях.": "A Civitai key is needed for this. Enter it in the settings.",
   "Де взяти ключ": "Where to get the key",
   "Відкрити налаштування": "Open settings",
@@ -285,7 +284,6 @@ export default {
   "Змішування можуть мати інші умови": "Merges may have other terms",
   "Змішування мають лишатися на тих самих умовах": "Merges must keep the same terms",
   "Додати до активного набору": "Add to the active set",
-  "Додано": "Added",
   "Тригер-слова (натисни, щоб додати в промпт)": "Trigger words (click to add to the prompt)",
   "Ліцензія": "Licence",
   "Дані з Civitai: перед комерційним використанням перевір сторінку моделі.": "Data from Civitai: check the model page before commercial use.",
@@ -315,4 +313,6 @@ export default {
   "Видалити": "Delete",
   "Ключ Civitai потрібен, щоб бачити дані про деякі моделі (закриті, 18+, ранній доступ). Він зберігається лише на цьому комп'ютері, у папці ComfyUI, і не показується знову.": "A Civitai key is needed to see data about some models (restricted, 18+, early access). It is stored only on this computer, in the ComfyUI folder, and is never shown again.",
   "(розділ API Keys на сторінці облікового запису)": "(the API Keys section of the account page)",
+  "Прибрати з активного набору": "Remove from the active set",
+  "«Авто» означає, що програма вибере сама. Додавай моделі кнопкою «+» на плитці.": "\"Auto\" lets the program choose. Add models with the \"+\" on a tile.",
 };

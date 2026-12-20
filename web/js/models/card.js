@@ -1,5 +1,5 @@
 // The card of one model: Overview and Gallery on the left, the facts and licence on the right.
-import { info, sized, addToSet, canAdd } from "./store.js";
+import { info, sized, toggleInSet, inSet, canAdd } from "./store.js";
 import { keyNotice } from "./key.js";
 import { positivePrompt, setPrompt } from "../prompt/editor.js";
 import { t, locale } from "../lang/index.js";
@@ -65,8 +65,9 @@ function side(kind, name, data, known = true) {
   box.append(el("h2", { textContent: data.name ?? name }), el("p", { className: "file", textContent: `${kind} · ${name}` }));
   const actions = el("div", { className: "actions" });
   if (canAdd(kind)) {
-    const add = el("button", { type: "button", className: "primary", textContent: t("Додати до активного набору") });
-    add.addEventListener("click", () => { if (addToSet(kind, name)) add.textContent = t("Додано"); });
+    const label = () => inSet(kind, name) ? t("Прибрати з активного набору") : t("Додати до активного набору");
+    const add = el("button", { type: "button", className: "primary", textContent: label() });
+    add.addEventListener("click", () => { toggleInSet(kind, name); add.textContent = label(); });
     actions.append(add);
   }
   if (data.modelId) actions.append(el("a", { href: `https://civitai.com/models/${data.modelId}${data.versionId ? `?modelVersionId=${data.versionId}` : ""}`, target: "_blank", rel: "noopener noreferrer", textContent: "Civitai ↗" }));
