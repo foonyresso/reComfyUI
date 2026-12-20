@@ -4,6 +4,7 @@ import { showLibrary } from "./grid.js";
 import { checkCovers } from "./covers.js";
 import { forgetLists } from "./store.js";
 import { renderSet } from "./sidebar.js";
+import "./browse/view.js";
 
 const layer = document.getElementById("models");
 let loaded = false;

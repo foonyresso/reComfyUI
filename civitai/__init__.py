@@ -65,6 +65,10 @@ def listing():
     return found
 
 
+def forget_listing():
+    _listing["time"] = 0.0
+
+
 def read_json(path, default):
     try:
         with open(path, encoding="utf-8") as f:
@@ -291,6 +295,8 @@ async def online_info(kind, name):
 
 def setup(routes, require_own_page):
     covers.setup(routes, require_own_page)
+    browse.setup(routes, require_own_page)
+    download.setup(routes, require_own_page)
 
     @routes.post("/recomfy/api/models/delete")
     async def delete(request):
@@ -419,4 +425,4 @@ def setup(routes, require_own_page):
         return web.json_response(answer, headers=NO_CACHE)
 
 
-from . import covers  # noqa: E402  (it uses the helpers above)
+from . import browse, covers, download  # noqa: E402  (it uses the helpers above)

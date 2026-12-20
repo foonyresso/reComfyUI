@@ -1,0 +1,63 @@
+/* The Civitai browser of the Models tab: the filter bar, the result tiles, the running downloads and the detail dialog. */
+#models .library[hidden], #models .browser[hidden] { display: none; }
+#models .library .civitai-open, #models .browser [data-back] {
+  padding: 5px 12px; border: 1px solid var(--accent); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer;
+}
+#models .library .civitai-open:hover, #models .browser [data-back]:hover { background: var(--hover); }
+#models .browser { display: flex; flex-direction: column; gap: var(--gap); min-width: 0; min-height: 0; }
+#models .browser .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; flex: 1; }
+#models .browser .filters :is(input[type=search], select) {
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px;
+}
+#models .browser .filters input[type=search] { flex: 1; min-width: 160px; }
+#models .browser .filters .toggle { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 13px; }
+#models .browser .key:empty { display: none; }
+#models .browser .downloads { display: flex; flex-direction: column; gap: 6px; max-height: 20dvh; overflow-y: auto; }
+#models .results {
+  flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; grid-auto-rows: max-content; gap: 8px;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+}
+#models .results .empty, #models .results .more, #models .results .key-notice { grid-column: 1 / -1; }
+#models .results .empty { margin: 0; color: var(--muted); }
+#models .results .more { justify-self: center; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; cursor: pointer; }
+#models .results .more:hover:not(:disabled) { background: var(--hover); }
+#models .results .tile .type { position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 6px; background: rgb(0 0 0 / .6); font-size: 11px; }
+#models .results.blur-adult .tile.adult img { filter: blur(18px); }
+/* A line of a download: the name, the bar, the size and the stop button. */
+.dl-line { display: flex; align-items: center; gap: 10px; padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); font-size: 13px; }
+.dl-line > span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dl-line progress { flex: 0 1 240px; min-width: 80px; accent-color: var(--accent); }
+.dl-line em { color: var(--muted); font-size: 12px; font-style: normal; }
+.dl-line.bad em { color: var(--error); }
+.dl-line.done em { color: var(--accent); }
+.dl-line button { width: 22px; height: 22px; border: 0; border-radius: 6px; background: none; color: var(--muted); cursor: pointer; }
+.dl-line button:hover { background: var(--hover); color: var(--error); }
+/* The detail dialog. */
+#civitai-detail {
+  width: 80%; height: 80%; max-width: none; max-height: none; padding: 0; overflow: hidden;
+  background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / .55);
+}
+#civitai-detail[open] { display: block; }
+#civitai-detail::backdrop { background: rgb(0 0 0 / .55); backdrop-filter: blur(3px); }
+#civitai-detail .content { display: grid; grid-template: minmax(0, 1fr) / minmax(0, 1fr) clamp(340px, 26vw, 460px); height: 100%; }
+#civitai-detail .close { position: absolute; top: 8px; right: 10px; z-index: 2; width: 30px; height: 30px; border: 0; border-radius: 8px; background: none; color: var(--text); font-size: 20px; cursor: pointer; }
+#civitai-detail .close:hover { background: var(--hover); }
+#civitai-detail .main { display: flex; flex-direction: column; min-width: 0; min-height: 0; padding: 14px; overflow-y: auto; }
+#civitai-detail .strip { display: flex; gap: 8px; overflow-x: auto; }
+#civitai-detail .strip img { flex: none; height: min(62dvh, 760px); border-radius: 10px; }
+#civitai-detail img.blur { filter: blur(18px); }
+#civitai-detail .facts { display: flex; flex-direction: column; gap: 6px; min-height: 0; padding: 18px 18px 18px 14px; overflow-y: auto; border-left: 1px solid var(--line); }
+#civitai-detail .facts h2 { margin: 0 24px 0 0; font-size: 15px; }
+#civitai-detail .facts h3 { margin: 12px 0 2px; color: var(--muted); font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; }
+#civitai-detail .facts select { padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+#civitai-detail .facts a { color: var(--accent); font-size: 12px; }
+#civitai-detail .actions { margin: 6px 0; }
+#civitai-detail .primary { padding: 7px 14px; border: 0; border-radius: 8px; background: var(--accent); color: var(--on-accent); font: inherit; font-weight: 600; cursor: pointer; }
+#civitai-detail .primary:disabled { opacity: .5; cursor: default; }
+#civitai-detail .fact { display: flex; justify-content: space-between; gap: 12px; padding: 2px 0; font-size: 13px; }
+#civitai-detail .fact span, #civitai-detail .note, #civitai-detail .text { color: var(--muted); }
+#civitai-detail .note { margin: 0; font-size: 12px; }
+#civitai-detail .text { margin: 8px 0 0; font-size: 13px; white-space: pre-line; overflow-wrap: anywhere; }
+#civitai-detail .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+#civitai-detail .tags span { padding: 3px 10px; border: 1px solid var(--line); border-radius: 99px; font-size: 12px; }
+@media (max-width: 800px) { #civitai-detail .content { grid-template: auto / 1fr; overflow-y: auto; } #civitai-detail .facts { border-left: 0; } }

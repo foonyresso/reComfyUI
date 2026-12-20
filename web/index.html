@@ -30,6 +30,7 @@
   <link rel="stylesheet" href="css/models/tiles.css">
   <link rel="stylesheet" href="css/models/card.css">
   <link rel="stylesheet" href="css/models/covers.css">
+  <link rel="stylesheet" href="css/models/browse.css">
   <link rel="stylesheet" href="css/models/viewer.css">
   <link rel="stylesheet" href="css/models/image.css">
   <link rel="stylesheet" href="css/settings/civitai.css">
@@ -122,13 +123,21 @@
           <button type="button" title="Перевірити всі моделі заново і замінити обкладинки, які змінились">Перевірити всі заново</button>
           <span class="line" hidden></span>
         </div>
+        <button type="button" class="civitai-open" data-browse title="Шукати нові моделі на Civitai і завантажувати їх">Civitai</button>
         <input type="search" placeholder="Пошук" aria-label="Пошук">
         <label class="toggle">Розмивати 18+<input type="checkbox" role="switch" data-blur checked></label>
       </div>
       <div class="tiles"></div>
     </section>
+    <section class="browser" aria-label="Пошук моделей на Civitai" hidden>
+      <div class="bar"><button type="button" data-back>← До моїх моделей</button><div class="filters"></div></div>
+      <div class="key"></div>
+      <div class="downloads" hidden></div>
+      <div class="results"></div>
+    </section>
   </div>
   <dialog id="model-card" aria-label="Модель"></dialog>
+  <dialog id="civitai-detail" aria-label="Модель на Civitai"></dialog>
   <dialog id="model-viewer" aria-label="Картинка моделі"></dialog>
 
   <div id="pnginfo" hidden>
