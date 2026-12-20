@@ -1,4 +1,5 @@
 // Tag suggestions from the CSV files in the extension's tags folder, and the choice of files.
+import { loadWildcards } from "../dynamic.js";
 import { parseTags, merge, search, currentToken, insertion, TYPES } from "./tagfile.js";
 
 const list = document.getElementById("tag-files");
@@ -39,7 +40,10 @@ function store() {
   refresh();
 }
 
-export async function setupTags(box, prefs) {
+export async function setupTags(container, prefs) {
+  let box = null;
+  let wild = [];
+  loadWildcards().then(found => { wild = Object.keys(found).sort(); });
   const menu = Object.assign(document.createElement("ul"), { id: "suggest", hidden: true });
   document.querySelector("footer").append(menu);
   let found = [];
@@ -50,10 +54,10 @@ export async function setupTags(box, prefs) {
   function draw() {
     menu.replaceChildren(...found.map(({ tag, alias }, i) => {
       const item = document.createElement("li");
-      item.className = `type-${TYPES[tag.type] ?? "general"}`;
+      item.className = `type-${TYPES[tag.type] ?? tag.type ?? "general"}`;
       if (i === chosen) item.setAttribute("aria-selected", "true");
       const name = document.createElement("span");
-      name.textContent = tag.name.replace(/_/g, " ");
+      name.textContent = tag.type === "wild" ? tag.name : tag.name.replace(/_/g, " ");
       item.append(name);
       if (alias) item.append(Object.assign(document.createElement("em"), { textContent: alias }));
       if (tag.count) item.append(Object.assign(document.createElement("small"), { textContent: tag.count.toLocaleString("uk") }));
@@ -64,16 +68,20 @@ export async function setupTags(box, prefs) {
   }
 
   function update() {
-    if (!prefs.complete || !tags.length || box.selectionStart !== box.selectionEnd) return close();
+    if (!prefs.complete || box.selectionStart !== box.selectionEnd) return close();
     token = currentToken(box.value, box.selectionStart);
-    found = token.text.length >= 2 ? search(tags, token.text) : [];
+    if (/^__[^\s]*$/.test(token.text)) {
+      const query = token.text.slice(2).replace(/_+$/, "").toLowerCase();
+      found = wild.filter(name => name.toLowerCase().includes(query)).slice(0, 8)
+        .map(name => ({ tag: { name: `__${name}__`, type: "wild", count: 0, aliases: [] }, wild: true }));
+    } else found = tags.length && token.text.length >= 2 ? search(tags, token.text) : [];
     chosen = 0;
     draw();
   }
 
   function accept(index) {
-    const { tag } = found[index];
-    const text = insertion(tag.name, prefs) + ", ";
+    const { tag, wild: isWild } = found[index];
+    const text = isWild ? tag.name : insertion(tag.name, prefs) + ", ";
     box.focus();
     box.setSelectionRange(token.start, box.selectionStart);
     if (!document.execCommand("insertText", false, text)) {
@@ -83,10 +91,14 @@ export async function setupTags(box, prefs) {
     close();
   }
 
-  box.addEventListener("input", update);
-  box.addEventListener("blur", close);
+  container.addEventListener("input", event => {
+    if (!(event.target instanceof HTMLTextAreaElement)) return;
+    box = event.target;
+    update();
+  });
+  container.addEventListener("focusout", close);
   // In the capture phase, so that Enter picks a tag instead of starting the generation.
-  box.addEventListener("keydown", event => {
+  container.addEventListener("keydown", event => {
     if (menu.hidden || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
     const step = { ArrowDown: 1, ArrowUp: -1 }[event.code];
     if (step) chosen = (chosen + step + found.length) % found.length;

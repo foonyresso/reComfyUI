@@ -48,7 +48,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
-| `web/js/prompt/` | The prompt box: `editor.js` (negative switch, box settings, Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag suggestions) |
+| `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions) |
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
 | `web/js/live.js` | Live refresh |
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
@@ -96,7 +96,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 - Text the user sees is Ukrainian for now; code, comments, docs and commits are English.
 - Plain JavaScript modules and Python's standard library: no build step, nothing for the user to install.
-- Work goes to the `dev` branch. `main` waits for the first version that is good enough for other people.
+- Everything goes to `main`. No other branches.
 
 ## State
 
@@ -109,7 +109,7 @@ user folder) or ComfyUI is started with `--disable-auto-launch`.
 Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
-Prompt box: the minus icon switches it to the negative prompt (shared with the base settings field), its gear sets colours, suggestions and which tag files are on. Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
+Prompt box: plus adds a field (up to four, joined with commas), minus switches to the negative prompt (shared with the base settings field), the gear turns the box into settings (syntax, autocomplete and tag files, random text). The Create/Stop button is a separate icon button beside the box (`docs/design/5-action-buttons.png`; the other buttons of the sheet are not built). Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
 Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows

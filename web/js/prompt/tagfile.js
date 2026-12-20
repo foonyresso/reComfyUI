@@ -59,7 +59,7 @@ export function search(tags, query, limit = 8) {
 // The tag being typed: from the last comma, line break, "(" or "<" before the caret.
 export function currentToken(text, caret) {
   const before = text.slice(0, caret);
-  const from = Math.max(before.lastIndexOf(","), before.lastIndexOf("\n"), before.lastIndexOf("("), before.lastIndexOf("<"), before.lastIndexOf("|")) + 1;
+  const from = Math.max(before.lastIndexOf(","), before.lastIndexOf("\n"), before.lastIndexOf("("), before.lastIndexOf("<"), before.lastIndexOf("{"), before.lastIndexOf("|")) + 1;
   const raw = before.slice(from);
   const lead = raw.length - raw.trimStart().length;
   return { start: from + lead, text: raw.trimStart() };

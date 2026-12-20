@@ -57,6 +57,11 @@
     <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2"/><path d="M12 6.500V14M5 11.500L12 9l7 2.500M12 14l-4.500 6.500M12 14l4.500 6.500"/></symbol>
     <symbol id="i-scripts" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17"/></symbol>
     <symbol id="i-negative" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-generate" viewBox="0 0 24 24"><path d="M11 2.500l1.800 5.700 5.700 1.800-5.700 1.800L11 17.500l-1.800-5.700L3.500 10l5.700-1.800z"/><path d="M17.500 3v3M16 4.500h3M18.500 15.500l-1.200 1.200M4 20l6.500-6.500" opacity=".7"/></symbol>
+    <symbol id="i-stop" viewBox="0 0 24 24"><circle cx="12" cy="12" r="7.500"/><rect x="9" y="9" width="6" height="6" rx="1.500"/><path d="M12 1.500v2M12 20.500v2M1.500 12h2M20.500 12h2M4.600 4.600L6 6M18 18l1.400 1.400M19.400 4.600L18 6M6 18l-1.400 1.400" opacity=".7"/></symbol>
+    <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" stroke-width="2.500"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M6.500 6.500l11 11M17.500 6.500l-11 11"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.5 2 1.1 2.4-.8 1.7 2.9-1.9 1.7v2.3l1.9 1.7-1.7 2.9-2.4-.8-2 1.1-.5 2.5h-3.4l-.5-2.5-2-1.1-2.4.8-1.7-2.9 1.9-1.7v-2.3L3.7 8.7l1.7-2.9 2.4.8 2-1.1z"/></symbol>
   </svg>
 
@@ -161,28 +166,46 @@
 
   <footer>
     <p id="status" role="status"></p>
-    <form id="form" class="glass">
-      <div id="tools">
-        <button type="button" id="negative" title="Негативний промпт" aria-label="Негативний промпт" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-negative"/></svg></button>
-        <button type="button" id="box-gear" title="Налаштування поля" aria-label="Налаштування поля" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
-      </div>
-      <div id="editor">
-        <pre id="mirror" aria-hidden="true"></pre>
-        <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus spellcheck="false"></textarea>
-      </div>
-      <button id="go">Створити</button>
-      <div id="bar"></div>
-    </form>
-    <section id="box-settings" class="glass" aria-label="Налаштування поля промпту">
-      <h2>Поле промпту</h2>
-      <label class="toggle">Підсвітка синтаксису<input type="checkbox" role="switch" data-pref="highlight" checked></label>
-      <label class="toggle">Автодоповнення тегів<input type="checkbox" role="switch" data-pref="complete" checked></label>
-      <label class="toggle">Пробіл замість «_»<input type="checkbox" role="switch" data-pref="spaces" checked></label>
-      <label class="toggle">Екранувати дужки \( \)<input type="checkbox" role="switch" data-pref="escape" checked></label>
-      <h3>Файли тегів <span id="tag-all"><button type="button" data-tags="all">Усі</button><button type="button" data-tags="none">Жодного</button></span></h3>
-      <div id="tag-files"></div>
-      <p id="tag-hint"></p>
-    </section>
+    <div id="row">
+      <form id="form" class="glass">
+        <div id="tools">
+          <button type="button" id="split" title="Додати ще одне поле промпту" aria-label="Додати поле"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+          <button type="button" id="negative" title="Негативний промпт" aria-label="Негативний промпт" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-negative"/></svg></button>
+          <button type="button" id="box-gear" title="Налаштування поля" aria-label="Налаштування поля" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
+        </div>
+        <div id="editors"></div>
+        <section id="box-settings" aria-label="Налаштування поля промпту">
+          <div id="box-tabs" role="tablist">
+            <button type="button" role="tab" data-tab="syntax" aria-selected="true">Синтаксис</button>
+            <button type="button" role="tab" data-tab="complete" aria-selected="false">Автодоповнення</button>
+            <button type="button" role="tab" data-tab="random" aria-selected="false">Випадковий текст</button>
+          </div>
+          <div class="tab" data-pane="syntax">
+            <label class="toggle">Підсвітка синтаксису<input type="checkbox" role="switch" data-pref="highlight" checked></label>
+            <p class="note"><span class="hl-up">(вага:1.2)</span> <span class="hl-down">(вага:0.8)</span> <span class="hl-extra">&lt;lora:назва:1&gt;</span> <span class="hl-keyword">BREAK</span> <span class="hl-bracket">{a|b}</span></p>
+            <p class="note">Ctrl/Cmd + ↑ / ↓ змінює вагу виділеного тексту (або тегу під курсором).</p>
+          </div>
+          <div class="tab" data-pane="complete" hidden>
+            <label class="toggle">Автодоповнення тегів<input type="checkbox" role="switch" data-pref="complete" checked></label>
+            <label class="toggle">Пробіл замість «_»<input type="checkbox" role="switch" data-pref="spaces" checked></label>
+            <label class="toggle">Екранувати дужки \( \)<input type="checkbox" role="switch" data-pref="escape" checked></label>
+            <h3>Файли тегів <span id="tag-all"><button type="button" data-tags="all">Усі</button><button type="button" data-tags="none">Жодного</button></span></h3>
+            <div id="tag-files"></div>
+            <p id="tag-hint" class="note"></p>
+          </div>
+          <div class="tab" data-pane="random" hidden>
+            <label class="toggle">Випадковий текст<input type="checkbox" role="switch" data-pref="dynamic" checked></label>
+            <p class="note"><code>{a|b|c}</code> — одне з варіантів. <code>{2::a|b}</code> — з вагою. <code>{2$$a|b|c}</code> — два різні. <code>__назва__</code> — рядок зі списку.</p>
+            <p id="wild-hint" class="note"></p>
+          </div>
+        </section>
+        <div id="bar"></div>
+      </form>
+      <button id="go" form="form" title="Створити" aria-label="Створити">
+        <svg class="icon go-start" aria-hidden="true"><use href="#i-generate"/></svg>
+        <svg class="icon go-stop" aria-hidden="true"><use href="#i-stop"/></svg>
+      </button>
+    </div>
   </footer>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/canvas.js"></script>

@@ -1,54 +1,143 @@
-// The prompt box: positive/negative switch, syntax colours, weights with Ctrl/Cmd+Up/Down, box settings.
+// The prompt box: up to four fields that continue each other, the negative switch,
+// syntax colours, weights with Ctrl/Cmd+Up/Down, and the box settings (shown in the box itself).
 import { changeWeight } from "./weights.js";
 import { highlight } from "./highlight.js";
 import { setupTags } from "./tags.js";
+import { loadWildcards } from "../dynamic.js";
 
 const $ = id => document.getElementById(id);
-const [form, box, mirror, negativeButton, gear, panel] =
-  ["form", "prompt", "mirror", "negative", "box-gear", "box-settings"].map($);
+const [form, editors, splitButton, negativeButton, gear] = ["form", "editors", "split", "negative", "box-gear"].map($);
 const negativeField = document.querySelector('[data-key="negative"]');
+const MAX = 4;
 
-export const prefs = { highlight: true, complete: true, spaces: true, escape: true,
+export const prefs = { highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
   ...JSON.parse(localStorage.recomfyBox ?? "{}") };
-let negative = localStorage.recomfyNegative === "1";
 
-export const positivePrompt = () => negative ? localStorage.recomfyPrompt ?? "" : box.value;
+let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [localStorage.recomfyPrompt ?? ""];
+let negative = sessionStorage.recomfyNegative === "1";
+let dragged = -1;
+
+const clean = text => text.trim().replace(/[,\s]+$/, "");
+// The fields are one prompt: the text of each follows the one before.
+export const positivePrompt = () => segments.map(clean).filter(Boolean).join(", ");
+const texts = () => negative ? [negativeField.value] : segments;
 
 function save() {
-  if (negative) {
-    negativeField.value = box.value;
-    negativeField.dispatchEvent(new Event("input"));
-  } else localStorage.recomfyPrompt = box.value;
+  localStorage.recomfySegments = JSON.stringify(segments);
+  localStorage.recomfyPrompt = positivePrompt();
 }
 
-function paint() {
-  form.classList.toggle("colored", prefs.highlight);
+function paint(box) {
+  const mirror = box.previousElementSibling;
   mirror.innerHTML = prefs.highlight ? highlight(box.value) : "";
   mirror.scrollTop = box.scrollTop;
 }
 
-function setMode(on, first = false) {
-  if (!first && !negative) localStorage.recomfyPrompt = box.value;
-  negative = on;
-  if (on) localStorage.recomfyNegative = "1";
-  else delete localStorage.recomfyNegative;
-  form.classList.toggle("negative", on);
-  negativeButton.setAttribute("aria-pressed", on);
-  box.placeholder = on ? "Чого не має бути? (порожньо — автоматично)" : "Що намалювати?";
-  box.value = on ? negativeField.value : localStorage.recomfyPrompt ?? "";
-  box.dispatchEvent(new Event("input"));
+function icon(name) {
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  svg.innerHTML = `<use href="#i-${name}"/>`;
+  return svg;
 }
 
-box.addEventListener("input", () => { save(); paint(); });
-box.addEventListener("scroll", () => { mirror.scrollTop = box.scrollTop; });
+function render(focus = -1) {
+  const list = texts();
+  form.classList.toggle("colored", prefs.highlight);
+  form.classList.toggle("multi", list.length > 1);
+  editors.replaceChildren(...list.map((text, i) => {
+    const part = document.createElement("div");
+    part.className = "seg";
+    part.dataset.i = i;
+    const head = document.createElement("div");
+    head.className = "seg-head";
+    const grip = Object.assign(document.createElement("span"), { className: "grip", title: "Перетягни, щоб поміняти місцями" });
+    grip.append(icon("grip"));
+    grip.addEventListener("pointerdown", () => { part.draggable = true; });
+    const close = Object.assign(document.createElement("button"), { type: "button", title: "Закрити поле" });
+    close.setAttribute("aria-label", "Закрити поле");
+    close.append(icon("close"));
+    close.addEventListener("click", () => { segments.splice(i, 1); save(); render(Math.max(0, i - 1)); });
+    head.append(grip, close);
+    const wrap = Object.assign(document.createElement("div"), { className: "editor" });
+    const mirror = Object.assign(document.createElement("pre"), { className: "mirror" });
+    mirror.setAttribute("aria-hidden", "true");
+    const box = Object.assign(document.createElement("textarea"), { rows: 1, value: text, spellcheck: false });
+    box.setAttribute("aria-label", negative ? "Негативний промпт" : "Промпт");
+    box.placeholder = negative ? "Чого не має бути? (порожньо — автоматично)" : i ? "Далі…" : "Що намалювати?";
+    wrap.append(mirror, box);
+    part.append(head, wrap);
+    part.addEventListener("dragstart", event => { dragged = i; event.dataTransfer.effectAllowed = "move"; event.dataTransfer.setData("text/plain", ""); });
+    part.addEventListener("dragover", event => { if (dragged >= 0) { event.preventDefault(); part.classList.add("over"); } });
+    part.addEventListener("dragleave", () => part.classList.remove("over"));
+    part.addEventListener("dragend", () => { dragged = -1; part.draggable = false; for (const s of editors.children) s.classList.remove("over"); });
+    part.addEventListener("drop", event => {
+      event.preventDefault();
+      if (dragged < 0 || dragged === i) return;
+      segments.splice(i, 0, segments.splice(dragged, 1)[0]);
+      dragged = -1;
+      save();
+      render();
+    });
+    return part;
+  }));
+  const boxes = editors.querySelectorAll("textarea");
+  boxes[0].id = "prompt"; // the first field keeps the id the window check looks for
+  boxes.forEach(paint);
+  if (focus >= 0) boxes[Math.min(focus, boxes.length - 1)].focus();
+  splitButton.disabled = negative || segments.length >= MAX;
+  splitButton.title = negative ? "Поля є лише у звичайному промпті" : segments.length >= MAX ? "Найбільше чотири поля" : "Додати ще одне поле промпту";
+  // Heights are set by app.js when it hears an input.
+  editors.dispatchEvent(new Event("input"));
+}
+
+editors.addEventListener("input", event => {
+  const box = event.target;
+  if (!(box instanceof HTMLTextAreaElement)) return;
+  const i = [...editors.children].indexOf(box.closest(".seg"));
+  if (negative) {
+    negativeField.value = box.value;
+    negativeField.dispatchEvent(new Event("input"));
+  } else {
+    segments[i] = box.value;
+    save();
+  }
+  paint(box);
+});
+editors.addEventListener("scroll", event => paint(event.target), true);
 // The negative prompt can also be edited in the base settings.
 negativeField.addEventListener("input", event => {
-  if (negative && event.isTrusted) { box.value = negativeField.value; box.dispatchEvent(new Event("input")); }
+  if (negative && event.isTrusted) render();
 });
-negativeButton.addEventListener("click", () => { setMode(!negative); box.focus(); });
+
+function configure(open) {
+  form.classList.toggle("configuring", open);
+  gear.setAttribute("aria-pressed", open);
+  if (!open) editors.querySelector("textarea")?.focus();
+}
+
+function setMode(on) {
+  negative = on;
+  if (on) sessionStorage.recomfyNegative = "1";
+  else delete sessionStorage.recomfyNegative;
+  form.classList.toggle("negative", on);
+  negativeButton.setAttribute("aria-pressed", on);
+  configure(false);
+  render(0);
+}
+
+negativeButton.addEventListener("click", () => setMode(!negative));
+splitButton.addEventListener("click", () => {
+  configure(false);
+  segments.push("");
+  save();
+  render(segments.length - 1);
+});
+gear.addEventListener("click", () => configure(!form.classList.contains("configuring")));
 
 // Ctrl/Cmd + Up/Down changes the weight of the selected text, or of the tag under the caret.
-box.addEventListener("keydown", event => {
+editors.addEventListener("keydown", event => {
+  const box = event.target;
   const direction = event.code === "ArrowUp" ? 1 : event.code === "ArrowDown" ? -1 : 0;
   if (!direction || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
   event.preventDefault();
@@ -63,24 +152,37 @@ box.addEventListener("keydown", event => {
   box.setSelectionRange(result.start, result.end);
 }, true);
 
-// Settings of the box.
-function togglePanel(open) {
-  panel.classList.toggle("open", open);
-  gear.setAttribute("aria-expanded", open);
-}
-gear.addEventListener("click", () => togglePanel(!panel.classList.contains("open")));
-addEventListener("pointerdown", event => {
-  if (!panel.contains(event.target) && !gear.contains(event.target)) togglePanel(false);
+addEventListener("keydown", event => {
+  if (event.code === "Escape" && form.classList.contains("configuring")) configure(false);
 });
-addEventListener("keydown", event => { if (event.code === "Escape") togglePanel(false); });
-for (const input of panel.querySelectorAll("[data-pref]")) {
+
+// The tabs and switches of the box settings.
+const tabs = [...document.querySelectorAll("#box-tabs [data-tab]")];
+function openTab(name) {
+  for (const tab of tabs) tab.setAttribute("aria-selected", tab.dataset.tab === name);
+  for (const pane of document.querySelectorAll("#box-settings .tab")) pane.hidden = pane.dataset.pane !== name;
+  sessionStorage.recomfyBoxTab = name;
+}
+for (const tab of tabs) tab.addEventListener("click", () => openTab(tab.dataset.tab));
+openTab(sessionStorage.recomfyBoxTab ?? "syntax");
+
+for (const input of document.querySelectorAll("[data-pref]")) {
   input.checked = prefs[input.dataset.pref];
   input.addEventListener("change", () => {
     prefs[input.dataset.pref] = input.checked;
     localStorage.recomfyBox = JSON.stringify(prefs);
-    paint();
+    form.classList.toggle("colored", prefs.highlight);
+    editors.querySelectorAll("textarea").forEach(paint);
   });
 }
 
-setupTags(box, prefs);
-setMode(negative, true);
+loadWildcards().then(found => {
+  const count = Object.keys(found).length;
+  $("wild-hint").textContent = count ? `Знайдено списків: ${count}.`
+    : "Списків ще немає. Поклади .txt файли (один варіант у рядку) у папку reComfyUI/wildcards в папці користувача ComfyUI.";
+});
+
+setupTags(editors, prefs);
+form.classList.toggle("negative", negative);
+negativeButton.setAttribute("aria-pressed", negative);
+render();

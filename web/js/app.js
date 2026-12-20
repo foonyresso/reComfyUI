@@ -1,11 +1,12 @@
 import { buildWorkflow, SIZE } from "./workflow.js";
 import { expand, loadWildcards } from "./dynamic.js";
-import { positivePrompt } from "./prompt/editor.js";
+import { positivePrompt, prefs } from "./prompt/editor.js";
 import { settings } from "./options.js";
 
 const $ = id => document.getElementById(id);
-const [form, promptBox, go, bar, statusLine, image, empty] =
-  ["form", "prompt", "go", "bar", "status", "image", "empty"].map($);
+const [form, editors, go, bar, statusLine, image, empty] =
+  ["form", "editors", "go", "bar", "status", "image", "empty"].map($);
+const boxes = () => [...editors.querySelectorAll("textarea")];
 
 // Kept for this tab, so a live reload in the middle of a generation loses nothing.
 const clientId = sessionStorage.recomfyClient ??= Array.from(crypto.getRandomValues(new Uint8Array(16)),
@@ -22,7 +23,8 @@ function status(text = "", isError = false) {
 
 function refreshButton() {
   const busy = sending || job;
-  go.textContent = busy ? "Зупинити" : "Створити";
+  go.title = busy ? "Зупинити" : "Створити";
+  go.setAttribute("aria-label", go.title);
   go.classList.toggle("stop", !!busy);
   if (!busy) bar.style.width = 0;
 }
@@ -74,11 +76,11 @@ async function post(url, body) {
 
 async function start() {
   const prompt = positivePrompt().trim();
-  if (!prompt) return promptBox.focus();
+  if (!prompt) return boxes()[0].focus();
   sending = true;
   stopAsked = false;
   shrink(true);
-  promptBox.blur();
+  document.activeElement?.blur();
   refreshButton();
   status("Готую модель…");
   try {
@@ -87,8 +89,8 @@ async function start() {
     // Dynamic prompts: {a|b} and __wildcards__ are resolved with the seed, so the same seed gives the same image.
     own.seed = Number(own.seed) || Math.floor(Math.random() * 2 ** 32);
     const options = { seed: own.seed, wildcards: await loadWildcards(true), missing: [] };
-    const text = expand(prompt, options);
-    if (own.negative) own.negative = expand(own.negative, options);
+    const text = prefs.dynamic ? expand(prompt, options) : prompt;
+    if (own.negative && prefs.dynamic) own.negative = expand(own.negative, options);
     if (options.missing.length) status(`Немає списку: ${options.missing.map(n => `__${n}__`).join(", ")}`);
     const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(text, own) });
     const answer = await response.json();
@@ -177,27 +179,31 @@ function connect() {
 // Small is one line in a narrow box. Kept over a live reload.
 function shrink(small) {
   if (form.classList.contains("small") === small) return;
-  const from = `${promptBox.offsetHeight}px`;
+  const list = boxes();
+  const from = `${list[0].offsetHeight}px`;
   // The height the text will need is measured at the final width, before anything moves.
-  form.style.transition = promptBox.style.transition = "none";
+  form.style.transition = "none";
+  for (const box of list) box.style.transition = "none";
   form.classList.toggle("small", small);
-  promptBox.style.height = "auto";
-  const to = `${small ? promptBox.offsetHeight : promptBox.scrollHeight}px`;
+  for (const box of list) box.style.height = "auto";
+  const to = `${small ? list[0].offsetHeight : Math.max(...list.map(box => box.scrollHeight))}px`;
   form.classList.toggle("small", !small);
-  promptBox.style.height = from;
-  promptBox.offsetHeight; // applies the starting size, so that the change from it is animated
-  form.style.transition = promptBox.style.transition = "";
+  for (const box of list) box.style.height = from;
+  list[0].offsetHeight; // applies the starting size, so that the change from it is animated
+  form.style.transition = "";
   form.classList.toggle("small", small);
-  promptBox.style.height = to;
-  promptBox.scrollTop = 0;
-  if (small) localStorage.recomfySmall = "1";
-  else delete localStorage.recomfySmall;
+  for (const box of list) { box.style.transition = ""; box.style.height = to; box.scrollTop = 0; }
+  if (small) sessionStorage.recomfySmall = "1";
+  else delete sessionStorage.recomfySmall;
 }
 
+// All fields are as high as the longest text.
 function fit() {
   if (form.classList.contains("small")) return;
-  promptBox.style.height = "auto";
-  promptBox.style.height = `${promptBox.scrollHeight}px`;
+  const list = boxes();
+  for (const box of list) box.style.height = "auto";
+  const height = `${Math.max(...list.map(box => box.scrollHeight))}px`;
+  for (const box of list) box.style.height = height;
 }
 
 form.addEventListener("submit", event => {
@@ -205,14 +211,14 @@ form.addEventListener("submit", event => {
   if (sending || job) stop();
   else start();
 });
-promptBox.addEventListener("input", fit);
+editors.addEventListener("input", fit);
 addEventListener("resize", fit);
 form.addEventListener("pointerdown", event => {
   if (!go.contains(event.target)) shrink(false);
 });
-promptBox.addEventListener("beforeinput", () => shrink(false));
-promptBox.addEventListener("keydown", event => {
-  if (event.key !== "Enter" || event.shiftKey || event.isComposing) return;
+editors.addEventListener("beforeinput", () => shrink(false));
+editors.addEventListener("keydown", event => {
+  if (!["Enter", "NumpadEnter"].includes(event.code) || event.shiftKey || event.isComposing) return;
   event.preventDefault();
   if (!sending && !job) start();
 });
