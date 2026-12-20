@@ -1,8 +1,9 @@
-/* The folded prompt box: as high as its three buttons, the same width. A line of text is as high as a button,
-   so the first line stands level with the first button and three lines fit beside the three. */
+/* The folded prompt box: two lines beside its two buttons and a fading piece of the third, the same width.
+   A line of text is as high as a button, so the first line stands level with the first button. */
 #form { padding: 9px; }
 #form #tools { gap: 0; }
-#form #tools button { height: 22px; }
+#form #tools button, #form #box-gear { height: 22px; }
 #form .editor > * { padding-top: 0; padding-bottom: 0; line-height: 22px; }
-#form.collapsed #editors { display: flex; max-height: calc(3 * 22px); overflow: hidden; cursor: text; }
+#form.collapsed #editors { display: flex; max-height: calc(2 * 22px + 14px); overflow: hidden; cursor: text;
+  mask-image: linear-gradient(#000 calc(2 * 22px), transparent calc(2 * 22px + 15px)); }
 #form.collapsed #box-settings { display: none; }

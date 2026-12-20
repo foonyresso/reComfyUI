@@ -1,9 +1,10 @@
-// The prompt box folds down to the height of its three buttons while the user is not working with it, and opens again on a click.
+// The prompt box folds down to two lines and a bit while the user is not working with it, and opens again on a click.
 // Only its height changes. Kept over a live reload.
 import { positivePrompt } from "./editor.js";
 
 const $ = id => document.getElementById(id);
-const [form, editors, tools] = ["form", "editors", "tools"].map($);
+const [form, editors] = ["form", "editors"].map($);
+const isButton = element => element.closest?.("#tools, #box-gear");
 
 function set(collapsed) {
   if (form.classList.contains("collapsed") === collapsed) return;
@@ -22,9 +23,9 @@ function set(collapsed) {
 
 // A press on one of the buttons opens the box only with the click: opening at once would move the button
 // from under the pointer.
-form.addEventListener("focusin", event => { if (!tools.contains(event.target)) set(false); });
-addEventListener("pointerdown", event => { if (!tools.contains(event.target)) set(!form.contains(event.target)); }, true);
-tools.addEventListener("click", () => set(false));
+form.addEventListener("focusin", event => { if (!isButton(event.target)) set(false); });
+addEventListener("pointerdown", event => { if (!isButton(event.target)) set(!form.contains(event.target)); }, true);
+form.addEventListener("click", event => { if (isButton(event.target)) set(false); });
 // Create was asked for, by the button or by Enter. With nothing to draw the box stays open.
 form.addEventListener("submit", () => { if (positivePrompt().trim()) set(true); });
 

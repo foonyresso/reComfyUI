@@ -154,16 +154,17 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 
 /* Buttons in the prompt box, its settings (shown in the box itself) and the tag suggestions. */
 #tools { display: flex; flex-direction: column; gap: 2px; align-self: flex-start; }
-#tools button {
+#tools button, #box-gear {
   display: grid; place-items: center; width: 26px; height: 26px; padding: 0;
   border: 0; border-radius: 8px; background: none; cursor: pointer; opacity: .8;
 }
-#tools button:hover:not(:disabled) { background: var(--hover); opacity: 1; }
-#tools button:disabled { opacity: .3; cursor: default; }
-#tools button:focus-visible { outline: 1px solid var(--accent); }
-#tools svg { width: 17px; height: 17px; }
+#tools button:hover:not(:disabled), #box-gear:hover:not(:disabled) { background: var(--hover); opacity: 1; }
+#tools button:disabled, #box-gear:disabled { opacity: .3; cursor: default; }
+#tools button:focus-visible, #box-gear:focus-visible { outline: 1px solid var(--accent); }
+#tools svg, #box-gear svg { width: 17px; height: 17px; }
 #negative[aria-pressed="true"] { background: rgb(255 107 138 / .18); }
 #negative svg { stroke: var(--negative); }
+#box-gear { flex: none; align-self: flex-start; }
 #box-gear[aria-pressed="true"] { background: rgb(185 164 255 / .16); }
 
 /* One size for every tab, so the box does not jump when the tab changes. */
