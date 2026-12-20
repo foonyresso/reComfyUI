@@ -2,13 +2,8 @@
 // Used by the ⓘ overlay and by the PNG Info tab. `meta` comes from parse.js; null means "nothing found".
 import { toText } from "./parse.js";
 import { copy } from "./clipboard.js";
+import { buildGroups } from "./groups.js";
 import { t } from "../lang/index.js";
-
-const LABELS = {
-  model: "Модель", loras: "LoRA", sampler: "Семплер", scheduler: "Розклад (scheduler)", steps: "Кроки",
-  cfg: "CFG", seed: "Seed", size: "Розмір", modelHash: "Хеш моделі", vae: "VAE", vaeHash: "Хеш VAE",
-  denoise: "Denoise", clipSkip: "Clip skip", time: "Час генерації", version: "Версія",
-};
 
 function el(tag, className, text) {
   const node = document.createElement(tag);
@@ -24,25 +19,63 @@ function button(label, onClick, className = "") {
   return node;
 }
 
-// A button that says "Скопійовано" for a moment.
-function copyButton(label, text) {
-  return button(label, async node => {
+function icon(name) {
+  return `<svg class="icon" aria-hidden="true"><use href="#i-${name}"/></svg>`;
+}
+
+// A small round button with an icon only.
+function iconButton(name, label, onClick, className = "") {
+  const node = button("", onClick, `tool ${className}`);
+  node.title = node.ariaLabel = label;
+  node.innerHTML = icon(name);
+  return node;
+}
+
+function copyButton(text) {
+  return iconButton("dup", t("Скопіювати текст"), async node => {
     if (!await copy(text())) return;
-    node.textContent = t("Скопійовано");
     node.classList.add("done");
-    setTimeout(() => { node.textContent = label; node.classList.remove("done"); }, 1200);
-  }, "copy");
+    setTimeout(() => node.classList.remove("done"), 1000);
+  });
 }
 
-function block(title, text) {
-  const part = el("section", "block");
-  const head = el("div", "block-head");
-  head.append(el("h3", "", title), copyButton(t("Копіювати"), () => text));
-  part.append(head, el("p", "text", text));
-  return part;
+// The arrow: puts this part into the generator. Dimmed when the generator has nowhere to put it yet.
+function sendButton(parts, onSend, title) {
+  const node = iconButton("send", parts ? title : t("Поки нема куди передати"), button => {
+    onSend(parts, false);
+    button.classList.add("done");
+    setTimeout(() => button.classList.remove("done"), 1000);
+  }, "send");
+  node.disabled = !parts || !onSend;
+  return node;
 }
 
-// options: { onClose } shows the cross; { onSend } shows "send to the generator".
+// A spoiler: closed until the user opens it.
+function group(g, onSend) {
+  const box = el("details", "group");
+  const head = el("summary");
+  head.append(el("h3", "", g.title));
+  const tools = el("span", "tools");
+  tools.addEventListener("click", event => event.preventDefault()); // buttons do not open or close the spoiler
+  if (g.text) tools.append(copyButton(() => g.text));
+  tools.append(sendButton(g.send, onSend, t("Передати в генератор")));
+  head.append(tools);
+  box.append(head);
+  if (g.text) box.append(el("p", "text", g.text));
+  else {
+    const grid = el("div", "rows");
+    for (const row of g.items) {
+      const line = el("div", "row");
+      line.append(el("span", "name", row.name), el("span", "value", row.value), sendButton(row.send, onSend, t("Передати в генератор")));
+      grid.append(line);
+    }
+    box.append(grid);
+  }
+  return box;
+}
+
+// options: { onClose } shows the cross; onSend(parts, whole) is called by the arrows (whole is false) and by the
+// buttons at the bottom (true). `parts` is { positive?, negative?, settings? }, as sendToGenerator takes it.
 export function createPanel(meta, { onClose, onSend } = {}) {
   const panel = el("section", "info-card");
   panel.setAttribute("aria-label", t("Інформація про картинку"));
@@ -63,28 +96,20 @@ export function createPanel(meta, { onClose, onSend } = {}) {
     panel.append(body);
     return panel;
   }
-  body.append(block(t("Промпт"), meta.positive || "—"), block(t("Негативний промпт"), meta.negative || "—"));
-
-  const s = { ...meta.settings };
-  if (s.width && s.height) s.size = `${s.width}×${s.height}`;
-  delete s.width;
-  delete s.height;
-  const list = (title, entries) => {
-    if (!entries.length) return;
-    const grid = el("dl", "settings");
-    for (const [name, value] of entries) grid.append(el("dt", "", name), el("dd", "", value));
-    const part = el("section", "block");
-    part.append(el("div", "block-head"), grid);
-    part.firstChild.append(el("h3", "", title));
-    body.append(part);
-  };
-  list(t("Налаштування"), Object.entries(s).map(([key, value]) => [t(LABELS[key] ?? key), String(value)]));
-  list(t("Інші дані"), Object.entries(meta.extra ?? {}).map(([key, value]) => [key, String(value)]));
+  for (const g of buildGroups(meta, t)) body.append(group(g, onSend));
   panel.append(body);
 
   const bar = el("div", "info-bar");
-  bar.append(copyButton(t("Копіювати все"), () => toText(meta)));
-  if (onSend) bar.append(button(t("Передати в генератор"), () => onSend(meta), "primary"));
+  bar.append(button(t("Копіювати все"), async node => {
+    if (!await copy(toText(meta))) return;
+    node.classList.add("done");
+    setTimeout(() => node.classList.remove("done"), 1000);
+  }));
+  if (onSend) {
+    const { positive, negative, settings } = meta;
+    bar.append(button(t("Без промпту"), () => onSend({ settings }, true)),
+      button(t("Передати все"), () => onSend({ positive, negative, settings }, true), "primary"));
+  }
   panel.append(bar);
   return panel;
 }

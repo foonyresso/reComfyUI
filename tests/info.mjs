@@ -87,4 +87,12 @@ assert.equal(await readMeta(buffer(Buffer.from([0xff, 0xd8, 0xff, 0xd9]))), null
   assert.equal(m.settings.time, "12.5 s");
   assert.deepEqual(m.extra, { Foo: "bar" });
 }
+{
+  const { buildGroups } = await import("../web/js/info/groups.js");
+  const g = buildGroups({ positive: "p", negative: "", settings: { steps: 8, width: 64, height: 32, modelHash: "x" },
+    extra: { "Hires steps": "5", "ADetailer model": "face", Foo: "1" } });
+  assert.deepEqual(g.map(x => x.id), ["prompt", "main", "models", "hires", "adetailer", "other"]);
+  assert.deepEqual(g[1].send, { settings: { steps: 8, width: 64, height: 32 } });
+  assert.equal(g[2].send, undefined);
+}
 console.log("info: ok");

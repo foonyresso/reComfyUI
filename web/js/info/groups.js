@@ -1,0 +1,46 @@
+// Sorts what is known about an image into groups for the card. Pure: no page needed.
+// An item can carry `send`: the part of a selection (see send.js) that it puts into the generator.
+// Items without `send` cannot be sent yet (the generator has no field for them).
+const LABELS = {
+  model: "Модель", loras: "LoRA", sampler: "Семплер", scheduler: "Розклад (scheduler)", steps: "Кроки",
+  cfg: "CFG", seed: "Seed", size: "Розмір", modelHash: "Хеш моделі", vae: "VAE", vaeHash: "Хеш VAE",
+  denoise: "Denoise", clipSkip: "Clip skip", time: "Час генерації", version: "Версія",
+};
+const MAIN = ["sampler", "scheduler", "steps", "cfg", "seed", "size", "denoise", "clipSkip", "time", "version"];
+const MODELS = ["model", "modelHash", "vae", "vaeHash", "loras"];
+const WIRED = ["sampler", "scheduler", "steps", "cfg", "seed"]; // the fields the generator has
+
+// Groups of the extra keys, by what they start with.
+const PREFIXES = [["hires", "Hires fix", /^Hires/i], ["adetailer", "ADetailer", /^ADetailer/i], ["controlnet", "ControlNet", /^ControlNet/i]];
+
+export function buildGroups(meta, label = text => text) {
+  const settings = { ...meta.settings };
+  if (settings.width && settings.height) settings.size = `${settings.width}×${settings.height}`;
+  const item = key => {
+    const out = { name: label(LABELS[key] ?? key), value: String(settings[key]) };
+    if (WIRED.includes(key)) out.send = { settings: { [key]: settings[key] } };
+    else if (key === "size" && meta.settings.width) out.send = { settings: { width: meta.settings.width, height: meta.settings.height } };
+    return out;
+  };
+  const from = keys => keys.filter(key => settings[key] !== undefined).map(item);
+  const groups = [
+    { id: "prompt", title: label("Промпт"), text: meta.positive || "", send: { positive: meta.positive } },
+    { id: "negative", title: label("Негативний промпт"), text: meta.negative || "", send: { negative: meta.negative } },
+    { id: "main", title: label("Основне"), items: from(MAIN) },
+    { id: "models", title: label("Моделі"), items: from(MODELS) },
+  ];
+  const rest = Object.entries(meta.extra ?? {});
+  for (const [id, title, pattern] of PREFIXES)
+    groups.push({ id, title, items: rest.filter(([key]) => pattern.test(key)).map(([name, value]) => ({ name, value: String(value) })) });
+  const taken = PREFIXES.map(p => p[2]);
+  groups.push({ id: "other", title: label("Інші дані"),
+    items: rest.filter(([key]) => !taken.some(p => p.test(key))).map(([name, value]) => ({ name, value: String(value) })) });
+  for (const group of groups) {
+    // A group sends what its items send.
+    if (group.items) {
+      const parts = group.items.map(i => i.send).filter(Boolean);
+      if (parts.length) group.send = { settings: Object.assign({}, ...parts.map(p => p.settings)) };
+    }
+  }
+  return groups.filter(g => g.text || g.items?.length);
+}

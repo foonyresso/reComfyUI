@@ -3,13 +3,14 @@ import { setPrompt } from "../prompt/editor.js";
 
 const FIELDS = ["sampler", "scheduler", "steps", "cfg", "width", "height", "seed", "negative"];
 
-export function sendToGenerator(meta) {
-  const values = { ...meta.settings, negative: meta.negative };
+// `parts` has the shape of the record: { positive?, negative?, settings? }. What is missing is left as it is.
+export function sendToGenerator(parts) {
+  const values = { ...parts.settings, negative: parts.negative };
   for (const key of FIELDS) {
     const field = document.querySelector(`[data-key="${key}"]`);
     if (!field || values[key] === undefined) continue;
     field.value = values[key];
     field.dispatchEvent(new Event("input", { bubbles: true })); // options.js remembers it
   }
-  setPrompt(meta.positive);
+  if (parts.positive !== undefined) setPrompt(parts.positive);
 }

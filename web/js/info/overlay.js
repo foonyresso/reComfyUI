@@ -42,7 +42,7 @@ async function show() {
   button.setAttribute("aria-pressed", true);
   const [meta] = await Promise.all([metaOf(image.currentSrc), effect?.done]);
   if (token.cancelled) return;
-  const card = createPanel(meta, { onClose: closeInfo, onSend: data => { sendToGenerator(data); closeInfo(); } });
+  const card = createPanel(meta, { onClose: closeInfo, onSend: (data, whole) => { sendToGenerator(data); if (whole) closeInfo(); } });
   card.classList.add("floating");
   document.body.append(card);
   place(card, rect);

@@ -227,8 +227,6 @@ export default {
   "Твої списки ({0}). Натисни, щоб вставити в промпт:": "Your lists ({0}). Press one to put it in the prompt:",
   "Списків ще немає. Щоб зробити перший, поклади текстовий файл hair.txt (один варіант у рядку) у папку wildcards. Тоді в промпті пиши __hair__.": "There are no lists yet. To make the first one, put a text file hair.txt (one option per line) in the wildcards folder. Then write __hair__ in the prompt.",
   "Інформація про картинку": "Image information",
-  "Скопійовано": "Copied",
-  "Копіювати": "Copy",
   "Копіювати все": "Copy all",
   "Передати в генератор": "Send to generator",
   "Модель": "Model",
@@ -245,4 +243,9 @@ export default {
   "Час генерації": "Generation time",
   "Версія": "Version",
   "Інші дані": "Other data",
+  "Скопіювати текст": "Copy text",
+  "Поки нема куди передати": "Nowhere to send it yet",
+  "Без промпту": "Without prompt",
+  "Передати все": "Send all",
+  "Основне": "Main",
 };
