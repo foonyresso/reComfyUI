@@ -41,9 +41,29 @@ function link(url) {
   }
 }
 
-function show(url, isPreview = false) {
-  // A preview is much smaller than the result, so it is stretched to the size that was asked for.
-  image.dataset.size = isPreview ? sessionStorage.recomfySize ?? "" : "";
+// A preview is much smaller than the result, so it is stretched to the size that was asked for. A preview of
+// another shape (an ADetailer pass shows its square crop) keeps its own shape inside that size.
+function previewSize(url) {
+  const asked = (sessionStorage.recomfySize ?? "").split("x").map(Number);
+  return new Promise(resolve => {
+    const probe = new Image();
+    probe.onload = () => {
+      const [w, h] = asked, { naturalWidth: pw, naturalHeight: ph } = probe;
+      if (!w || !h || !pw || !ph || Math.abs(pw / ph - w / h) < 0.02 * (w / h)) return resolve(w && h ? `${w}x${h}` : "");
+      const scale = Math.min(w / pw, h / ph);
+      resolve(`${Math.round(pw * scale)}x${Math.round(ph * scale)}`);
+    };
+    probe.onerror = () => resolve(sessionStorage.recomfySize ?? "");
+    probe.src = url;
+  });
+}
+
+let shown = 0; // a preview measured after a newer picture was shown is dropped
+async function show(url, isPreview = false) {
+  const turn = ++shown;
+  const size = isPreview ? await previewSize(url) : "";
+  if (isPreview && (!job || turn !== shown)) return URL.revokeObjectURL(url);
+  image.dataset.size = size;
   image.src = url;
   image.hidden = false;
   link(isPreview ? null : url);
