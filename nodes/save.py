@@ -211,7 +211,7 @@ class ReComfySave:
         return {
             "required": {
                 "images": ("IMAGE",),
-                "filename_prefix": ("STRING", {"default": "reComfyUI/txt2img-images"}),
+                "filename_prefix": ("STRING", {"default": ""}),
                 "format": (FORMATS, {"default": "webp"}),
                 "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
