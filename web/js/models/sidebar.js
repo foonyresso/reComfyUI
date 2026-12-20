@@ -22,9 +22,8 @@ function layer(kind, name, remove, weight) {
   open.addEventListener("click", () => openCard(kind, name, () => localStorage.recomfyModelsBlur !== "0"));
   const close = el("button", { type: "button", className: "remove", title: t("Прибрати"), textContent: "×" });
   close.addEventListener("click", remove);
-  const item = el("li", { className: "layer" }, open);
+  const item = el("li", { className: "layer" }, el("div", { className: "head" }, open, close));
   if (weight) item.append(weight);
-  item.append(close);
   return item;
 }
 
@@ -38,14 +37,19 @@ function render() {
   const change = patch => saveSet({ ...activeSet(), ...patch });
   const single = (kind, name, key) => name ? [layer(kind, name, () => change({ [key]: null }))] : [];
   const loras = set.loras.map(lora => {
-    const weight = el("input", { type: "number", min: "-2", max: "2", step: "0.05", value: lora.weight, title: t("Вага") });
-    weight.addEventListener("change", () => {
+    // A slider from -10 to 10 with the number at its end; both change the same weight.
+    const slider = el("input", { type: "range", min: "-10", max: "10", step: "0.1", value: lora.weight, title: t("Вага") });
+    const number = el("input", { type: "number", min: "-10", max: "10", step: "0.1", value: lora.weight, title: t("Вага") });
+    const apply = value => {
       const next = activeSet();
       const found = next.loras.find(l => l.name === lora.name);
-      if (found) found.weight = Number(weight.value) || 0;
+      if (found) found.weight = Math.min(10, Math.max(-10, Math.round((Number(value) || 0) * 100) / 100));
       saveSet(next);
-    });
-    return layer("loras", lora.name, () => change({ loras: activeSet().loras.filter(l => l.name !== lora.name) }), weight);
+    };
+    slider.addEventListener("input", () => { number.value = slider.value; });
+    slider.addEventListener("change", () => apply(slider.value));
+    number.addEventListener("change", () => apply(number.value));
+    return layer("loras", lora.name, () => change({ loras: activeSet().loras.filter(l => l.name !== lora.name) }), el("div", { className: "weight" }, slider, number));
   });
   side.replaceChildren(
     el("h2", { textContent: t("Активний набір") }),

@@ -113,5 +113,6 @@ async function start() {
 
 search.addEventListener("input", render);
 addEventListener("recomfy:modelset", marks);
+addEventListener("recomfy:covers-done", start);
 addEventListener("recomfy:civitai-key", () => { notice.hidden = true; start(); });
 export const showLibrary = start;

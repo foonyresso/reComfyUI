@@ -9,6 +9,7 @@ let lists = null;
 const infos = new Map();
 
 export function forgetLists() { lists = null; }
+export function forgetInfos() { infos.clear(); }
 export async function loadLists() {
   // A failed answer is not kept, so that the next opening of the tab asks again (the server may have been restarting).
   if (!lists) lists = await fetch("api/models").then(r => r.ok ? r.json() : null).catch(() => null);

@@ -1,6 +1,6 @@
 /* The card of one model (a dialog over the page). */
 #model-card {
-  width: calc(100% - 2 * var(--gap)); height: calc(100% - 2 * var(--gap)); max-width: none; max-height: none; padding: 0; overflow: hidden;
+  width: 80%; height: 80%; max-width: none; max-height: none; padding: 0; overflow: hidden;
   background: var(--panel); color: var(--text); border: 1px solid var(--line); border-radius: 16px; box-shadow: 0 24px 80px rgb(0 0 0 / .55);
 }
 #model-card[open] { display: block; }

@@ -1,0 +1,6 @@
+/* The buttons that fetch and check the covers, in the library bar. */
+#models .covers { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+#models .covers button { padding: 5px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+#models .covers button:hover:not(:disabled) { background: var(--hover); }
+#models .covers button:disabled { opacity: .45; cursor: default; }
+#models .covers .line { color: var(--muted); font-size: 12px; }

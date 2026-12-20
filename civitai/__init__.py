@@ -215,6 +215,8 @@ def from_sidecar(kind, name, path):
 
 
 def setup(routes, require_own_page):
+    covers.setup(routes, require_own_page)
+
     @routes.get("/recomfy/api/models/preview")
     async def preview(request):
         path = listed_path(request.query.get("kind", ""), request.query.get("name", ""))
@@ -290,3 +292,6 @@ def setup(routes, require_own_page):
             return web.json_response({"error": "network"}, headers=NO_CACHE)
         write_json(cached, answer)
         return web.json_response(answer, headers=NO_CACHE)
+
+
+from . import covers  # noqa: E402  (it uses the helpers above)
