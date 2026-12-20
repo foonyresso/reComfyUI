@@ -70,11 +70,12 @@ footer {
 #form.small .seg:not(:first-child), #form.small .seg-head { display: none; }
 #form:focus-within { border-color: var(--accent); }
 
-#editors { flex: 1; min-width: 0; display: flex; gap: 6px; }
-.seg { flex: 1; min-width: 0; display: flex; flex-direction: column; border-radius: 10px; }
+#editors { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.seg { min-width: 0; display: flex; align-items: flex-start; border-radius: 10px; }
+.seg > .editor { flex: 1; }
 .multi .seg { background: rgb(255 255 255 / .03); border: 1px solid var(--line); }
 .seg.over { border-color: var(--accent); }
-.seg-head { display: none; justify-content: space-between; align-items: center; padding: 3px 4px 0; }
+.seg-head { order: 1; display: none; flex-direction: column; align-items: center; gap: 2px; padding: 4px 4px 0 0; }
 .multi .seg-head { display: flex; }
 .seg-head > * { display: grid; place-items: center; width: 20px; height: 20px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 .seg-head .grip { cursor: grab; }
@@ -106,6 +107,7 @@ footer {
   scrollbar-width: none;
   transition: height .25s ease;
 }
+.multi .editor textarea { max-height: 14dvh; }
 .colored .editor textarea { color: transparent; caret-color: var(--text); }
 .editor textarea::placeholder { color: var(--muted); }
 #form.small .mirror { white-space: pre; }

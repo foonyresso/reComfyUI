@@ -186,24 +186,25 @@ function shrink(small) {
   for (const box of list) box.style.transition = "none";
   form.classList.toggle("small", small);
   for (const box of list) box.style.height = "auto";
-  const to = `${small ? list[0].offsetHeight : Math.max(...list.map(box => box.scrollHeight))}px`;
+  const to = list.map(box => `${small ? list[0].offsetHeight : box.scrollHeight}px`);
   form.classList.toggle("small", !small);
   for (const box of list) box.style.height = from;
   list[0].offsetHeight; // applies the starting size, so that the change from it is animated
   form.style.transition = "";
   form.classList.toggle("small", small);
-  for (const box of list) { box.style.transition = ""; box.style.height = to; box.scrollTop = 0; }
+  list.forEach((box, i) => { box.style.transition = ""; box.style.height = to[i]; box.scrollTop = 0; });
   if (small) sessionStorage.recomfySmall = "1";
   else delete sessionStorage.recomfySmall;
 }
 
-// All fields are as high as the longest text.
+// Each field is as high as its own text, so changing one does not move the others.
 function fit() {
   if (form.classList.contains("small")) return;
   const list = boxes();
-  for (const box of list) box.style.height = "auto";
-  const height = `${Math.max(...list.map(box => box.scrollHeight))}px`;
-  for (const box of list) box.style.height = height;
+  for (const box of list) {
+    box.style.height = "auto";
+    box.style.height = `${box.scrollHeight}px`;
+  }
 }
 
 form.addEventListener("submit", event => {

@@ -164,7 +164,7 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 #tools button:focus-visible { outline: 1px solid var(--accent); }
 #tools svg { width: 17px; height: 17px; }
 #negative[aria-pressed="true"] { background: rgb(255 107 138 / .18); }
-#negative[aria-pressed="true"] svg { stroke: var(--negative); }
+#negative svg { stroke: var(--negative); }
 #box-gear[aria-pressed="true"] { background: rgb(185 164 255 / .16); }
 
 #box-settings { display: none; flex: 1; min-width: 0; max-height: 50dvh; padding: 4px 6px; overflow-y: auto; }
