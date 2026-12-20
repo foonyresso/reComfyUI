@@ -4,13 +4,13 @@ import { options } from "../workflow.js";
 
 export const LATENT = "Latent";
 // Multiples of 32: the final size is the same for every upscaler.
-const round32 = n => Math.max(32, Math.round(n / 32) * 32);
+const round64 = n => Math.max(64, Math.round(n / 64) * 64);
 
 // The size of the picture that will be finished: the first pass, or the enlarged one when Hires fix is on.
 export function finalSize(own, width, height) {
   if (!own.hiresOn) return { width, height };
   const scale = Math.min(4, Math.max(1, Number(own.hiresScale) || 2));
-  return { width: round32(width * scale), height: round32(height * scale) };
+  return { width: round64(width * scale), height: round64(height * scale) };
 }
 
 export async function addHires(graph, own, { vae, width, height }) {
