@@ -1,0 +1,70 @@
+/* The logo: the opening animation and the window's waiting screen (desktop/app/waiting.html). */
+.wordmark { margin: 0; color: #f4f1ec; font-weight: 700; letter-spacing: -.02em; }
+.wordmark b { background: linear-gradient(100deg, #8ee7f2, #b9a4ff); background-clip: text; color: transparent; }
+
+.emblem { position: relative; display: grid; place-items: center; width: 190px; height: 190px; }
+.emblem > svg, .emblem > img { grid-area: 1 / 1; }
+.emblem > svg { width: 100%; height: 100%; overflow: visible; rotate: -90deg; }
+.emblem > img { width: 50%; }
+.emblem circle { fill: none; stroke-width: 2.5; }
+.emblem .track { stroke: rgb(190 210 240 / .14); }
+.emblem .arc { stroke-linecap: round; filter: drop-shadow(0 0 5px #9fb4f8); }
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 18px;
+  background: radial-gradient(circle at 50% 45%, #2a3142, #121419 65%);
+  pointer-events: none;
+  animation: leave .4s 1.35s ease-in forwards;
+}
+.no-splash #splash { display: none; }
+#splash .wordmark { font-size: 34px; animation: rise .55s .35s ease-out both; }
+#splash .arc { stroke-dasharray: 100; animation: draw 1.05s cubic-bezier(.45, 0, .25, 1) both; }
+#splash img { animation: appear .6s cubic-bezier(.2, 1.4, .4, 1) both; }
+
+/* A wave and sparks when the ring closes. */
+#splash .emblem::after {
+  content: "";
+  position: absolute;
+  inset: 4%;
+  border: 2px solid rgb(255 195 168 / .7);
+  border-radius: 50%;
+  opacity: 0;
+  animation: wave .6s 1s ease-out;
+}
+#splash i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: var(--s);
+  height: var(--s);
+  margin: calc(var(--s) / -2);
+  background: var(--c);
+  clip-path: polygon(50% 0, 57% 43%, 100% 50%, 57% 57%, 50% 100%, 43% 57%, 0 50%, 43% 43%);
+  opacity: 0;
+  animation: fly .75s .9s ease-out;
+}
+#splash i:nth-of-type(1) { --x: -105px; --y: -60px; --s: 24px; --c: #8ee7f2; }
+#splash i:nth-of-type(2) { --x: 100px; --y: -80px; --s: 30px; --c: #ffc3a8; }
+#splash i:nth-of-type(3) { --x: 125px; --y: 15px; --s: 16px; --c: #dcbcf5; }
+#splash i:nth-of-type(4) { --x: 80px; --y: 90px; --s: 22px; --c: #b9a4ff; }
+#splash i:nth-of-type(5) { --x: -90px; --y: 75px; --s: 18px; --c: #ffe2c4; }
+#splash i:nth-of-type(6) { --x: -130px; --y: 5px; --s: 12px; --c: #a9e4ff; }
+
+@keyframes draw { from { stroke-dashoffset: 100; } to { stroke-dashoffset: 0; } }
+@keyframes appear { from { opacity: 0; scale: .7; } }
+@keyframes rise { from { opacity: 0; translate: 0 10px; } }
+@keyframes wave { from { opacity: 1; scale: 1; } to { opacity: 0; scale: 1.45; } }
+@keyframes fly { 30% { opacity: 1; } to { translate: var(--x) var(--y); rotate: 30deg; opacity: 0; } }
+@keyframes leave { to { opacity: 0; visibility: hidden; } }
+
+@media (prefers-reduced-motion: reduce) {
+  #splash * , #splash .emblem::after { animation: none !important; }
+  #splash { animation-delay: .5s; }
+}

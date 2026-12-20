@@ -25,12 +25,17 @@ async function openInterface() {
   if (!ok) openTab();
 }
 
+// The sidebar takes an icon as a CSS class.
+const style = document.createElement("style");
+style.textContent = `.recomfy-icon { display: inline-block; width: 1.5em; height: 1.5em; background: url("${page}img/mark.svg") center / contain no-repeat; }`;
+document.head.append(style);
+
 app.registerExtension({
   name: "reComfyUI.button",
   setup() {
     app.extensionManager.registerSidebarTab({
       id: "recomfy",
-      icon: "pi pi-sparkles",
+      icon: "recomfy-icon",
       title: "reComfy",
       tooltip: "Відкрити reComfyUI",
       type: "custom",

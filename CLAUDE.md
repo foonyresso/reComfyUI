@@ -5,7 +5,7 @@ It uses ComfyUI's own backend and changes nothing in ComfyUI itself. It is meant
 Windows, macOS and Linux, and it is planned to grow large, with many separate features.
 
 Read this file first. Why things are the way they are: [docs/decisions.md](docs/decisions.md).
-The user's design references (not built yet): [docs/design/](docs/design/README.md).
+The user's design references: [docs/design/](docs/design/README.md).
 
 ## Hard rules
 
@@ -40,6 +40,8 @@ The user's design references (not built yet): [docs/design/](docs/design/README.
 | `web/index.html` | The page |
 | `web/css/base.css` | Colours (variables at the top), the image and the prompt |
 | `web/css/controls.css` | The toolbar, the left menus and the settings window |
+| `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
+| `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit), the editing toolbar |
 | `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
@@ -86,7 +88,8 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 ## State
 
 Works: image with a prompt line, Create/Stop, live preview and progress, automatic model choice, base settings
-(sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window.
+(sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
+the logo, wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації").
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
 user folder) or ComfyUI is started with `--disable-auto-launch`.
 

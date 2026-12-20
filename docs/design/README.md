@@ -1,6 +1,6 @@
 # Design references
 
-The user's sheets, saved for later. **Nothing from them is built yet: build only when the user asks.**
+The user's sheets, saved for later. **Built: the icon, mark, wordmark, opening animation and the line icons the page uses. Build the rest only when the user asks.**
 
 Style: glass, soft glow, pastel gradient from cyan through violet to peach, thin lines, on dark slate.
 
@@ -14,5 +14,5 @@ Style: glass, soft glow, pastel gradient from cyan through violet to peach, thin
 The sheets are blurry pictures, so redraw elements in SVG and CSS instead of cutting them out. Icons follow
 sheets 3 and 4.
 
-A first try at sheets 1 and 2 (logo, app icon, loading ring, progress bar, sparks) was taken back and is in
-commit `18cc7be`; it can be a starting point.
+`mark.svg` and `icon.svg` change together; draw `icon.png` again in a browser, because the glow is an SVG filter that
+many converters skip. Commit `18cc7be` has an unused loading ring, progress bar and sparks for generation.
