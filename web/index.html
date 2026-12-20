@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="css/collapse.css">
   <link rel="stylesheet" href="css/go.css">
   <link rel="stylesheet" href="css/progress.css">
+  <link rel="stylesheet" href="css/size.css">
   <link rel="stylesheet" href="css/splash.css">
   <link rel="stylesheet" href="css/settings/window.css">
   <link rel="stylesheet" href="css/settings/interface.css">
@@ -74,6 +75,7 @@
     <symbol id="i-face" viewBox="0 0 24 24"><path d="M3.500 8v-2.500a2 2 0 0 1 2-2H8M16 3.500h2.500a2 2 0 0 1 2 2V8M20.500 16v2.500a2 2 0 0 1-2 2H16M8 20.500H5.500a2 2 0 0 1-2-2V16"/><circle cx="12" cy="12" r="5"/><path d="M10 11v.1M14 11v.1M10.200 14c1.100.900 2.500.900 3.600 0"/></symbol>
     <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2"/><path d="M12 6.500V14M5 11.500L12 9l7 2.500M12 14l-4.500 6.500M12 14l4.500 6.500"/></symbol>
     <symbol id="i-scripts" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M4 8h14M14 4l4 4-4 4M20 16H6M10 12l-4 4 4 4"/></symbol>
     <symbol id="i-negative" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M12 8v8M8 12h8"/></symbol>
     <symbol id="i-grip" viewBox="0 0 24 24"><path d="M9 6v.01M15 6v.01M9 12v.01M15 12v.01M9 18v.01M15 18v.01" stroke-width="2.500"/></symbol>
@@ -203,10 +205,16 @@
         <label class="wide">Розклад (scheduler)<select data-key="scheduler"><option value="">Авто</option></select></label>
         <label>Кроки<input type="number" data-key="steps" placeholder="Авто" min="1" max="150"></label>
         <label>CFG<input type="number" data-key="cfg" placeholder="Авто" min="0" max="30" step="0.1"></label>
-        <label>Ширина<input type="number" data-key="width" placeholder="1024" min="64" step="8"></label>
-        <label>Висота<input type="number" data-key="height" placeholder="1024" min="64" step="8"></label>
+        <div class="wide" id="size" role="group" aria-label="Розмір">
+          <div class="size-chips" id="size-ratios" aria-label="Пропорції"></div>
+          <div class="size-chips" id="size-long" aria-label="Довша сторона"></div>
+          <div class="size-dims">
+            <label>Ширина<input type="number" data-key="width" placeholder="1024" min="64" step="8"></label>
+            <button type="button" id="size-swap" title="Поміняти орієнтацію" aria-label="Поміняти орієнтацію"><svg class="icon" aria-hidden="true"><use href="#i-swap"/></svg></button>
+            <label>Висота<input type="number" data-key="height" placeholder="1024" min="64" step="8"></label>
+          </div>
+        </div>
         <label class="wide">Seed<input type="number" data-key="seed" placeholder="Випадковий" min="0"></label>
-        <label class="wide">Негативний промпт<textarea data-key="negative" rows="2" placeholder="Авто"></textarea></label>
       </fieldset>
     </section>
     <section class="panel glass" id="panel-hires" aria-label="Hires fix">
@@ -251,6 +259,7 @@
   <footer>
     <div id="row">
       <form id="form" class="glass collapsed">
+        <textarea data-key="negative" hidden></textarea>
         <div id="tools">
           <button type="button" id="split" title="Додати ще одне поле промпту" aria-label="Додати поле"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
           <button type="button" id="negative" title="Негативний промпт" aria-label="Негативний промпт" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-negative"/></svg></button>
@@ -310,6 +319,7 @@
   <script type="module" src="js/toolbar.js"></script>
   <script type="module" src="js/menus.js"></script>
   <script type="module" src="js/hotkeys.js"></script>
+  <script type="module" src="js/size.js"></script>
   <script type="module" src="js/desktop.js"></script>
   <script type="module" src="js/settings/window.js"></script>
   <script type="module" src="js/settings/general.js"></script>

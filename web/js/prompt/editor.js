@@ -109,10 +109,6 @@ editors.addEventListener("input", event => {
   paint(box);
 });
 editors.addEventListener("scroll", event => { if (event.target instanceof HTMLTextAreaElement) paint(event.target); }, true);
-// The negative prompt can also be edited in the base settings.
-negativeField.addEventListener("input", event => {
-  if (negative && event.isTrusted) render();
-});
 
 // Runs `change` and lets the box grow or shrink to its new height instead of jumping.
 function animated(change) {

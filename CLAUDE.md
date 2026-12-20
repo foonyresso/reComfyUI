@@ -69,6 +69,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/img/` | `mark.svg` (logo), `icon.svg` (the logo on a tile, browser tab), `icons/` (the user's ready action buttons, used as they are: `generate` and `stop` are the Create/Stop button; `upscale`, `regenerate`, `merge-checkpoint`, `merge-lora` and `extract-tags` wait for their features). `desktop/app/icon.png` is `icon.svg` at 512×512 |
 | `web/js/app.js` | Prompt, Create/Stop, progress, showing the image |
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the zoom buttons |
+| `web/js/size.js`, `web/css/size.css` | Size picker in the base settings: ratio chips, long-side chips, width/height with a swap button. Click the active ratio again to step up (multiples of 64, within 1%) |
 | `web/js/menus.js` | Left menus (hover peeks, click pins), the logo's restart |
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
@@ -139,7 +140,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 ## State
 
 Works: image with a prompt box that folds while unused, Create/Stop, live preview and progress, automatic model choice, base settings
-(sampler, scheduler, steps, CFG, size, seed, negative; empty means automatic), live refresh, desktop window,
+(sampler, scheduler, steps, CFG, size, seed; empty means automatic; the negative prompt lives only in the prompt box), live refresh, desktop window,
 the logo (a click restarts the page), wordmark, gradient line icons and the opening animation (once per tab, off with "Анімації"), the settings window (general, interface: Ukrainian or English, dark, black or light
 theme, panels, accent; samplers and schedulers; files), downloads of tag files and the missing-file card.
 The window opens together with ComfyUI unless switched off in the settings window (`reComfyUI.json` in ComfyUI's
