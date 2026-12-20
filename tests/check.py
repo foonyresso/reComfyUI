@@ -17,13 +17,15 @@ def note(line):
     results.append(line)
 
 
-def drive(program, *extra):
+def drive(program, expected, *extra):
     done = subprocess.run([program, os.path.join(ROOT, "tests"), *extra], stdout=subprocess.PIPE,
                           stderr=subprocess.STDOUT, text=True, encoding="utf-8", errors="replace", timeout=150)
     print(done.stdout, flush=True)
     found = [line[7:] for line in done.stdout.splitlines() if line.startswith("RESULT ")]
     for line in found or ["FAIL the window did not start: " + done.stdout.strip()[-600:].replace("\n", " | ")]:
         note(line)
+    if len(found) != expected or done.returncode:
+        note(f"FAIL {len(found)} of {expected} results, exit code {done.returncode}")
 
 
 def launcher():
@@ -51,8 +53,8 @@ def launcher():
 
 
 program = launch.install()
-drive(program)
-drive(program, "--control")
+drive(program, 8)
+drive(program, 3, "--control")
 launcher()
 bad = any(line.startswith("FAIL") for line in results)
 if os.environ.get("GITHUB_ACTIONS"):

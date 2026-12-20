@@ -41,7 +41,8 @@ function press(letter) {
     Add-Type 'using System;using System.Runtime.InteropServices;public class K{[DllImport("user32.dll")]public static extern void keybd_event(byte v,byte s,uint f,IntPtr x);[DllImport("user32.dll")]public static extern uint MapVirtualKey(uint c,uint t);}'
     $s=[byte][K]::MapVirtualKey(${vk},0)
     [K]::keybd_event(17,29,0,0);[K]::keybd_event(${vk},$s,0,0);[K]::keybd_event(${vk},$s,2,0);[K]::keybd_event(17,29,2,0)`;
-  execFileSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")]);
+  execFileSync("powershell", ["-NoProfile", "-EncodedCommand", Buffer.from(script, "utf16le").toString("base64")],
+    { stdio: "ignore" }); // PowerShell writes progress without a line end, which would swallow our RESULT lines
 }
 
 async function run(window) {
@@ -57,6 +58,9 @@ async function run(window) {
   window.focus();
   page.focus();
   report("window is in front", await until(() => window.isFocused()));
+
+  // The very first xdotool key on a fresh virtual screen gets lost, so let it be a harmless one.
+  if (process.platform === "linux") { execFileSync("xdotool", ["key", "shift"]); await sleep(500); }
 
   if (control) {
     Menu.setApplicationMenu(Menu.buildFromTemplate([...(mac ? [{ role: "appMenu" }] : []), { role: "fileMenu" }]));
