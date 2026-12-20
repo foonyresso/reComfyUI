@@ -12,12 +12,12 @@ function say(severity, detail) {
 }
 
 function openTab() {
-  if (!window.open(page, "recomfy")) say("warn", `Браузер не дав відкрити вкладку. Адреса: ${new URL(page, location.href)}`);
+  if (!window.open(page, "recomfy")) say("warn", `The browser blocked the tab. Address: ${new URL(page, location.href)}`);
 }
 
 async function openInterface() {
   if (!hasWindow) return openTab();
-  say("info", "Відкриваю вікно… Уперше воно спершу завантажується.");
+  say("info", "Opening the window… The first time it downloads first.");
   let ok = false;
   try {
     ok = (await (await fetch(`${page}api/desktop`, { method: "POST", headers: { "X-reComfyUI": "1" } })).json()).ok;
@@ -37,14 +37,14 @@ app.registerExtension({
       id: "recomfy",
       icon: "recomfy-icon",
       title: "reComfy",
-      tooltip: "Відкрити reComfyUI",
+      tooltip: "Open reComfyUI",
       type: "custom",
       // true: nothing to unfold in the sidebar, the click is the whole action
       onToggle() { openInterface(); return true; },
       // Older ComfyUI ignores onToggle and unfolds a panel instead
       render(element) {
         const open = document.createElement("button");
-        open.textContent = "Відкрити reComfyUI";
+        open.textContent = "Open reComfyUI";
         open.style.margin = "12px";
         open.onclick = openInterface;
         element.replaceChildren(open);

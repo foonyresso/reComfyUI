@@ -136,7 +136,7 @@ To test without disturbing a running ComfyUI, start a second one from the ComfyU
 
 ## Conventions
 
-- Text the user sees is written in Ukrainian and translated through `web/js/lang/`: a new string goes into `en.js`
+- The interface is English by default, Ukrainian is an option in the settings. Text is written in Ukrainian in the code and translated through `web/js/lang/`: a new string goes into `en.js`
   too, and a string made in JavaScript goes through `t()`. Code, comments, docs and commits are English.
 - Plain JavaScript modules and Python's standard library: no build step, nothing for the user to install.
 - Everything goes to `main`. No other branches.

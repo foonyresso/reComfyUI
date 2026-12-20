@@ -1,7 +1,7 @@
-// The language of the interface. The Ukrainian text is the key; another language is a dictionary beside this file.
+// The language of the interface: English unless the user chose Ukrainian. The Ukrainian text is the key; English is the dictionary beside this file.
 import en from "./en.js";
 
-export const lang = localStorage.recomfyLang === "en" ? "en" : "uk";
+export const lang = localStorage.recomfyLang === "uk" ? "uk" : "en";
 export const locale = lang;
 const words = lang === "en" ? en : {};
 
