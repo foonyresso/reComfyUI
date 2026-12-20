@@ -20,6 +20,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
 NO_CACHE = {"Cache-Control": "no-store"}
 PREFERENCES = os.path.join(folder_paths.get_user_directory(), "reComfyUI.json")
+# Text files with one option per line, used as __name__ in prompts. In the user folder, so updates keep them.
+WILDCARDS = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "wildcards")
 # Opens the window; the window itself waits until ComfyUI answers.
 LAUNCH = [sys.executable, os.path.join(HERE, "desktop", "launch.py"), f"--comfy-url=http://127.0.0.1:{args.port}"]
 
@@ -78,6 +80,26 @@ async def autostart_write(request):
     with open(PREFERENCES, "w", encoding="utf-8") as f:
         json.dump({"autostart": enabled}, f)
     return web.json_response({"enabled": enabled})
+
+
+@routes.get("/recomfy/api/wildcards")
+async def wildcards(request):
+    """Every .txt file in the wildcards folder: {"style/colors": ["red", "blue"], ...}. Lines starting with # are notes."""
+    os.makedirs(WILDCARDS, exist_ok=True)
+    found = {}
+    for folder, _, names in os.walk(WILDCARDS):
+        for name in names:
+            if not name.lower().endswith(".txt"):
+                continue
+            path = os.path.join(folder, name)
+            key = os.path.relpath(path, WILDCARDS)[:-4].replace(os.sep, "/")
+            try:
+                with open(path, encoding="utf-8-sig") as f:
+                    lines = [line.strip() for line in f]
+            except (OSError, UnicodeDecodeError):
+                continue
+            found[key] = [line for line in lines if line and not line.startswith("#")]
+    return web.json_response(found, headers=NO_CACHE)
 
 
 @routes.get("/recomfy/api/desktop")

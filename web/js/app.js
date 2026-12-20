@@ -1,4 +1,5 @@
 import { buildWorkflow, SIZE } from "./workflow.js";
+import { expand, loadWildcards } from "./dynamic.js";
 import { settings } from "./options.js";
 
 const $ = id => document.getElementById(id);
@@ -82,7 +83,13 @@ async function start() {
   try {
     const own = settings();
     sessionStorage.recomfySize = `${own.width || SIZE}x${own.height || SIZE}`;
-    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(prompt, own) });
+    // Dynamic prompts: {a|b} and __wildcards__ are resolved with the seed, so the same seed gives the same image.
+    own.seed = Number(own.seed) || Math.floor(Math.random() * 2 ** 32);
+    const options = { seed: own.seed, wildcards: await loadWildcards(true), missing: [] };
+    const text = expand(prompt, options);
+    if (own.negative) own.negative = expand(own.negative, options);
+    if (options.missing.length) status(`Немає списку: ${options.missing.map(n => `__${n}__`).join(", ")}`);
+    const response = await post("/prompt", { client_id: clientId, prompt: await buildWorkflow(text, own) });
     const answer = await response.json();
     if (!response.ok) {
       const detail = Object.values(answer.node_errors ?? {})[0]?.errors?.[0];

@@ -46,6 +46,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/canvas.js` | Image size on screen (1 image pixel = 1 screen pixel, shrunk to fit; `--gap` from the panels), the editing toolbar |
 | `web/js/menus.js` | Left menus (hover peeks, click pins) and the settings window |
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
+| `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
 | `web/js/live.js` | Live refresh |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
@@ -64,6 +65,13 @@ The user's design references: [docs/design/](docs/design/README.md).
   reloads the page. The prompt (`localStorage`) and a running generation (`sessionStorage`) survive it.
   New features must survive a reload too.
 - So put as much as possible in `web/`. Only `__init__.py` needs a ComfyUI restart.
+
+## Dynamic prompts
+
+Own implementation, not the `dynamicprompts` package: it runs in the page (live refresh, no install, same
+result everywhere) and is seeded. Wildcards are `.txt` files (one option per line, `#` for notes) in the
+`reComfyUI/wildcards/` folder inside ComfyUI's user folder, served by `/recomfy/api/wildcards`; a subfolder
+becomes `__folder/name__`. The prompt and the negative are expanded with the seed before the workflow is built.
 
 ## Run and test
 

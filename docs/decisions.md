@@ -25,3 +25,8 @@ They block Electron's sandbox. `launch.py` shows the command instead of quietly 
 ## The window opens with ComfyUI
 Asked for by the user, on by default. The switch is stored by ComfyUI (`reComfyUI.json` in its user folder),
 not in the browser, because Python reads it before any page is open.
+
+## Dynamic prompts are our own code
+The `dynamicprompts` package would need installing into each user's ComfyUI Python and would run in
+Python, away from the page and its seed. About 150 lines of JavaScript cover the same syntax, and wildcard
+files live in ComfyUI's user folder so updates of the extension never touch them.
