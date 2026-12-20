@@ -3,6 +3,7 @@
 import { changeWeight } from "./weights.js";
 import { highlight } from "./highlight.js";
 import { setupTags } from "./tags.js";
+import { setupColors } from "./colors.js";
 import { loadWildcards } from "../dynamic.js";
 import { t } from "../lang/index.js";
 
@@ -17,6 +18,8 @@ export const prefs = { highlight: true, complete: true, spaces: true, escape: tr
 let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [""];
 let negative = sessionStorage.recomfyNegative === "1";
 let dragged = -1;
+let lastBox = null;
+let redrawColors = () => {};
 
 const clean = text => text.trim().replace(/[,\s]+$/, "");
 // The fields are one prompt: the text of each follows the one before.
@@ -136,6 +139,7 @@ function configure(open) {
   animated(() => {
     form.classList.toggle("configuring", open);
     gear.setAttribute("aria-pressed", open);
+    if (open) redrawColors();
   });
   if (!open) editors.querySelector("textarea")?.focus();
 }
@@ -198,20 +202,39 @@ function openTab(name) {
 for (const tab of tabs) tab.addEventListener("click", () => openTab(tab.dataset.tab));
 openTab(sessionStorage.recomfyBoxTab ?? "syntax");
 
+const saveBox = () => { localStorage.recomfyBox = JSON.stringify(prefs); };
+redrawColors = setupColors(prefs, saveBox);
+
 for (const input of document.querySelectorAll("[data-pref]")) {
   input.checked = prefs[input.dataset.pref];
   input.addEventListener("change", () => {
     prefs[input.dataset.pref] = input.checked;
-    localStorage.recomfyBox = JSON.stringify(prefs);
+    saveBox();
     form.classList.toggle("colored", prefs.highlight);
     editors.querySelectorAll("textarea").forEach(paint);
   });
 }
 
+editors.addEventListener("focusin", event => { if (event.target instanceof HTMLTextAreaElement) lastBox = event.target; });
+
+// The lists the user has, as buttons that put __name__ into the prompt.
 loadWildcards().then(found => {
-  const count = Object.keys(found).length;
-  $("wild-hint").textContent = count ? t("Знайдено списків: {0}.", count)
-    : t("Списків ще немає. Поклади .txt файли (один варіант у рядку) у папку reComfyUI/wildcards в папці користувача ComfyUI.");
+  const names = Object.keys(found).sort();
+  $("wild-hint").textContent = names.length ? t("Твої списки ({0}). Натисни, щоб вставити в промпт:", names.length)
+    : t("Списків ще немає. Щоб зробити перший, поклади текстовий файл hair.txt (один варіант у рядку) у папку wildcards. Тоді в промпті пиши __hair__.");
+  $("wild-list").replaceChildren(...names.map(name => {
+    const chip = Object.assign(document.createElement("button"), { type: "button", textContent: `__${name}__` });
+    chip.addEventListener("click", () => {
+      configure(false);
+      const box = (lastBox?.isConnected ? lastBox : null) ?? editors.querySelector("textarea");
+      box.focus();
+      if (!document.execCommand("insertText", false, chip.textContent)) {
+        box.setRangeText(chip.textContent, box.selectionStart, box.selectionEnd, "end");
+        box.dispatchEvent(new Event("input", { bubbles: true }));
+      }
+    });
+    return chip;
+  }));
 });
 
 setupTags(editors, prefs);

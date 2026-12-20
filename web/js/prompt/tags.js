@@ -1,12 +1,13 @@
 // Tag suggestions from the CSV files in the extension's tags folder, and the choice of files.
 import { loadWildcards } from "../dynamic.js";
 import { t, locale } from "../lang/index.js";
-import { parseTags, merge, search, currentToken, insertion, TYPES } from "./tagfile.js";
+import { parseTags, merge, search, currentToken, insertion, mark, TYPES } from "./tagfile.js";
 
 const list = document.getElementById("tag-files");
 const hint = document.getElementById("tag-hint");
-let names = [];
+let names = []; // in the order of priority
 let off = new Set(JSON.parse(localStorage.recomfyTagsOff ?? "[]"));
+let order = JSON.parse(localStorage.recomfyTagsOrder ?? "[]");
 const loaded = new Map(); // file name -> parsed tags
 let tags = [];
 
@@ -22,17 +23,36 @@ async function refresh() {
   tags = merge(await Promise.all(names.filter(n => !off.has(n)).map(load)));
   hint.textContent = !names.length ? t("Файлів тегів немає. Скачай їх у налаштуваннях, вкладка «Файли».")
     : tags.length ? t("Тегів: {0}", tags.length.toLocaleString(locale)) : t("Жодного файлу не обрано.");
+  drawFiles();
 }
 
+// Each file has its own switch and its place in the list: a tag from a higher file comes first.
 function drawFiles() {
-  list.replaceChildren(...names.map(name => {
-    const label = document.createElement("label");
-    label.className = "toggle";
+  list.replaceChildren(...names.map((name, i) => {
+    const row = Object.assign(document.createElement("div"), { className: "file-row" });
+    const label = Object.assign(document.createElement("label"), { className: "toggle" });
     const input = Object.assign(document.createElement("input"), { type: "checkbox", checked: !off.has(name) });
     input.setAttribute("role", "switch");
     input.addEventListener("change", () => { input.checked ? off.delete(name) : off.add(name); store(); });
-    label.append(name, input);
-    return label;
+    const title = Object.assign(document.createElement("span"), { textContent: name });
+    const size = loaded.has(name) && !off.has(name)
+      ? Object.assign(document.createElement("small"), { textContent: loaded.get(name).length.toLocaleString(locale) }) : "";
+    label.append(title, size, input);
+    const move = (by, text) => {
+      const button = Object.assign(document.createElement("button"), { type: "button", textContent: text, title: t("Вищий пріоритет") });
+      button.title = by < 0 ? t("Вище в списку: його теги йдуть першими") : t("Нижче в списку");
+      button.setAttribute("aria-label", button.title);
+      button.disabled = i + by < 0 || i + by >= names.length;
+      button.addEventListener("click", () => {
+        [names[i], names[i + by]] = [names[i + by], names[i]];
+        order = [...names];
+        localStorage.recomfyTagsOrder = JSON.stringify(order);
+        refresh();
+      });
+      return button;
+    };
+    row.append(label, move(-1, "▲"), move(1, "▼"));
+    return row;
   }));
 }
 
@@ -71,11 +91,21 @@ export async function setupTags(container, prefs) {
   function update() {
     if (!prefs.complete || box.selectionStart !== box.selectionEnd) return close();
     token = currentToken(box.value, box.selectionStart);
+    // Artists are written "@name", the files have "name".
+    const { mark: prefix, query } = mark(token.text);
     if (/^__[^\s]*$/.test(token.text)) {
       const query = token.text.slice(2).replace(/_+$/, "").toLowerCase();
       found = wild.filter(name => name.toLowerCase().includes(query)).slice(0, 8)
         .map(name => ({ tag: { name: `__${name}__`, type: "wild", count: 0, aliases: [] }, wild: true }));
-    } else found = tags.length && token.text.length >= 2 ? search(tags, token.text) : [];
+    } else {
+      found = tags.length && query.length >= 2 ? search(tags, query) : [];
+      // Several words without a comma ("masterpiece 1g"): the last word is the tag being typed.
+      const space = query.lastIndexOf(" ");
+      if (!found.length && space > 0 && query.length - space > 2) {
+        found = search(tags, query.slice(space + 1));
+        if (found.length) token = { start: token.start + prefix.length + space + 1, text: query.slice(space + 1) };
+      } else token = { ...token, start: token.start + prefix.length };
+    }
     chosen = 0;
     draw();
   }
@@ -115,7 +145,6 @@ export async function setupTags(container, prefs) {
     const mode = event.target.dataset?.tags;
     if (!mode) return;
     off = new Set(mode === "none" ? names : []);
-    drawFiles();
     store();
   });
 
@@ -128,6 +157,8 @@ async function readNames() {
   try {
     names = await (await fetch("api/tags")).json();
   } catch { names = []; }
+  // The saved order first, then the new files.
+  names = [...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))];
   drawFiles();
   await refresh();
 }

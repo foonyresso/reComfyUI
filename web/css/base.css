@@ -113,12 +113,16 @@ footer {
 }
 .colored .editor textarea { color: transparent; caret-color: var(--text); }
 .editor textarea::placeholder { color: var(--muted); }
+.hl-text { color: var(--hl-text, var(--text)); }
 .hl-up { color: var(--hl-up); }
 .hl-down { color: var(--hl-down); }
-.hl-same, .hl-bracket { color: var(--accent); }
-.hl-escaped, .hl-comma { color: var(--muted); }
+.hl-bracket { color: var(--hl-bracket, var(--accent)); }
+.hl-escaped { color: var(--hl-escaped, var(--muted)); }
+.hl-comma { color: var(--hl-comma, var(--muted)); }
 .hl-extra { color: var(--hl-extra); }
-.hl-keyword { color: var(--accent); font-weight: 600; }
+.hl-keyword { color: var(--hl-keyword, var(--accent)); font-weight: 600; }
+.hl-wild { color: var(--hl-wild, var(--hl-down)); }
+.hl-dyn { color: var(--hl-dyn, var(--tag-copyright)); }
 
 #form.negative, #form.negative:focus-within { border-color: var(--negative); }
 

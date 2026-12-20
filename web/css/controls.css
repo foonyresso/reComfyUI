@@ -179,7 +179,27 @@ input[type="range"] { width: 100%; margin: 0; accent-color: var(--accent); }
 #tag-all button { padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
 #tag-files .toggle { overflow-wrap: anywhere; }
 #box-settings .note { margin: 8px 0 0; color: var(--muted); font-size: 12px; }
-#box-settings code { color: var(--text); }
+#box-settings code { font-size: 12px; }
+#box-settings code:not([class]) { color: var(--text); }
+#box-settings h3 button { padding: 0 4px; border: 0; background: none; color: var(--accent); font: inherit; font-size: 12px; cursor: pointer; }
+.color-row { display: flex; align-items: center; gap: 10px; padding: 3px 0; font-size: 13px; }
+.color-row > span { flex: 1; min-width: 0; }
+.color-row code { min-width: 96px; text-align: right; }
+.color-row input[type="color"] { width: 30px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }
+.color-row button { width: 22px; padding: 0; border: 0; background: none; color: var(--muted); font-size: 14px; cursor: pointer; }
+.color-row button:hover { color: var(--text); }
+.file-row { display: flex; align-items: center; gap: 2px; }
+.file-row .toggle { flex: 1; min-width: 0; }
+.file-row .toggle small { margin-left: auto; color: var(--muted); font-size: 11px; }
+.file-row button { width: 22px; height: 22px; padding: 0; border: 0; border-radius: 6px; background: none; color: var(--muted); font-size: 10px; cursor: pointer; }
+.file-row button:hover:not(:disabled) { background: var(--hover); color: var(--text); }
+.file-row button:disabled { opacity: .3; cursor: default; }
+dl.syntax { display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; margin: 10px 0 0; font-size: 12px; }
+dl.syntax dt { white-space: nowrap; }
+dl.syntax dd { margin: 0; color: var(--muted); }
+.chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+.chips button { padding: 2px 8px; border: 1px solid var(--line); border-radius: 99px; background: none; color: var(--hl-down); font: inherit; font-size: 12px; cursor: pointer; }
+.chips button:hover { background: var(--hover); }
 
 #suggest {
   position: absolute; left: 0; bottom: calc(100% + 4px); z-index: 2;

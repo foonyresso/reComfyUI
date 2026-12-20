@@ -1,7 +1,7 @@
 // Prompt editor logic: node tests/prompt.mjs
 import { readFileSync } from "node:fs";
 import { changeWeight } from "../web/js/prompt/weights.js";
-import { parseTags, merge, search, currentToken, insertion } from "../web/js/prompt/tagfile.js";
+import { parseTags, merge, search, currentToken, insertion, mark } from "../web/js/prompt/tagfile.js";
 import { highlight } from "../web/js/prompt/highlight.js";
 
 let failed = 0;
@@ -34,5 +34,13 @@ eq("inside", search(tags, "hair").map(x => x.tag.name), ["long_hair", "blue_hair
 eq("token", currentToken("a cat, blue h", 13), { start: 7, text: "blue h" });
 eq("insert", insertion("smile_(x)", { spaces: true, escape: true }), "smile \\(x\\)");
 eq("emoticon", insertion("^_^", { spaces: true, escape: true }), "^_^");
-eq("highlight", highlight("(a:1.3), <lora:x:1>"), '<span class="hl-up">(a:1.3)</span><span class="hl-comma">,</span> <span class="hl-extra">&lt;lora:x:1&gt;</span>\u200b');
+eq("highlight", highlight("1girl, (a:1.3), <lora:x:1>"),
+  '<span class="hl-text">1girl</span><span class="hl-comma">,</span> <span class="hl-up">(a:1.3)</span><span class="hl-comma">,</span> <span class="hl-extra">&lt;lora:x:1&gt;</span>\u200b');
+eq("highlight wildcard and choice", highlight("__hair__ {a|b}"),
+  '<span class="hl-wild">__hair__</span> <span class="hl-dyn">{</span><span class="hl-text">a</span><span class="hl-dyn">|</span><span class="hl-text">b</span><span class="hl-dyn">}</span>\u200b');
+eq("digit first", search(tags, "1g").map(x => x.tag.name), ["1girl"]);
+eq("at sign", mark("@miku"), { mark: "@", query: "miku" });
+eq("artist with at sign", search(tags, mark("@miku").query)[0].tag.name, "hatsune_miku");
+const high = merge([parseTags("rare,0,5\n"), parseTags("rare,0,9\ncommon,0,100\n")]);
+eq("file priority", high.map(x => x.name), ["rare", "common"]);
 process.exit(failed ? 1 : 0);

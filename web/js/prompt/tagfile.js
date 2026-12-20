@@ -27,19 +27,24 @@ function nthComma(line, n) {
   return at;
 }
 
-// Tags from several files, most used first. The same name from two files is kept once.
+// Tags from several files. A file earlier in the list has priority; inside one file the most used come first.
+// The same name from two files is kept once, from the file with the higher priority.
 export function merge(lists) {
   const seen = new Map();
-  for (const tag of lists.flat()) {
-    const old = seen.get(tag.name);
-    if (!old || tag.count > old.count) seen.set(tag.name, tag);
-  }
-  return [...seen.values()].sort((a, b) => b.count - a.count);
+  lists.forEach((list, rank) => {
+    for (const tag of list) if (!seen.has(tag.name)) seen.set(tag.name, { ...tag, rank });
+  });
+  return [...seen.values()].sort((a, b) => a.rank - b.rank || b.count - a.count);
+}
+
+// Artists are often written with a "@" in front, which the tag files do not have.
+export function mark(text) {
+  return text.startsWith("@") ? { mark: "@", query: text.slice(1) } : { mark: "", query: text };
 }
 
 const normal = text => text.toLowerCase().replace(/ /g, "_");
 
-// `tags` must be sorted by count (merge does it). Names that start with the query come first.
+// `tags` must be sorted (merge does it). Names that start with the query come first.
 export function search(tags, query, limit = 8) {
   const q = normal(query.trim());
   if (!q) return [];

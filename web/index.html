@@ -224,7 +224,8 @@
           </div>
           <div class="tab" data-pane="syntax">
             <label class="toggle">Підсвітка синтаксису<input type="checkbox" role="switch" data-pref="highlight" checked></label>
-            <p class="note"><span class="hl-up">(вага:1.2)</span> <span class="hl-down">(вага:0.8)</span> <span class="hl-extra">&lt;lora:назва:1&gt;</span> <span class="hl-keyword">BREAK</span> <span class="hl-bracket">{a|b}</span></p>
+            <h3>Кольори <span><button type="button" id="hl-reset">Скинути всі</button></span></h3>
+            <div id="hl-colors"></div>
             <p class="note">Ctrl/Cmd + ↑ / ↓ змінює вагу виділеного тексту (або тегу під курсором).</p>
           </div>
           <div class="tab" data-pane="complete" hidden>
@@ -232,13 +233,25 @@
             <label class="toggle">Пробіл замість «_»<input type="checkbox" role="switch" data-pref="spaces" checked></label>
             <label class="toggle">Екранувати дужки \( \)<input type="checkbox" role="switch" data-pref="escape" checked></label>
             <h3>Файли тегів <span id="tag-all"><button type="button" data-tags="all">Усі</button><button type="button" data-tags="none">Жодного</button></span></h3>
+            <p class="note">Кожен файл вмикається окремо. Теги з файлу, що вище в списку, показуються першими. Артиста можна почати з «@».</p>
             <div id="tag-files"></div>
             <p id="tag-hint" class="note"></p>
           </div>
           <div class="tab" data-pane="random" hidden>
             <label class="toggle">Випадковий текст<input type="checkbox" role="switch" data-pref="dynamic" checked></label>
-            <p class="note"><code>{a|b|c}</code> — одне з варіантів. <code>{2::a|b}</code> — з вагою. <code>{2$$a|b|c}</code> — два різні. <code>__назва__</code> — рядок зі списку.</p>
+            <p class="note">Коли натискаєш «Створити», програма сама вибирає з варіантів, які ти написав у промпті. Той самий seed дає той самий вибір, новий seed — інший.</p>
+            <dl class="syntax">
+              <dt><code>{red|blue|green}</code></dt><dd>Одне з трьох, навмання. Наприклад: blue.</dd>
+              <dt><code>{3::red|1::blue}</code></dt><dd>Число з «::» — це шанс. Тут червоний випадає втричі частіше.</dd>
+              <dt><code>{2$$red|blue|green}</code></dt><dd>Взяти два різні. Наприклад: green, red.</dd>
+              <dt><code>{1-2$$ and $$a|b|c}</code></dt><dd>Від одного до двох, між ними «and».</dd>
+              <dt><code>{a|{b|c}}</code></dt><dd>Варіанти можна вкладати.</dd>
+              <dt><code>__hair__</code></dt><dd>Один випадковий рядок із файлу hair.txt.</dd>
+            </dl>
+            <h3>Списки (wildcards)</h3>
+            <p class="note">Список — це звичайний текстовий файл .txt: один варіант у рядку, рядок з «#» на початку — нотатка. Файли лежать у папці wildcards в папці користувача ComfyUI. Файл у підпапці пишеться як __папка/назва__.</p>
             <p id="wild-hint" class="note"></p>
+            <div id="wild-list" class="chips"></div>
           </div>
         </section>
         <button type="button" id="box-gear" title="Налаштування поля" aria-label="Налаштування поля" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>

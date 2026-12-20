@@ -68,7 +68,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
-| `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions) |
+| `web/js/prompt/` | The prompt box, bottom left: `editor.js` (up to 4 fields that continue each other, drag to reorder; negative switch; settings with tabs shown inside the box; Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js` + `colors.js` (a colour for each kind of part, kept in `prefs.colors`), `tags.js` + `tagfile.js` (tag and `__wildcard__` suggestions; each tag file has its own switch and place in a priority list; `@artist` finds `artist`) |
 | `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The files are not in git: downloaded from the settings or put there by hand. `__init__.py` lists and serves them |
 | `web/js/prompt/collapse.js`, `web/css/collapse.css` | The prompt box folds to two lines and a fading third (height only) at the start, on Create and on a click elsewhere, and opens on a click in it |
 | `web/js/progress.js`, `web/css/progress.css` | Progress: light running along the edge of the prompt box |
