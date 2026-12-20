@@ -1,4 +1,5 @@
 // The line in the bottom right corner: processor, memory, video memory. Plain English text (hardware names, same in every language); memory turns red near the limit.
+// A quiet "Free memory" button ends the line: it asks ComfyUI to unload models and free memory (not while generating).
 // Shown only in the sections that load the PC: Generation, Tagger, Model Merger, 3D, Video.
 
 const VIEWS = ["generate", "tagger", "merger", "3d", "video"];
@@ -7,6 +8,27 @@ const line = document.createElement("p");
 line.id = "sysstats";
 line.hidden = true;
 document.body.append(line);
+
+const free = document.createElement("button");
+free.type = "button";
+free.className = "free";
+free.textContent = "Free memory";
+free.title = "Unload the models and free memory";
+
+async function release() {
+  free.disabled = true;
+  try {
+    const queue = await (await fetch("/queue")).json();
+    if (queue.queue_running?.length || queue.queue_pending?.length) {
+      free.textContent = "Busy generating";
+    } else {
+      const answer = await fetch("/free", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ unload_models: true, free_memory: true }) });
+      free.textContent = answer.ok ? "Done" : "Failed";
+    }
+  } catch { free.textContent = "Failed"; }
+  setTimeout(() => { free.textContent = "Free memory"; free.disabled = false; }, 2000);
+}
+free.addEventListener("click", release);
 
 const tabs = document.getElementById("tabs");
 const wanted = () => VIEWS.includes(tabs.querySelector('[aria-selected="true"]')?.dataset.view);
@@ -33,7 +55,7 @@ function show(data) {
     parts.push(part(text.filter(Boolean).join(" "), false));
   }
   if (data.gpu) parts.push(part(`VRAM ${gb(data.gpu.used)}/${gb(data.gpu.total)} GB`, false));
-  line.replaceChildren(...parts);
+  line.replaceChildren(...parts, free);
   line.hidden = !parts.length;
 }
 

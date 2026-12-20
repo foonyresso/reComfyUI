@@ -1,3 +1,6 @@
-/* The PC load line in the bottom right corner: small muted text, it does not catch the mouse. */
+/* The PC load line in the bottom right corner: small muted text, only its button catches the mouse. */
 #sysstats { position: fixed; right: var(--gap); bottom: var(--gap); z-index: 2; display: flex; gap: 14px; margin: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; text-shadow: 0 1px 4px var(--text-shadow); pointer-events: none; }
 #sysstats .warn { color: var(--error); }
+#sysstats .free { padding: 0; border: 0; background: none; color: inherit; font: inherit; text-decoration: underline dotted; cursor: pointer; pointer-events: auto; opacity: .7; }
+#sysstats .free:hover { opacity: 1; }
+#sysstats .free:disabled { cursor: default; text-decoration: none; }
