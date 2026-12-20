@@ -467,9 +467,7 @@ export default {
   "Створено": "Created",
   "Автор (нікнейм у файлі)": "Author (nickname in the file)",
   "Не вказано": "Not set",
-  "Немає на цьому комп'ютері: {0}. Відкриваю сторінку, де його можна взяти.": "{0} is not on this computer. Opening the page where it can be got.",
   "Додано в набір моделей: {0}": "Added to the model set: {0}",
-  "Немає на цьому комп'ютері: {0}. Стрілка біля самого рядка відкриє сторінку.": "Not on this computer: {0}. The arrow on its own row opens its page.",
   "Пакетна генерація": "Batch generation",
   "Файл із промптами": "Prompt file",
   "Один промпт × N": "One prompt × N",
@@ -528,4 +526,8 @@ export default {
   "Вибери хоча б одну вісь і її значення.": "Pick at least one axis and its values.",
   "Збираю таблицю…": "Putting the grid together…",
   "Готово, але таблицю не вдалося зберегти в ComfyUI. Збережи її кнопкою на панелі.": "Done, but the grid could not be saved to ComfyUI. Save it with the button on the toolbar.",
+  "Немає на цьому комп'ютері": "Not on this computer",
+  "Знайти": "Find",
+  "Відкрити на Civitai у вкладці «Моделі»": "Open on Civitai in the Models tab",
+  "Цих файлів немає серед моделей ComfyUI. Їх можна знайти й завантажити тут же, у вкладці «Моделі».": "These files are not among ComfyUI's models. They can be found and downloaded right here, in the Models tab.",
 };

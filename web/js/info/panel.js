@@ -123,7 +123,9 @@ export function createPanel(meta, { onClose, onSend } = {}) {
   copyAll.append(t("Копіювати все"));
   bar.append(copyAll);
   if (onSend) {
-    const { positive, negative, settings } = meta;
+    const { positive, negative } = meta;
+    // Everything the groups send (Hires fix, ADetailer too), and Hires / ADetailer switch themselves on.
+    const settings = Object.assign({}, meta.settings, ...groups.map(g => g.send?.settings));
     const pull = groups.find(g => g.id === "models")?.send?.pull; // the files are taken into the Models tab too
     bar.append(button(t("Без промпту"), () => onSend({ settings, pull }, true)),
       button(t("Передати все"), () => onSend({ positive, negative, settings, pull }, true), "primary"));

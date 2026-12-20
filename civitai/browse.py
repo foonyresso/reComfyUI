@@ -1,4 +1,5 @@
 """Models tab, Civitai browser: searches Civitai's models for the page. Nothing is saved here (see download.py)."""
+import re
 from urllib.parse import urlencode
 
 import aiohttp
@@ -66,3 +67,25 @@ def setup(routes, require_own_page):
             "items": [shape_model(m) for m in answer.get("items", [])],
             "next": (answer.get("metadata") or {}).get("nextCursor"),
         }, headers=NO_CACHE)
+
+    @routes.get("/recomfy/api/civitai/model-by-hash")
+    async def model_by_hash(request):
+        """The Civitai model that a file belongs to, found by the short hash a picture carries (as `search` shapes it, with
+        that file's version first): {"found": true, "model": {...}}, {"found": false}, or {"error": "key" | "network"}."""
+        require_own_page(request)
+        digest = request.query.get("hash", "").strip().lower()
+        if not re.fullmatch(r"[0-9a-f]{8,64}", digest):
+            raise web.HTTPBadRequest()
+        try:
+            async with aiohttp.ClientSession() as session:
+                version = await ask(session, f"model-versions/by-hash/{digest[:10] if len(digest) < 64 else digest}")
+                model = await ask(session, f"models/{version['modelId']}") if isinstance(version, dict) else None
+        except (aiohttp.ClientError, asyncio.TimeoutError, ValueError):
+            return web.json_response({"error": "network"}, headers=NO_CACHE)
+        if version == "key" or model == "key":
+            return web.json_response({"error": "key"}, headers=NO_CACHE)
+        if not isinstance(model, dict):
+            return web.json_response({"found": False}, headers=NO_CACHE)
+        shaped = shape_model(model)
+        shaped["versions"].sort(key=lambda v: v["id"] != version["id"])  # the picture's own version is the one shown
+        return web.json_response({"found": True, "model": shaped}, headers=NO_CACHE)
