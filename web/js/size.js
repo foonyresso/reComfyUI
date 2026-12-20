@@ -52,8 +52,9 @@ function mark() {
   ratioBox.dataset.orient = up ? "portrait" : "landscape";
   for (const button of ratioBox.children) {
     const [a, b] = button.dataset.ratio.split(":");
-    button.lastChild.textContent = up ? `${b}:${a}` : `${a}:${b}`;
-    button.firstChild.style.aspectRatio = up ? `${b} / ${a}` : `${a} / ${b}`;
+    // The button is the rectangle of its ratio, with the label inside.
+    button.textContent = up ? `${b}:${a}` : `${a}:${b}`;
+    button.style.aspectRatio = up ? `${b} / ${a}` : `${a} / ${b}`;
   }
   for (const button of ratioBox.children) button.setAttribute("aria-pressed", ratio && button.dataset.ratio === ratio.join(":"));
   for (const button of longBox.children) button.setAttribute("aria-pressed", Number(button.dataset.long) === long);
@@ -62,8 +63,6 @@ function mark() {
 for (const ratio of RATIOS) {
   const button = document.createElement("button");
   button.type = "button";
-  const shape = document.createElement("i"); // a rectangle of this shape
-  button.append(shape, document.createElement("span"));
   button.dataset.ratio = ratio.join(":");
   button.title = t("Пропорції. Ще раз — більший розмір з тими ж пропорціями");
   button.addEventListener("click", () => {

@@ -1,11 +1,12 @@
-/* Size picker: ratio chips, long-side chips, width and height with a swap button. */
+/* Size picker: ratio buttons, long-side chips, height and width with a swap button. */
 #size { display: flex; flex-direction: column; gap: 8px; }
-.size-chips { gap: 4px; }
-.size-chips { display: grid; grid-template-columns: repeat(6, 1fr); }
+.size-chips { display: grid; grid-template-columns: repeat(6, 1fr); gap: 4px; }
 #size-long { grid-template-columns: repeat(4, 1fr); }
-#size-ratios button { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 7px 0 5px; border-radius: 8px; }
-#size-ratios i { display: block; height: 18px; border: 1.5px solid currentColor; border-radius: 3px; }
-#size-ratios[data-orient="landscape"] i { width: 22px; height: auto; }
+/* Each ratio button is the rectangle itself, with its label in the middle. */
+#size-ratios { display: flex; justify-content: space-between; align-items: center; gap: 4px; }
+#size-ratios button { display: grid; place-items: center; padding: 0; border-radius: 6px; font-size: 10px; }
+#size-ratios[data-orient="portrait"] button { height: 64px; }
+#size-ratios[data-orient="landscape"] button { width: 46px; }
 .size-chips button {
   padding: 3px 0;
   border: 1px solid var(--line);
