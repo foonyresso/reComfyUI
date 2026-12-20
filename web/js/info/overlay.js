@@ -37,7 +37,7 @@ async function show() {
   if (image.hidden || !image.currentSrc) return;
   const rect = image.getBoundingClientRect();
   const token = { cancelled: false };
-  const effect = animationsOn() ? scan(rect) : null;
+  const effect = animationsOn() ? scan(rect, undefined, image) : null;
   open = { effect, card: null, token };
   button.setAttribute("aria-pressed", true);
   const [meta] = await Promise.all([metaOf(image.currentSrc), effect?.done]);

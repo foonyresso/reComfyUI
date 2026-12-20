@@ -10,8 +10,41 @@ export function animationsOn() {
   return !document.body.classList.contains("still") && !matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-// Draws over `rect` (a DOMRect on screen). `done` resolves after `ms`; fade() removes the canvas softly, stop() at once.
-export function scan(rect, ms = 1200) {
+// The picture turned into a green hologram, made once: grey, dark, tinted, with its outlines glowing.
+// Returns null where the browser cannot filter a canvas (Safari); the effect then just darkens the picture.
+function hologram(source, width, height) {
+  const make = () => Object.assign(document.createElement("canvas"), { width, height });
+  const base = make();
+  const ctx = base.getContext("2d");
+  if (!("filter" in ctx) || !source?.complete || !source.naturalWidth) return null;
+  ctx.filter = "grayscale(1) contrast(1.5) brightness(.55)";
+  ctx.drawImage(source, 0, 0, width, height);
+  ctx.filter = "none";
+  ctx.globalCompositeOperation = "multiply";
+  ctx.fillStyle = "rgb(70 255 140)"; // the green tint
+  ctx.fillRect(0, 0, width, height);
+  // Outlines: the picture minus itself moved a pixel is what changes sharply, and that is an edge.
+  const edges = make();
+  const e = edges.getContext("2d");
+  e.filter = "grayscale(1)";
+  e.drawImage(source, 0, 0, width, height);
+  e.globalCompositeOperation = "difference";
+  e.drawImage(source, 1.5, 1.5, width, height);
+  e.filter = "none";
+  e.globalCompositeOperation = "multiply";
+  e.fillStyle = "rgb(120 255 170)";
+  e.fillRect(0, 0, width, height);
+  ctx.globalCompositeOperation = "lighter";
+  ctx.filter = "brightness(7) blur(1.5px)"; // soft glow, then the sharp line on top of it
+  ctx.drawImage(edges, 0, 0);
+  ctx.filter = "brightness(4)";
+  ctx.drawImage(edges, 0, 0);
+  return base;
+}
+
+// Draws over `rect` (a DOMRect on screen); `source` is the picture, for the hologram.
+// `done` resolves after `ms`; fade() removes the canvas softly, stop() at once.
+export function scan(rect, ms = 1200, source = null) {
   const canvas = document.createElement("canvas");
   canvas.className = "scan";
   const scale = devicePixelRatio;
@@ -32,6 +65,7 @@ export function scan(rect, ms = 1200) {
     const cycle = rows + tail + Math.floor(Math.random() * rows * .6);
     return { speed: 9 + Math.random() * 14, tail, cycle, phase: Math.random() * cycle };
   });
+  const holo = hologram(source, Math.round(rect.width), Math.round(rect.height));
   const started = performance.now();
   let frame = 0;
   let lastChange = 0;
@@ -41,9 +75,21 @@ export function scan(rect, ms = 1200) {
     const line = Math.min(1, spent / ms) * height;
     ctx.clearRect(0, 0, width, height);
 
-    // Behind the line the picture dims, so the letters read on any picture.
+    // Behind the line the picture becomes a hologram (or just dims, where it cannot), so the letters read on any picture.
     ctx.fillStyle = "rgb(0 6 2 / .72)";
     ctx.fillRect(0, 0, width, line);
+    if (holo && line > 0) {
+      ctx.globalAlpha = .9 + Math.random() * .1; // a light flicker
+      ctx.drawImage(holo, 0, 0, holo.width, Math.min(holo.height, line), 0, 0, width, Math.min(height, line));
+      ctx.globalAlpha = 1;
+      // thin dark lines that slowly crawl down, and now and then a bright strip that jumps sideways
+      ctx.fillStyle = "rgb(0 20 8 / .35)";
+      for (let y = (spent / 40) % 3; y < line; y += 3) ctx.fillRect(0, y, width, 1);
+      if (Math.random() < .12) {
+        const y = Math.random() * line, h = 2 + Math.random() * 6, dx = (Math.random() - .5) * 14;
+        ctx.drawImage(holo, 0, y, holo.width, h, dx, y, width, h);
+      }
+    }
 
     if (now - lastChange > 70) { // a few letters turn into others
       lastChange = now;
