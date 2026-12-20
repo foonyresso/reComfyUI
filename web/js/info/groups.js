@@ -2,6 +2,8 @@
 // `open` groups are not spoilers: the prompts are almost always needed, so they are always shown.
 // An item can carry `send`: the part of a selection (see send.js) that it puts into the generator.
 // Items without `send` cannot be sent yet (the generator has no field for them).
+import { passesFrom } from "../adetailer/a1111.js";
+
 const LABELS = {
   model: "Модель", loras: "LoRA", sampler: "Семплер", scheduler: "Розклад (scheduler)", steps: "Кроки",
   cfg: "CFG", seed: "Seed", size: "Розмір", modelHash: "Хеш моделі", vae: "VAE", vaeHash: "Хеш VAE",
@@ -39,6 +41,11 @@ export function buildGroups(meta, label = text => text) {
     // The denoise of the second pass is read as the image's denoise: the Hires group shows it too.
     if (id === "hires" && items.length && settings.denoise !== undefined)
       items.push({ name: label(LABELS.denoise), value: String(settings.denoise), send: { settings: { hiresOn: true, hiresDenoise: settings.denoise } } });
+    // The ADetailer group sends all its passes at once (the panel has a field for every key).
+    if (id === "adetailer" && items.length) {
+      const passes = passesFrom(Object.fromEntries(rest));
+      if (passes.length) items.forEach(i => { i.send = { settings: { adetailer: passes } }; });
+    }
     groups.push({ id, title, items });
   }
   const taken = PREFIXES.map(p => p[2]);

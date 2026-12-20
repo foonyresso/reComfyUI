@@ -2,7 +2,7 @@
 // syntax colours, weights with Ctrl/Cmd+Up/Down, and the box settings (shown in the box itself).
 import { changeWeight } from "./weights.js";
 import { highlight } from "./highlight.js";
-import { setupTags } from "./tags.js";
+import { setupTags, attachTags } from "./tags.js";
 import { setupColors } from "./colors.js";
 import { loadWildcards } from "../dynamic.js";
 import { t } from "../lang/index.js";
@@ -175,7 +175,7 @@ splitButton.addEventListener("click", () => {
 gear.addEventListener("click", () => configure(!form.classList.contains("configuring")));
 
 // Ctrl/Cmd + Up/Down changes the weight of the selected text, or of the tag under the caret.
-editors.addEventListener("keydown", event => {
+function weightKeys(event) {
   const box = event.target;
   const direction = event.code === "ArrowUp" ? 1 : event.code === "ArrowDown" ? -1 : 0;
   if (!direction || !(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey) return;
@@ -189,7 +189,27 @@ editors.addEventListener("keydown", event => {
     box.dispatchEvent(new Event("input", { bubbles: true }));
   }
   box.setSelectionRange(result.start, result.end);
-}, true);
+}
+editors.addEventListener("keydown", weightKeys, true);
+
+// A prompt field for other blocks (the ADetailer passes): the same colours, weights and tag suggestions.
+export function promptField({ value = "", placeholder = "", label = "", onInput = () => {} }) {
+  const outer = Object.assign(document.createElement("div"), { className: "prompt-field" });
+  outer.classList.toggle("colored", prefs.highlight);
+  const wrap = Object.assign(document.createElement("div"), { className: "editor" });
+  const mirror = Object.assign(document.createElement("pre"), { className: "mirror" });
+  mirror.setAttribute("aria-hidden", "true");
+  const box = Object.assign(document.createElement("textarea"), { rows: 2, value, placeholder, spellcheck: false });
+  box.setAttribute("aria-label", label);
+  wrap.append(mirror, box);
+  outer.append(wrap);
+  box.addEventListener("input", () => { paint(box); onInput(box.value); });
+  box.addEventListener("scroll", () => { mirror.scrollTop = box.scrollTop; });
+  box.addEventListener("keydown", weightKeys, true);
+  attachTags(wrap, prefs, outer);
+  paint(box);
+  return outer;
+}
 
 addEventListener("keydown", event => {
   if (event.code === "Escape" && form.classList.contains("configuring")) configure(false);

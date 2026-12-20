@@ -30,6 +30,14 @@ async function post(url, body) {
   return response.ok;
 }
 
+// Optional catalog files (by id) become needed while a feature asks for them: the ADetailer model of a pass.
+export const needs = new Set();
+export function need(name, on) {
+  if (needs.has(name) === on) return;
+  on ? needs.add(name) : needs.delete(name);
+  if (state !== null) for (const watcher of watchers) watcher(state);
+}
+
 export const download = id => post("api/downloads", { id });
 export const remove = key => post("api/downloads/delete", { key });
 

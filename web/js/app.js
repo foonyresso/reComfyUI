@@ -89,6 +89,7 @@ async function start() {
     const options = { seed: own.seed, wildcards: await loadWildcards(true), missing: [] };
     const text = prefs.dynamic ? expand(prompt, options) : prompt;
     if (own.negative && prefs.dynamic) own.negative = expand(own.negative, options);
+    if (prefs.dynamic) own.adetailerExpand = text => expand(text, options); // the prompts of the ADetailer passes
     if (options.missing.length) status(t("Немає списку: {0}", options.missing.map(n => `__${n}__`).join(", ")));
     // ComfyUI saves "extra_pnginfo" into the PNG: the prompt as typed, so ⓘ can show it with {a|b} and __lists__.
     const record = { positive: prompt, negative: settings().negative || "", settings: { seed: own.seed } };

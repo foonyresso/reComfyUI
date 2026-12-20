@@ -127,6 +127,8 @@ export function fromChunks(chunks) {
   const graph = json(chunks.prompt ?? "");
   const found = (graph && fromGraph(graph)) || (chunks.parameters && fromParameters(chunks.parameters)) || null;
   if (!found && !own) return null;
+  // Our PNG has both: the graph for the main settings, the A1111 text for the rest (Hires fix, ADetailer).
+  if (graph && found && chunks.parameters) found.extra = { ...fromParameters(chunks.parameters).extra, ...found.extra };
   const meta = { positive: "", negative: "", ...found, settings: { ...found?.settings } };
   // Our own chunk keeps the prompt as typed, with {a|b} and __wildcards__, not as it was expanded.
   if (own) {

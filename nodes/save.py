@@ -64,7 +64,8 @@ def models_of(prompt, link):
         if name:
             model, found = name, file_hash(MODEL_FOLDERS, name)
         break
-    vae = next((n["inputs"].get("vae_name") for n in prompt.values() if n.get("class_type") == "VAELoader"), None)
+    vae = next((n["inputs"].get("vae_name") for k, n in prompt.items()
+                if n.get("class_type") == "VAELoader" and not str(k).startswith("adetailer")), None)  # not a pass's own VAE
     return model, found, loras, vae
 
 
@@ -98,6 +99,55 @@ def hires_values(prompt, first, base_size):
     return values
 
 
+ORDINALS = ["", " 2nd", " 3rd"] + [f" {n}th" for n in range(4, 21)]
+MERGE_NAMES = {"none": "None", "merge": "Merge", "merge_invert": "Merge and Invert"}
+
+
+def quoted(text):
+    """A1111 quotes a value that holds a comma, a colon or a quote."""
+    text = str(text)
+    return json.dumps(text, ensure_ascii=False) if any(c in text for c in ',:"\n') else text
+
+
+def adetailer_values(prompt, first):
+    """A1111 ADetailer keys, one set per ReComfyDetailer pass: "ADetailer model", "ADetailer model 2nd" and so on."""
+    passes = [n["inputs"] for n in prompt.values() if n.get("class_type") == "ReComfyDetailer"]
+    values = ""
+    for n, p in enumerate(passes[:len(ORDINALS)]):
+        o = ORDINALS[n]
+        keys = [("model", os.path.basename(p["detector"]))]
+        if p["positive"] != first.get("positive"):
+            keys.append(("prompt", quoted(text_of(prompt, p["positive"]))))
+        if p["negative"] != first.get("negative"):
+            keys.append(("negative prompt", quoted(text_of(prompt, p["negative"]))))
+        keys += [("confidence", p["confidence"])]
+        if p["top_k"]:
+            keys.append(("mask only top k largest", p["top_k"]))
+        keys += [("mask min ratio", p["min_ratio"]), ("mask max ratio", p["max_ratio"])]
+        if p["x_offset"] or p["y_offset"]:
+            keys += [("x offset", p["x_offset"]), ("y offset", p["y_offset"])]
+        keys += [("dilate erode", p["dilate_erode"]), ("mask merge invert", MERGE_NAMES.get(p["merge"], p["merge"])),
+                 ("mask blur", p["mask_blur"]), ("denoising strength", p["denoise"]),
+                 ("inpaint only masked", p["only_masked"]), ("inpaint padding", p["padding"])]
+        if p["width"] and p["height"]:
+            keys += [("use inpaint width height", True), ("inpaint width", p["width"]), ("inpaint height", p["height"])]
+        if p["steps"] != first.get("steps"):
+            keys += [("use separate steps", True), ("steps", p["steps"])]
+        if p["cfg"] != first.get("cfg"):
+            keys += [("use separate CFG scale", True), ("CFG scale", p["cfg"])]
+        if p["model"] != first.get("model"):
+            name, _, _, _ = models_of(prompt, p["model"])
+            if name:
+                keys += [("use separate checkpoint", True), ("checkpoint", quoted(os.path.splitext(os.path.basename(name))[0]))]
+        loader = prompt.get(p["vae"][0], {}) if isinstance(p.get("vae"), list) else {}
+        if loader.get("class_type") == "VAELoader" and str(p["vae"][0]).startswith("adetailer"):
+            keys += [("use separate VAE", True), ("VAE", quoted(os.path.splitext(loader["inputs"]["vae_name"])[0]))]
+        if p["sampler_name"] != first.get("sampler_name") or p["scheduler"] != first.get("scheduler"):
+            keys += [("use separate sampler", True), ("sampler", p["sampler_name"]), ("scheduler", p["scheduler"])]
+        values += "".join(f", ADetailer {k}{o}: {v}" for k, v in keys)
+    return values
+
+
 def parameters(prompt):
     """The settings as A1111 writes them: prompt, "Negative prompt:" and a line of values."""
     for node in (prompt or {}).values():
@@ -124,6 +174,7 @@ def parameters(prompt):
             if hashed:
                 values += f', Lora hashes: "{hashed}"'
         values += hires_values(prompt, s, size)
+        values += adetailer_values(prompt, s)
         lines.append(values)
         return "\n".join(lines)
     return ""

@@ -24,6 +24,22 @@ LOG = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "downloads.js
 with open(os.path.join(HERE, "catalog.json"), encoding="utf-8") as f:
     CATALOG = {item["id"]: item for item in json.load(f)}
 
+
+
+def target_of(item):
+    """Where a catalog item goes: a folder of this extension ("folder"), or a ComfyUI model folder ("comfy")."""
+    if item.get("comfy"):
+        if item["comfy"] not in folder_paths.folder_names_and_paths:
+            return None
+        found = folder_paths.get_full_path(item["comfy"], item["file"])
+        return found or os.path.join(folder_paths.get_folder_paths(item["comfy"])[0], item["file"])
+    return os.path.join(ROOT, item["folder"], item["file"])
+
+
+def key_of(item):
+    return f"{item.get('comfy') or item['folder']}/{item['file']}"
+
+
 running = {}  # id -> {"done": bytes, "task": asyncio.Task}
 failed = {}  # id -> "network", "damaged" or "disk"
 
@@ -63,6 +79,10 @@ def installed():
              if n.lower().endswith(".csv") and os.path.isfile(os.path.join(TAGS, n))}
     found.update({f"window/{n}": os.path.join(RUNTIME, n) for n in names_in(RUNTIME)
                   if not n.startswith(("download-", "delete-")) and os.path.isdir(os.path.join(RUNTIME, n))})
+    for item in CATALOG.values():  # model files: only the ones the catalog names, never the user's other models
+        path = item.get("comfy") and target_of(item)
+        if path and os.path.isfile(path):
+            found[key_of(item)] = path
     return found
 
 
@@ -81,15 +101,16 @@ def state():
                       "downloaded": bool(entry) or key.startswith("window/")})
     catalog = []
     for item in CATALOG.values():
-        catalog.append({**item, "present": os.path.isfile(os.path.join(ROOT, item["folder"], item["file"])),
+        path = target_of(item)
+        catalog.append({**item, "folder": item.get("comfy") or item["folder"], "present": bool(path) and os.path.isfile(path),
                         "done": running[item["id"]]["done"] if item["id"] in running else None,
                         "error": failed.get(item["id"])})
     return {"catalog": catalog, "files": files, "log": log[::-1]}
 
 
 async def fetch(item):
-    folder = os.path.join(ROOT, item["folder"])
-    target = os.path.join(folder, item["file"])
+    target = target_of(item)
+    folder = os.path.dirname(target)
     part = target + ".part"
     try:
         os.makedirs(folder, exist_ok=True)
@@ -107,7 +128,7 @@ async def fetch(item):
             failed[item["id"]] = "damaged"
             return
         os.replace(part, target)
-        note("downloaded", f"{item['folder']}/{item['file']}", item["url"])
+        note("downloaded", key_of(item), item["url"])
     except (aiohttp.ClientError, asyncio.TimeoutError):
         failed[item["id"]] = "network"
     except OSError:
@@ -142,6 +163,8 @@ def setup(routes, require_own_page):
         item = CATALOG.get((await request.json()).get("id"))
         if not item:
             raise web.HTTPNotFound()
+        if not target_of(item):
+            raise web.HTTPConflict()  # the model folder is not known until ComfyUI is restarted
         if item["id"] not in running:
             failed.pop(item["id"], None)
             running[item["id"]] = {"done": 0}

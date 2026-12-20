@@ -50,3 +50,12 @@ One number the user can read, bumped on purpose. The check looks at `pyproject.t
 updated with a fast-forward only (never overwrites own edits, never falls back to the archive), a copy without git
 with the repository archive. ComfyUI has no restart route of its own, so the restart button uses ComfyUI-Manager's
 when it exists and otherwise asks the user to restart.
+
+## ADetailer runs YOLOv8 without ultralytics
+ComfyUI has no face or hand detector, and ultralytics is a large AGPL package the user would have to install into
+ComfyUI's Python. The ADetailer models are YOLOv8 files, whose forward pass is about a hundred lines of torch. So
+`nodes/adetailer/yolo.py` loads the pickled file with an unpickler that maps the ultralytics layers to its own
+modules and refuses anything else (safer than a plain `torch.load`), and gives the same boxes and masks as
+ultralytics. The models are the Bingsu/adetailer files (Apache-2.0), fetched through the catalog into
+`models/ultralytics`, where ADetailer-style tools keep them; nothing is read from other programs' folders.
+

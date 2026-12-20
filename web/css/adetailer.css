@@ -1,0 +1,66 @@
+/* ADetailer panel: the pass tabs, the groups of settings and the "?" hints. */
+#panel-face .ad-fields { display: grid; gap: 10px; min-width: 0; margin: 10px 0 0; padding: 0; border: 0; }
+#panel-face .ad-tabs { display: flex; flex-wrap: wrap; gap: 4px; }
+#panel-face .ad-tab {
+  display: flex; align-items: baseline; gap: 4px; padding: 4px 9px;
+  border: 1px solid var(--line); border-radius: 99px; background: transparent; color: var(--muted);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+#panel-face .ad-tab small { font-size: 11px; }
+#panel-face .ad-tab[aria-selected="true"] { border-color: var(--accent); color: var(--text); }
+#panel-face .ad-tab:disabled { opacity: .4; cursor: default; }
+#panel-face .ad-remove { margin-left: auto; }
+#panel-face .ad-pass { display: grid; gap: 10px; min-width: 0; }
+#panel-face .ad-group { border-top: 1px solid var(--line); padding-top: 8px; }
+#panel-face .ad-group summary { cursor: pointer; color: var(--text); font-size: 12px; font-weight: 600; margin-bottom: 8px; }
+#panel-face .ad-group:not([open]) summary { margin-bottom: 0; }
+#panel-face .ad-sub { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 10px; min-width: 0; }
+#panel-face .ad-sub[hidden] { display: none; }
+#panel-face .ad-sub .wide { grid-column: 1 / -1; }
+#panel-face .ad-caption { display: inline-flex; align-items: center; gap: 5px; }
+#panel-face .ad-hint {
+  display: inline-grid; place-items: center; width: 14px; height: 14px; flex: none;
+  border: 1px solid var(--line); border-radius: 50%; color: var(--muted); font-size: 10px; line-height: 1; cursor: help;
+}
+#panel-face .ad-hint:hover, #panel-face .ad-hint:focus-visible { border-color: var(--accent); color: var(--text); outline: none; }
+#panel-face .ad-note { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+#panel-face .ad-note p { margin: 0; }
+#panel-face .ad-note button {
+  padding: 6px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+}
+#panel-face .ad-tab .icon { width: 14px; height: 14px; align-self: center; }
+#panel-face .ad-target { display: grid; gap: 6px; color: var(--muted); font-size: 12px; }
+#panel-face .ad-chips { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+#panel-face .ad-chip {
+  display: grid; justify-items: center; gap: 3px; padding: 7px 2px 5px;
+  border: 1px solid var(--line); border-radius: 10px; background: var(--bg); color: var(--muted); font: inherit; font-size: 11px; cursor: pointer;
+}
+#panel-face .ad-chip .icon { width: 22px; height: 22px; }
+#panel-face .ad-chip[aria-pressed="true"] { border-color: var(--accent); color: var(--text); }
+#panel-face .ad-size { display: grid; grid-template-columns: 1fr 1fr; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
+#panel-face .ad-size button { padding: 5px; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 12px; cursor: pointer; }
+#panel-face .ad-size button + button { border-left: 1px solid var(--line); }
+#panel-face .ad-size button[aria-pressed="true"] { background: var(--hover); color: var(--text); }
+#panel-face .ad-size button:disabled { opacity: .4; cursor: default; }
+#panel-face .ad-prompt-button {
+  display: grid; gap: 2px; padding: 7px 9px; text-align: left;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+}
+#panel-face .ad-prompt-button b { font-weight: 600; color: var(--muted); font-size: 11px; }
+#panel-face .ad-prompt-value { overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere; }
+#panel-face .ad-prompt-value.empty { color: var(--muted); font-style: italic; }
+
+/* The prompt window of a pass. */
+#ad-prompt {
+  position: fixed; left: 50%; top: 50%; translate: -50% -50%; z-index: 30;
+  width: min(620px, calc(100vw - 40px)); padding: 14px; display: grid; gap: 8px; background: var(--panel);
+}
+#ad-prompt[hidden] { display: none; }
+#ad-prompt .ad-prompt-head { display: flex; align-items: center; justify-content: space-between; }
+#ad-prompt h2 { margin: 0; }
+#ad-prompt .ad-close { width: 28px; height: 28px; border: 0; border-radius: 8px; background: transparent; color: var(--muted); font-size: 18px; cursor: pointer; }
+#ad-prompt .ad-close:hover { background: var(--hover); color: var(--text); }
+#ad-prompt .prompt-field { position: relative; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#ad-prompt .prompt-field textarea { min-height: 120px; max-height: 50vh; overflow-y: auto; scrollbar-width: thin; }
+#ad-prompt .prompt-field #suggest { top: calc(100% + 4px); bottom: auto; }
+#ad-prompt .ad-prompt-note { margin: 0; color: var(--muted); font-size: 12px; }

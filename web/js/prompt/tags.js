@@ -64,12 +64,14 @@ function store() {
   refresh();
 }
 
-export async function setupTags(container, prefs) {
+// One list of suggestions for the page; it moves into the box being typed in (`host` places it).
+const menu = Object.assign(document.createElement("ul"), { id: "suggest", hidden: true });
+
+// Suggestions for the text boxes inside `container`: the prompt box, and others such as the ADetailer prompts.
+export function attachTags(container, prefs, host = container) {
   let box = null;
   let wild = [];
   loadWildcards().then(found => { wild = Object.keys(found).sort(); });
-  const menu = Object.assign(document.createElement("ul"), { id: "suggest", hidden: true });
-  document.querySelector("footer").append(menu);
   let found = [];
   let chosen = 0;
   let token = null;
@@ -132,6 +134,7 @@ export async function setupTags(container, prefs) {
   container.addEventListener("input", event => {
     if (!(event.target instanceof HTMLTextAreaElement)) return;
     box = event.target;
+    if (menu.parentElement !== host) { close(); host.append(menu); }
     update();
   });
   container.addEventListener("focusout", close);
@@ -147,6 +150,10 @@ export async function setupTags(container, prefs) {
     event.stopImmediatePropagation();
     if (step) draw();
   }, true);
+}
+
+export async function setupTags(container, prefs) {
+  attachTags(container, prefs, document.querySelector("footer"));
 
   document.querySelector("[data-tags]")?.parentElement.addEventListener("click", event => {
     const mode = event.target.dataset?.tags;

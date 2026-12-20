@@ -2,6 +2,7 @@
 import { t } from "./lang/index.js";
 import { activeSet } from "./models/store.js";
 import { addHires } from "./hires/graph.js";
+import { addAdetailer } from "./adetailer/graph.js";
 
 export const SIZE = 1024;
 
@@ -54,8 +55,8 @@ async function findModel(chosen) {
 
 // Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
 // it does not know the node yet, and then the plain PNG saving is used.
-async function saveNode(own) {
-  const prefix = "reComfyUI/img", images = ["decode", 0];
+async function saveNode(own, images) {
+  const prefix = "reComfyUI/img";
   if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: prefix } };
   const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 80)));
   return { class_type: "ReComfySave", inputs: { images, filename_prefix: prefix,
@@ -94,6 +95,8 @@ export async function buildWorkflow(prompt, own = {}) {
     seed: number("seed", Math.floor(Math.random() * 2 ** 48)), steps: number("steps", m.steps), cfg: number("cfg", m.cfg),
     sampler_name: own.sampler || m.sampler, scheduler: own.scheduler || m.scheduler, denoise: 1 } };
   graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, width: graph.latent.inputs.width, height: graph.latent.inputs.height }), vae } };
-  graph.save = await saveNode(own);
+  const image = await addAdetailer(graph, own, ["decode", 0], { model, clip, vae, sampler: graph.sampler.inputs,
+    prompt, negative: graph.negative.inputs.text });
+  graph.save = await saveNode(own, image);
   return graph;
 }

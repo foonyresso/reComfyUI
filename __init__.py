@@ -213,6 +213,7 @@ if screen and autostart() and not args.disable_auto_launch:
 # ComfyUI loads the scripts in this folder into its own interface.
 WEB_DIRECTORY = "./comfy"
 from .nodes.save import ReComfySave
+from .nodes.adetailer import ReComfyDetailer
 
-NODE_CLASS_MAPPINGS = {"ReComfySave": ReComfySave}
+NODE_CLASS_MAPPINGS = {"ReComfySave": ReComfySave, "ReComfyDetailer": ReComfyDetailer}
 __all__ = ["NODE_CLASS_MAPPINGS", "WEB_DIRECTORY"]

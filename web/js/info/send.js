@@ -1,5 +1,6 @@
 // "Send to the generator": puts the prompt and the settings of an image where the user types them.
 import { setPrompt } from "../prompt/editor.js";
+import { applyPasses } from "../adetailer/state.js";
 
 const FIELDS = ["sampler", "scheduler", "steps", "cfg", "width", "height", "seed", "negative", "hiresOn", "hiresUpscaler", "hiresScale", "hiresSteps", "hiresDenoise", "hiresCfg"];
 
@@ -13,5 +14,6 @@ export function sendToGenerator(parts) {
     else field.value = values[key];
     field.dispatchEvent(new Event("input", { bubbles: true })); // options.js remembers it
   }
+  if (values.adetailer) { applyPasses(values.adetailer); dispatchEvent(new Event("recomfy:adetailer-sent")); }
   if (parts.positive !== undefined) setPrompt(parts.positive);
 }
