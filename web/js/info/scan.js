@@ -17,7 +17,7 @@ function hologram(source, width, height) {
   const base = make();
   const ctx = base.getContext("2d");
   if (!("filter" in ctx) || !source?.complete || !source.naturalWidth) return null;
-  ctx.filter = "grayscale(1) contrast(1.5) brightness(.55)";
+  ctx.filter = "grayscale(1) contrast(1.5) brightness(.3)";
   ctx.drawImage(source, 0, 0, width, height);
   ctx.filter = "none";
   ctx.globalCompositeOperation = "multiply";
@@ -35,9 +35,9 @@ function hologram(source, width, height) {
   e.fillStyle = "rgb(120 255 170)";
   e.fillRect(0, 0, width, height);
   ctx.globalCompositeOperation = "lighter";
-  ctx.filter = "brightness(7) blur(1.5px)"; // soft glow, then the sharp line on top of it
+  ctx.filter = "brightness(3) blur(1.5px)"; // soft glow, then the sharp line on top of it
   ctx.drawImage(edges, 0, 0);
-  ctx.filter = "brightness(4)";
+  ctx.filter = "brightness(1.6)";
   ctx.drawImage(edges, 0, 0);
   return base;
 }
@@ -79,7 +79,7 @@ export function scan(rect, ms = 1200, source = null) {
     ctx.fillStyle = "rgb(0 6 2 / .72)";
     ctx.fillRect(0, 0, width, line);
     if (holo && line > 0) {
-      ctx.globalAlpha = .9 + Math.random() * .1; // a light flicker
+      ctx.globalAlpha = .6 + Math.random() * .08; // a light flicker
       ctx.drawImage(holo, 0, 0, holo.width, Math.min(holo.height, line), 0, 0, width, Math.min(height, line));
       ctx.globalAlpha = 1;
       // thin dark lines that slowly crawl down, and now and then a bright strip that jumps sideways
