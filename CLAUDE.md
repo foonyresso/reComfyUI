@@ -62,6 +62,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/theme.js`, `web/css/theme.css` | Applies the chosen theme, panels and accent colour before the first paint |
 | `web/js/lang/` | `t()` and the English dictionary (`en.js`, keyed by the Ukrainian text); `page.js` translates `index.html` |
 | `web/js/status.js`, `web/css/status.css` | The line under the image: state in the middle, generation time in the right corner |
+| `nodes/save.py` | The node that saves the image: WebP (default, quality 80), JPEG or PNG, with the A1111 text in EXIF (PNG: `parameters` chunk). Chosen in the General tab of the settings window. Needs a ComfyUI restart; until then `workflow.js` falls back to `SaveImage` (PNG). The `recomfy_time` chunk (`metadata/`) is written only into PNG |
 | `metadata/` | Writes our own text chunk into a finished PNG: `recomfy_time` (seconds, from ComfyUI's history) |
 | `web/css/go.css` | The Create/Stop button |
 | `web/css/splash.css` | The opening animation and the logo, also used by the window's waiting screen |
@@ -92,7 +93,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 - The page talks to ComfyUI directly: `POST /prompt` to start, `/ws` for progress and previews,
   `/history/<id>` for the result, `/queue` and `/interrupt` to stop. `/history` is the source of truth;
   the websocket only makes the page feel faster.
-- Results are saved by ComfyUI's `SaveImage` in its output folder, under `reComfyUI/`.
+- Results are saved by our `ReComfySave` node (`nodes/save.py`) in ComfyUI's output folder, under `reComfyUI/`.
 - Live refresh: the page asks for the file times in `web/`. Changed CSS is swapped in place, anything else
   reloads the page. A running generation (`sessionStorage`) survives it.
   New features must survive a reload, an app restart and a reboot: keep what the user would miss in a
