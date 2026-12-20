@@ -10,6 +10,10 @@ let off = new Set(JSON.parse(localStorage.recomfyTagsOff ?? "[]"));
 let order = JSON.parse(localStorage.recomfyTagsOrder ?? "[]");
 const loaded = new Map(); // file name -> parsed tags
 let tags = [];
+let ready;
+// Resolves once the tag files are read; the Ideas tab takes suggestions and random tags from them.
+export const tagsReady = new Promise(resolve => { ready = resolve; });
+export const allTags = () => tags;
 let artists = []; // what "@" looks in: the artist tags, or everything when the files have no types
 
 async function load(name) {
@@ -175,4 +179,5 @@ async function readNames() {
   names = [...order.filter(n => names.includes(n)), ...names.filter(n => !order.includes(n))];
   drawFiles();
   await refresh();
+  ready(tags);
 }

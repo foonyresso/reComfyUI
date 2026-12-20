@@ -12,6 +12,7 @@
   <link rel="stylesheet" href="css/toolbar.css">
   <link rel="stylesheet" href="css/canvas.css">
   <link rel="stylesheet" href="css/tabs.css">
+  <link rel="stylesheet" href="css/ideas.css">
   <link rel="stylesheet" href="css/collapse.css">
   <link rel="stylesheet" href="css/go.css">
   <link rel="stylesheet" href="css/progress.css">
@@ -134,6 +135,7 @@
     <button type="button" role="tab" data-view="video" aria-selected="false">Відео</button>
     <button type="button" role="tab" data-view="history" aria-selected="false">Історія</button>
     <button type="button" role="tab" data-view="gallery" aria-selected="false">Галерея</button>
+    <button type="button" role="tab" data-view="ideas" aria-selected="false">Ідеї</button>
   </nav>
   <section id="page" role="tabpanel" hidden>
     <h1></h1>
@@ -166,6 +168,30 @@
   <dialog id="model-card" aria-label="Модель"></dialog>
   <dialog id="civitai-detail" aria-label="Модель на Civitai"></dialog>
   <dialog id="model-viewer" aria-label="Картинка моделі"></dialog>
+
+  <div id="ideas" hidden>
+    <div class="ideas-sites" role="tablist" aria-label="Сайти"></div>
+    <form class="ideas-search">
+      <div class="field"><input type="text" name="q" placeholder="Тег, наприклад 1girl" autocomplete="off" spellcheck="false" aria-label="Тег"></div>
+      <button type="submit" class="primary">Шукати</button>
+    </form>
+    <div class="ideas-examples">
+      <span>Приклади:</span><div class="chips"></div>
+      <button type="button" class="dice" title="Випадковий тег" aria-label="Випадковий тег">🎲</button>
+    </div>
+    <div class="ideas-options">
+      <select name="sort" aria-label="Сортування"></select>
+      <select name="period" aria-label="Період"></select>
+      <label class="toggle">18+<input type="checkbox" role="switch" name="nsfw"></label>
+      <label class="columns">Плиток у ряд<input type="range" name="columns" min="2" max="8" step="1"><output></output></label>
+      <span class="note">пропорції підбираються автоматично</span>
+    </div>
+    <div class="ideas-scroll">
+      <div class="ideas-wall"></div>
+      <p class="ideas-status" role="status"></p>
+      <div class="ideas-end"></div>
+    </div>
+  </div>
 
   <div id="pnginfo" hidden>
     <div class="zone" role="button" tabindex="0" aria-label="Вибрати картинку">

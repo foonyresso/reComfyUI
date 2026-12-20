@@ -68,3 +68,9 @@ Each cell is an ordinary generation sent through the same path as Create, so Hir
 Models tab apply to every cell. The grid is drawn on a canvas (pictures loaded one at a time) and uploaded to the
 output folder with `/upload/image`; no node and no ComfyUI restart is needed. Cells are saved or only previewed
 ("Save every picture"). A script that takes over Create registers `{ id, run(api) }` in `web/js/scripts.js`.
+
+## The Ideas tab asks the sites through ComfyUI's Python
+The browser cannot ask these sites directly (some send no CORS headers, some want a user agent). `/recomfy/api/ideas`
+fetches an address the page builds, only for a fixed list of hosts, and only from the extension's own page on this
+computer. The sites are Civitai, Danbooru, Safebooru, Konachan and yande.re: they need no key. Gelbooru and Rule34
+now need one, so they are left out. Pictures without tags are never shown.
