@@ -1,5 +1,6 @@
 import { buildWorkflow, SIZE } from "./workflow.js";
 import { expand, loadWildcards } from "./dynamic.js";
+import { positivePrompt } from "./prompt/editor.js";
 import { settings } from "./options.js";
 
 const $ = id => document.getElementById(id);
@@ -72,7 +73,7 @@ async function post(url, body) {
 }
 
 async function start() {
-  const prompt = promptBox.value.trim();
+  const prompt = positivePrompt().trim();
   if (!prompt) return promptBox.focus();
   sending = true;
   stopAsked = false;
@@ -204,7 +205,7 @@ form.addEventListener("submit", event => {
   if (sending || job) stop();
   else start();
 });
-promptBox.addEventListener("input", () => { localStorage.recomfyPrompt = promptBox.value; fit(); });
+promptBox.addEventListener("input", fit);
 addEventListener("resize", fit);
 form.addEventListener("pointerdown", event => {
   if (!go.contains(event.target)) shrink(false);
@@ -221,7 +222,6 @@ image.addEventListener("error", () => {
   showLast();
 });
 
-promptBox.value = localStorage.recomfyPrompt ?? "";
 fit();
 if (sessionStorage.recomfySmall) shrink(true);
 showLast();

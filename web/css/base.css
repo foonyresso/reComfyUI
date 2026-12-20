@@ -11,6 +11,7 @@
   --gradient: linear-gradient(120deg, #8ee7f2, #b9a4ff 55%, #ffc3a8);
   --on-accent: #17131f;
   --error: #ff8d7e;
+  --negative: #ff6b8a;
   /* One distance everywhere: window edge to a panel, and a panel to the image. */
   --gap: 12px;
 }
@@ -108,3 +109,30 @@ footer {
   background: var(--gradient);
   transition: width .2s;
 }
+
+/* The prompt box: the coloured copy of the text sits behind the transparent text. */
+#editor { position: relative; flex: 1; min-width: 0; display: flex; }
+#editor > * { font: inherit; font-size: 15px; line-height: 1.45; padding: 8px 10px; letter-spacing: normal; }
+#mirror {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  overflow: hidden;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  color: var(--text);
+  pointer-events: none;
+  visibility: hidden;
+}
+#form.colored #mirror { visibility: visible; }
+#form.colored #prompt { color: transparent; caret-color: var(--text); }
+#editor #prompt { scrollbar-width: none; }
+.hl-up { color: #ffc3a8; }
+.hl-down { color: #8ee7f2; }
+.hl-same, .hl-bracket { color: var(--accent); }
+.hl-escaped, .hl-comma { color: var(--muted); }
+.hl-extra { color: #8ee7a8; }
+.hl-keyword { color: var(--accent); font-weight: 600; }
+#form.small #mirror { white-space: pre; }
+
+#form.negative, #form.negative:focus-within { border-color: var(--negative); }

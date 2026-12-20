@@ -1,0 +1,115 @@
+// Tag suggestions from the CSV files in the extension's tags folder, and the choice of files.
+import { parseTags, merge, search, currentToken, insertion, TYPES } from "./tagfile.js";
+
+const list = document.getElementById("tag-files");
+const hint = document.getElementById("tag-hint");
+let names = [];
+let off = new Set(JSON.parse(localStorage.recomfyTagsOff ?? "[]"));
+const loaded = new Map(); // file name -> parsed tags
+let tags = [];
+
+async function load(name) {
+  if (!loaded.has(name)) {
+    const response = await fetch(`api/tags/${encodeURIComponent(name)}`);
+    loaded.set(name, response.ok ? parseTags(await response.text()) : []);
+  }
+  return loaded.get(name);
+}
+
+async function refresh() {
+  tags = merge(await Promise.all(names.filter(n => !off.has(n)).map(load)));
+  hint.textContent = !names.length ? "Поклади CSV-файли тегів у папку tags у папці reComfyUI."
+    : tags.length ? `Тегів: ${tags.length.toLocaleString("uk")}` : "Жодного файлу не обрано.";
+}
+
+function drawFiles() {
+  list.replaceChildren(...names.map(name => {
+    const label = document.createElement("label");
+    label.className = "toggle";
+    const input = Object.assign(document.createElement("input"), { type: "checkbox", checked: !off.has(name) });
+    input.setAttribute("role", "switch");
+    input.addEventListener("change", () => { input.checked ? off.delete(name) : off.add(name); store(); });
+    label.append(name, input);
+    return label;
+  }));
+}
+
+function store() {
+  localStorage.recomfyTagsOff = JSON.stringify([...off]);
+  refresh();
+}
+
+export async function setupTags(box, prefs) {
+  const menu = Object.assign(document.createElement("ul"), { id: "suggest", hidden: true });
+  document.querySelector("footer").append(menu);
+  let found = [];
+  let chosen = 0;
+  let token = null;
+
+  const close = () => { menu.hidden = true; found = []; };
+  function draw() {
+    menu.replaceChildren(...found.map(({ tag, alias }, i) => {
+      const item = document.createElement("li");
+      item.className = `type-${TYPES[tag.type] ?? "general"}`;
+      if (i === chosen) item.setAttribute("aria-selected", "true");
+      const name = document.createElement("span");
+      name.textContent = tag.name.replace(/_/g, " ");
+      item.append(name);
+      if (alias) item.append(Object.assign(document.createElement("em"), { textContent: alias }));
+      if (tag.count) item.append(Object.assign(document.createElement("small"), { textContent: tag.count.toLocaleString("uk") }));
+      item.addEventListener("pointerdown", event => { event.preventDefault(); accept(i); });
+      return item;
+    }));
+    menu.hidden = !found.length;
+  }
+
+  function update() {
+    if (!prefs.complete || !tags.length || box.selectionStart !== box.selectionEnd) return close();
+    token = currentToken(box.value, box.selectionStart);
+    found = token.text.length >= 2 ? search(tags, token.text) : [];
+    chosen = 0;
+    draw();
+  }
+
+  function accept(index) {
+    const { tag } = found[index];
+    const text = insertion(tag.name, prefs) + ", ";
+    box.focus();
+    box.setSelectionRange(token.start, box.selectionStart);
+    if (!document.execCommand("insertText", false, text)) {
+      box.setRangeText(text, token.start, box.selectionStart, "end");
+      box.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+    close();
+  }
+
+  box.addEventListener("input", update);
+  box.addEventListener("blur", close);
+  // In the capture phase, so that Enter picks a tag instead of starting the generation.
+  box.addEventListener("keydown", event => {
+    if (menu.hidden || event.ctrlKey || event.metaKey || event.altKey || event.isComposing) return;
+    const step = { ArrowDown: 1, ArrowUp: -1 }[event.code];
+    if (step) chosen = (chosen + step + found.length) % found.length;
+    else if (event.code === "Tab" || event.code === "Enter" || event.code === "NumpadEnter") accept(chosen);
+    else if (event.code === "Escape") close();
+    else return;
+    event.preventDefault();
+    event.stopImmediatePropagation();
+    if (step) draw();
+  }, true);
+
+  document.querySelector("[data-tags]")?.parentElement.addEventListener("click", event => {
+    const mode = event.target.dataset?.tags;
+    if (!mode) return;
+    off = new Set(mode === "none" ? names : []);
+    drawFiles();
+    store();
+  });
+
+  try {
+    names = await (await fetch("api/tags")).json();
+  } catch { names = []; }
+  off = new Set([...off].filter(n => names.includes(n)));
+  drawFiles();
+  await refresh();
+}

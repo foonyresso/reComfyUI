@@ -18,6 +18,7 @@ from server import PromptServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
+TAGS = os.path.join(HERE, "tags")
 NO_CACHE = {"Cache-Control": "no-store"}
 PREFERENCES = os.path.join(folder_paths.get_user_directory(), "reComfyUI.json")
 # Text files with one option per line, used as __name__ in prompts. In the user folder, so updates keep them.
@@ -113,6 +114,27 @@ async def desktop_open(request):
     require_own_page(request)
     process = await asyncio.create_subprocess_exec(*LAUNCH)
     return web.json_response({"ok": await process.wait() == 0})
+
+
+def tag_files():
+    try:
+        return sorted(n for n in os.listdir(TAGS) if n.lower().endswith(".csv") and os.path.isfile(os.path.join(TAGS, n)))
+    except OSError:
+        return []
+
+
+@routes.get("/recomfy/api/tags")
+async def tags_list(request):
+    """Tag files (a1111-sd-webui-tagcomplete CSV format) from the tags folder next to this file."""
+    return web.json_response(tag_files(), headers=NO_CACHE)
+
+
+@routes.get("/recomfy/api/tags/{name}")
+async def tags_file(request):
+    name = request.match_info["name"]
+    if name not in tag_files():  # only names from the list, never a path
+        raise web.HTTPNotFound()
+    return web.FileResponse(os.path.join(TAGS, name), headers=NO_CACHE)
 
 
 @routes.get("/recomfy/{path:.*}")

@@ -55,6 +55,7 @@
     <symbol id="i-face" viewBox="0 0 24 24"><path d="M3.500 8v-2.500a2 2 0 0 1 2-2H8M16 3.500h2.500a2 2 0 0 1 2 2V8M20.500 16v2.500a2 2 0 0 1-2 2H16M8 20.500H5.500a2 2 0 0 1-2-2V16"/><circle cx="12" cy="12" r="5"/><path d="M10 11v.1M14 11v.1M10.200 14c1.100.900 2.500.900 3.600 0"/></symbol>
     <symbol id="i-control" viewBox="0 0 24 24"><circle cx="12" cy="4.500" r="2"/><path d="M12 6.500V14M5 11.500L12 9l7 2.500M12 14l-4.500 6.500M12 14l4.500 6.500"/></symbol>
     <symbol id="i-scripts" viewBox="0 0 24 24"><rect x="3.500" y="3.500" width="17" height="17" rx="2.500"/><path d="M3.500 9.200h17M3.500 14.800h17M9.200 3.500v17M14.800 3.500v17"/></symbol>
+    <symbol id="i-negative" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.500"/><path d="M8 12h8"/></symbol>
     <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M10.3 3h3.4l.5 2.5 2 1.1 2.4-.8 1.7 2.9-1.9 1.7v2.3l1.9 1.7-1.7 2.9-2.4-.8-2 1.1-.5 2.5h-3.4l-.5-2.5-2-1.1-2.4.8-1.7-2.9 1.9-1.7v-2.3L3.7 8.7l1.7-2.9 2.4.8 2-1.1z"/></symbol>
   </svg>
 
@@ -160,10 +161,27 @@
   <footer>
     <p id="status" role="status"></p>
     <form id="form" class="glass">
-      <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus></textarea>
+      <div id="tools">
+        <button type="button" id="negative" title="Негативний промпт" aria-label="Негативний промпт" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="#i-negative"/></svg></button>
+        <button type="button" id="box-gear" title="Налаштування поля" aria-label="Налаштування поля" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
+      </div>
+      <div id="editor">
+        <pre id="mirror" aria-hidden="true"></pre>
+        <textarea id="prompt" rows="1" placeholder="Що намалювати?" aria-label="Промпт" autofocus spellcheck="false"></textarea>
+      </div>
       <button id="go">Створити</button>
       <div id="bar"></div>
     </form>
+    <section id="box-settings" class="glass" aria-label="Налаштування поля промпту">
+      <h2>Поле промпту</h2>
+      <label class="toggle">Підсвітка синтаксису<input type="checkbox" role="switch" data-pref="highlight" checked></label>
+      <label class="toggle">Автодоповнення тегів<input type="checkbox" role="switch" data-pref="complete" checked></label>
+      <label class="toggle">Пробіл замість «_»<input type="checkbox" role="switch" data-pref="spaces" checked></label>
+      <label class="toggle">Екранувати дужки \( \)<input type="checkbox" role="switch" data-pref="escape" checked></label>
+      <h3>Файли тегів <span id="tag-all"><button type="button" data-tags="all">Усі</button><button type="button" data-tags="none">Жодного</button></span></h3>
+      <div id="tag-files"></div>
+      <p id="tag-hint"></p>
+    </section>
   </footer>
   <script type="module" src="js/app.js"></script>
   <script type="module" src="js/canvas.js"></script>

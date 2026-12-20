@@ -48,11 +48,14 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/options.js` | Remembers every field with `data-key`; `settings()` gives them to the workflow. The autostart switch |
 | `web/js/dynamic.js` | Dynamic prompts: `{a\|b}`, `{2::a\|b}`, `{2$$a\|b\|c}`, nesting, `__wildcard__`, seeded. Pure functions |
 | `web/js/workflow.js` | Picks a model and builds the ComfyUI workflow. Settings for each model family are here |
+| `web/js/prompt/` | The prompt box: `editor.js` (negative switch, box settings, Ctrl/Cmd+Up/Down), `weights.js`, `highlight.js`, `tags.js` + `tagfile.js` (tag suggestions) |
+| `tags/` | Tag CSV files in the a1111-sd-webui-tagcomplete format (`name,type,count,"aliases"`). The user's files are ignored by git; `__init__.py` lists and serves them |
 | `web/js/live.js` | Live refresh |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
 | `desktop/app/` | The Electron window (opens at 90% of the screen): `main.js`, and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
+| `tests/prompt.mjs`, `tests/tags_sample.csv` | `node tests/prompt.mjs`: weights, tag search, colours |
 | `tests/`, `.github/workflows/window.yml` | The check on macOS, Windows and Linux |
 
 ## How it works
@@ -104,7 +107,7 @@ user folder) or ComfyUI is started with `--disable-auto-launch`.
 Layout only, not wired yet: the editing tools and undo/redo, Hires fix, ADetailer, ControlNet, Scripts (X/Y/Z),
 the sound switch. The user sees them marked "скоро" or "ще не працює".
 
-Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
+Prompt box: the minus icon switches it to the negative prompt (shared with the base settings field), its gear sets colours, suggestions and which tag files are on. Not built: model and LoRA choice, shortcuts (the keys reach the page, only Escape uses them;
 Ctrl/Cmd+T is wanted for a Photoshop-like transform), pasting and dropping images, other languages.
 
 Known limits: `reComfyUI.bat` and `.sh` assume port 8188 unless told otherwise; the button in the page knows
