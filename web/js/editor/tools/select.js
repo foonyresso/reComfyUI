@@ -21,6 +21,28 @@ export function selectPath(path, mode = "new") {
   changed("selection");
 }
 
+// Sets the selection from the pixels of a canvas placed at x, y (any pixel that is not fully clear is selected).
+export function selectPixels(source, x, y, mode = "new") {
+  record();
+  const shape = makeCanvas();
+  const s = shape.getContext("2d");
+  s.drawImage(source, x, y);
+  s.globalCompositeOperation = "source-in";
+  s.fillStyle = "#fff";
+  s.fillRect(0, 0, shape.width, shape.height);
+  if (mode === "new" || !doc.selection) {
+    doc.selection = mode === "remove" ? doc.selection : shape;
+  } else {
+    const canvas = makeCanvas();
+    const ctx = canvas.getContext("2d");
+    ctx.drawImage(doc.selection, 0, 0);
+    ctx.globalCompositeOperation = mode === "remove" ? "destination-out" : "source-over";
+    ctx.drawImage(shape, 0, 0);
+    doc.selection = canvas;
+  }
+  changed("selection");
+}
+
 export function selectAll() {
   selectPath([[0, 0], [doc.width, 0], [doc.width, doc.height], [0, doc.height]]);
 }

@@ -23,7 +23,7 @@ watch.observe(stage);
 const tools = [...toolbar.querySelectorAll("[data-tool]")];
 
 export function choose(name) {
-  if (!tools.some(tool => tool.dataset.tool === name)) return;
+  if (!tools.some(tool => tool.dataset.tool === name)) name = "hand"; // a tool that is gone
   localStorage.recomfyTool = name;
   document.body.dataset.tool = name;
   for (const tool of tools) tool.setAttribute("aria-pressed", tool.dataset.tool === name);

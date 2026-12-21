@@ -4,7 +4,7 @@ import { doc, stepBack, stepForward } from "./doc.js";
 import * as act from "./actions.js";
 import { copy, cut } from "./clipboard.js";
 import { selectAll, deselect, invertSelection } from "./tools/select.js";
-import { nudge } from "./tools/move.js";
+import { nudge, commitTransform, cancelTransform, transforming } from "./tools/transform.js";
 import { isTyping } from "./tools/text.js";
 import { prefs, savePrefs } from "./prefs.js";
 import { refreshOptions } from "./options.js";
@@ -16,7 +16,7 @@ const typing = "input, textarea, select, [contenteditable]";
 export const editorActive = () => document.body.dataset.mode === "i2i" && !generation.inert
   && !document.querySelector("dialog[open]") && !isTyping();
 
-const letters = { KeyV: "pointer", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand" };
+const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyI: "picker" };
 
 function withMod(code, shift) {
   switch (code) {
@@ -30,6 +30,7 @@ function withMod(code, shift) {
     case "KeyI": return shift ? invertSelection() : false;
     case "KeyE": return shift ? act.mergeVisible() : act.mergeDown();
     case "KeyN": return shift ? act.addLayer() : false;
+    case "KeyT": return shift ? false : choose("transform");
     case "BracketRight": return act.shift(1);
     case "BracketLeft": return act.shift(-1);
     default: return false;
@@ -50,7 +51,7 @@ function plain(event) {
     return act.clearSelected() || act.remove();
   }
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
-  if (arrows[code] && document.body.dataset.tool === "pointer") {
+  if (arrows[code] && document.body.dataset.tool === "transform") {
     const step = event.shiftKey ? 10 : 1;
     return nudge(arrows[code][0] * step, arrows[code][1] * step);
   }
@@ -65,6 +66,17 @@ addEventListener("keydown", event => {
   const done = mod ? withMod(event.code, event.shiftKey) : plain(event);
   if (done !== false) event.preventDefault();
 });
+
+// Enter keeps a transform and Escape takes it back, before the page's own Enter (Create) and Escape (Stop).
+addEventListener("keydown", event => {
+  if (!editorActive() || event.target.closest?.(typing) || !transforming()) return;
+  const enter = event.code === "Enter" || event.code === "NumpadEnter";
+  if (!enter && event.code !== "Escape") return;
+  if (enter ? commitTransform() : cancelTransform()) {
+    event.preventDefault();
+    event.stopImmediatePropagation();
+  }
+}, true);
 
 addEventListener("recomfy:undo", stepBack);
 addEventListener("recomfy:redo", stepForward);

@@ -1,5 +1,5 @@
 /* The settings of the chosen tool (js/editor/options.js). */
-#tool-options { flex: none; display: flex; flex-direction: column; gap: 8px; padding: 12px; }
+#tool-options { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
 #tool-options h2 { margin: 0; }
 #tool-options label { display: grid; grid-template-columns: 1fr auto; gap: 2px 8px; color: var(--muted); font-size: 12px; }
 #tool-options label input[type="range"] { grid-column: 1 / -1; }
@@ -20,4 +20,8 @@
 #tool-options button { cursor: pointer; }
 #tool-options button:hover { background: var(--hover); }
 #tool-options .row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+#tool-options .palette { display: grid; grid-template-columns: repeat(10, 1fr); gap: 4px; }
+#tool-options .palette button { aspect-ratio: 1; padding: 0; border: 1px solid var(--line); border-radius: 5px; cursor: pointer; }
+#tool-options .palette button:hover { outline: 1px solid var(--text); }
+#tool-options .palette button.chosen { outline: 2px solid var(--accent); outline-offset: 1px; }
 #tool-options p { margin: 0; color: var(--muted); font-size: 11.5px; line-height: 1.4; }

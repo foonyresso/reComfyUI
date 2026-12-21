@@ -15,6 +15,7 @@ const marksCtx = marks.getContext("2d");
 
 export const box = { left: 0, top: 0, width: 0, height: 0 };
 let tool = null;
+let picking = false; // Alt held with the brush or the text tool: the eyedropper for this drag
 let dirty = true;
 let running = false;
 let pointer = null;   // the last pointer position over the canvas, in picture pixels
@@ -28,6 +29,15 @@ export const toDoc = event => ({
   y: (event.clientY - box.top) / box.height * doc.height,
 });
 export const toScreen = (x, y) => [(x / doc.width) * box.width * devicePixelRatio, (y / doc.height) * box.height * devicePixelRatio];
+// The colour of the picture as shown, at a point in picture pixels.
+const dot = Object.assign(document.createElement("canvas"), { width: 1, height: 1 }).getContext("2d", { willReadFrequently: true });
+export function sample(x, y) {
+  if (dirty) paint();
+  dot.clearRect(0, 0, 1, 1);
+  dot.drawImage(view, Math.floor(x), Math.floor(y), 1, 1, 0, 0, 1, 1);
+  const [r, g, b] = dot.getImageData(0, 0, 1, 1).data;
+  return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
+}
 export const scale = () => box.width / doc.width; // CSS pixels for one picture pixel
 
 // The box of the picture: the image's box when it shows a picture of the same size, else fitted in the stage.
@@ -147,15 +157,21 @@ view.addEventListener("pointerdown", event => {
   event.preventDefault();
   view.setPointerCapture(event.pointerId);
   pointer = toDoc(event);
+  if (event.altKey && (tool === tools.brush || tool === tools.text)) {
+    picking = true;
+    return tools.picker.down(pointer);
+  }
   tool.down?.(pointer, event);
 });
 view.addEventListener("pointermove", event => {
   pointer = toDoc(event);
-  if (view.hasPointerCapture(event.pointerId)) tool?.move?.(pointer, event);
+  if (view.hasPointerCapture(event.pointerId)) (picking ? tools.picker : tool)?.move?.(pointer, event);
+  else if (doc.width) view.style.cursor = tool?.cursor?.(pointer) ?? "";
 });
 const finish = event => {
   if (!view.hasPointerCapture(event.pointerId)) return;
   view.releasePointerCapture(event.pointerId);
+  if (picking) return void (picking = false);
   tool?.up?.(toDoc(event), event);
 };
 view.addEventListener("pointerup", finish);

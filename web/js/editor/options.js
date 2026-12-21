@@ -4,17 +4,19 @@ import { prefs, savePrefs } from "./prefs.js";
 import { restyle } from "./tools/text.js";
 import { selectAll, invertSelection, deselect } from "./tools/select.js";
 import { fill } from "./actions.js";
+import { paletteView, onColour } from "./palette.js";
 import { t } from "../lang/index.js";
 
 const box = document.getElementById("tool-options");
 
-const names = { hand: "Рука", pointer: "Переміщення", marquee: "Прямокутне виділення", lasso: "Ласо",
-  brush: "Пензель", eraser: "Гумка", text: "Текст" };
+const names = { hand: "Рука", transform: "Трансформація", marquee: "Прямокутне виділення", lasso: "Ласо",
+  brush: "Пензель", eraser: "Гумка", text: "Текст", picker: "Піпетка" };
 const hints = {
   hand: "Тягни картинку. Колесо миші — масштаб. Середня кнопка тягне з будь-яким інструментом.",
-  pointer: "Тягни, щоб посунути шар. Стрілки посувають на 1 піксель, з Shift — на 10.",
+  transform: "Тягни всередині рамки, щоб посунути. Кут масштабує (Shift — без пропорцій), бік — в один бік, поза рамкою — поворот. Enter — готово, Esc — скасувати. Стрілки посувають на 1 піксель, з Shift — на 10.",
   marquee: "Shift додає до виділення, Alt віднімає. Клік без руху знімає виділення.",
   lasso: "Обведи ділянку. Shift додає, Alt віднімає.",
+  picker: "Клікни або веди по картинці, щоб узяти колір. З пензлем чи текстом — Alt+клік.",
   text: "Клікни, де почати текст, або на текст, щоб змінити його. Ctrl+Enter — готово.",
 };
 
@@ -32,10 +34,19 @@ function slider(label, key, min, max, step, show = v => v) {
   return wrap;
 }
 
+// The colour field; a colour taken from the palette or the eyedropper shows in it too.
+const inputs = new Set();
+let afterColour = null;
+onColour(colour => {
+  for (const input of inputs) if (input.isConnected) input.value = colour; else inputs.delete(input);
+  afterColour?.();
+});
 function colour(after) {
   const wrap = document.createElement("label");
   wrap.className = "colour";
   const input = Object.assign(document.createElement("input"), { type: "color", value: prefs.color });
+  inputs.add(input);
+  afterColour = after ?? null;
   input.addEventListener("input", () => { prefs.color = input.value; savePrefs(); });
   input.addEventListener("change", () => after?.());
   wrap.append(t("Колір"), input);
@@ -51,6 +62,7 @@ function button(label, action, title = "") {
 const percent = v => `${Math.round(v * 100)}%`;
 
 export function showOptions(tool) {
+  afterColour = null;
   const title = document.createElement("h2");
   title.textContent = t(names[tool] ?? "Інструмент");
   const parts = [title];
@@ -61,7 +73,7 @@ export function showOptions(tool) {
       const row = document.createElement("div");
       row.className = "row";
       row.append(colour(), button("Залити", () => fill(prefs.color), "Залити виділення (або весь шар) цим кольором. Alt+Backspace"));
-      parts.push(row);
+      parts.push(row, paletteView());
     }
     const hint = document.createElement("p");
     hint.textContent = t("[ і ] міняють розмір. На масці чорне ховає, біле і гумка показують.");
@@ -81,7 +93,12 @@ export function showOptions(tool) {
     const check = Object.assign(document.createElement("input"), { type: "checkbox", role: "switch", checked: prefs.bold });
     check.addEventListener("change", () => { prefs.bold = check.checked; savePrefs(); restyle(); });
     bold.append(t("Жирний"), check);
-    parts.push(font, size, bold, colour(() => restyle()));
+    parts.push(font, size, bold, colour(() => restyle()), paletteView());
+  } else if (tool === "picker") {
+    const row = document.createElement("div");
+    row.className = "row";
+    row.append(colour());
+    parts.push(row, paletteView());
   } else if (tool === "marquee" || tool === "lasso") {
     const row = document.createElement("div");
     row.className = "row";
@@ -102,4 +119,3 @@ export function refreshOptions() {
   showOptions(tool);
 }
 
-for (const type of ["wheel", "pointerdown"]) box.addEventListener(type, event => event.stopPropagation());

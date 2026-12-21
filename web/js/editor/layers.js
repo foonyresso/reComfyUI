@@ -1,9 +1,9 @@
 // The layers panel at the right, like Photoshop's: the top layer first, an eye, a picture of the layer and of
 // its mask, the name (double click renames it). Above the list: blend mode and opacity of the chosen layer;
-// under it: the settings of an adjustment layer and the buttons.
+// under it: the buttons. The settings of a layer are in props.js, beside it.
 import { doc, events, activeLayer, select, record, changed } from "./doc.js";
-import { kinds } from "./adjust.js";
 import * as act from "./actions.js";
+import { selectPixels } from "./tools/select.js";
 import { t } from "../lang/index.js";
 
 const panel = document.getElementById("layers");
@@ -11,21 +11,17 @@ const blend = panel.querySelector(".blend");
 const opacity = panel.querySelector(".opacity");
 const opacityValue = panel.querySelector(".opacity-value");
 const list = panel.querySelector(".list");
-const props = panel.querySelector(".props");
-const adjustMenu = panel.querySelector(".adjust-menu");
 
 const blends = [["source-over", "Звичайний"], ["multiply", "Множення"], ["screen", "Екран"], ["overlay", "Перекриття"],
   ["darken", "Затемнення"], ["lighten", "Освітлення"], ["soft-light", "М'яке світло"], ["hard-light", "Жорстке світло"],
   ["difference", "Різниця"], ["color", "Колір"], ["luminosity", "Світність"]];
 blend.replaceChildren(...blends.map(([value, name]) => new Option(t(name), value)));
-adjustMenu.replaceChildren(new Option(t("Коригуючий шар…"), ""),
-  ...Object.entries(kinds).map(([type, kind]) => new Option(t(kind.name), type)));
 
 const icon = name => `<svg class="icon" aria-hidden="true"><use href="#${name}"/></svg>`;
 
 function thumb(source, mask = false) {
   const canvas = document.createElement("canvas");
-  const size = 34;
+  const size = 48;
   const k = Math.min(size / doc.width, size / doc.height) || 1;
   canvas.width = Math.max(1, Math.round(doc.width * k));
   canvas.height = Math.max(1, Math.round(doc.height * k));
@@ -60,17 +56,34 @@ function row(layer) {
   picture.classList.toggle("chosen", layer.id === doc.active && !doc.editMask);
   if (layer.kind === "adjust") picture.classList.add("adjust");
   else ctx.drawImage(layer.canvas, layer.x * k, layer.y * k, layer.canvas.width * k, layer.canvas.height * k);
-  picture.title = t("Пікселі шару");
-  picture.addEventListener("click", event => { event.stopPropagation(); select(layer.id, false); });
+  picture.title = t("Пікселі шару. Ctrl+клік — виділення по контуру шару");
+  picture.addEventListener("click", event => {
+    event.stopPropagation();
+    if (event.ctrlKey || event.metaKey) return selectFrom(layer, false, event);
+    select(layer.id, false);
+  });
+  picture.addEventListener("contextmenu", event => {
+    if (!event.ctrlKey && !event.metaKey) return;
+    event.preventDefault();
+    event.stopPropagation();
+    selectFrom(layer, false, event);
+  });
   item.append(eye, picture);
   if (layer.mask) {
     const [mask] = thumb(layer.mask, true);
     mask.className = "thumb mask";
     mask.classList.toggle("chosen", layer.id === doc.active && doc.editMask);
     mask.classList.toggle("off", !layer.maskOn);
-    mask.title = t("Маска шару: чорне ховає. Shift+клік вмикає і вимикає");
+    mask.title = t("Маска шару: чорне ховає. Ctrl+клік — виділення по масці. Shift+клік вмикає і вимикає");
+    mask.addEventListener("contextmenu", event => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      event.stopPropagation();
+      selectFrom(layer, true, event);
+    });
     mask.addEventListener("click", event => {
       event.stopPropagation();
+      if (event.ctrlKey || event.metaKey) return selectFrom(layer, true, event);
       if (event.shiftKey) {
         record();
         layer.maskOn = !layer.maskOn;
@@ -109,6 +122,16 @@ function row(layer) {
   return item;
 }
 
+// Ctrl/Cmd+click (left or right) on a picture of a layer: the selection follows its pixels, or its mask.
+// With Shift it is added to the selection, with Alt taken away.
+function selectFrom(layer, fromMask, event) {
+  const mode = event.shiftKey ? "add" : event.altKey ? "remove" : "new";
+  const source = fromMask || layer.kind === "adjust" ? layer.mask : layer.canvas;
+  if (!source) return;
+  const [x, y] = fromMask || layer.kind === "adjust" ? [0, 0] : [layer.x, layer.y];
+  selectPixels(source, x, y, mode);
+}
+
 function rename(layer, name) {
   const input = document.createElement("input");
   input.value = layer.name;
@@ -134,39 +157,6 @@ function rename(layer, name) {
   input.addEventListener("blur", () => finish(true));
 }
 
-// Sliders of an adjustment layer. A slider records one undo step per drag.
-function showProps(layer) {
-  props.replaceChildren();
-  props.hidden = layer?.kind !== "adjust";
-  if (props.hidden) return;
-  const kind = kinds[layer.adjust.type];
-  const title = document.createElement("h3");
-  title.textContent = t(kind.name);
-  props.append(title);
-  if (!kind.sliders.length) {
-    const note = document.createElement("p");
-    note.textContent = t("Без налаштувань. Маска шару вирішує, де він діє.");
-    props.append(note);
-  }
-  for (const [key, name, min, max] of kind.sliders) {
-    const label = document.createElement("label");
-    const value = document.createElement("output");
-    const slider = Object.assign(document.createElement("input"), { type: "range", min, max, step: 1, value: layer.adjust[key] });
-    value.textContent = layer.adjust[key];
-    let recorded = false;
-    slider.addEventListener("pointerdown", () => { recorded = false; });
-    slider.addEventListener("input", () => {
-      if (!recorded) { record(); recorded = true; }
-      layer.adjust[key] = Number(slider.value);
-      value.textContent = slider.value;
-      changed();
-    });
-    slider.addEventListener("change", () => { recorded = false; });
-    label.append(t(name), value, slider);
-    props.append(label);
-  }
-}
-
 function showActive() {
   const layer = activeLayer();
   blend.disabled = opacity.disabled = !layer;
@@ -177,7 +167,6 @@ function showActive() {
   for (const button of panel.querySelectorAll("[data-needs-layer]")) button.disabled = !layer;
   panel.querySelector("[data-act=merge]").disabled = !layer || doc.layers[doc.layers.indexOf(layer) - 1]?.kind !== "pixel" && doc.layers[doc.layers.indexOf(layer) - 1]?.kind !== "text";
   panel.querySelector("[data-act=mask]").title = t(layer?.mask ? "Прибрати маску шару" : "Додати маску шару (з виділення, якщо воно є)");
-  showProps(layer);
 }
 
 let queued = false;
@@ -210,10 +199,6 @@ blend.addEventListener("change", () => {
   record();
   layer.blend = blend.value;
   changed();
-});
-adjustMenu.addEventListener("change", () => {
-  if (adjustMenu.value) act.addAdjustment(adjustMenu.value);
-  adjustMenu.value = "";
 });
 
 const buttons = { add: act.addLayer, duplicate: () => act.duplicate(), mask: act.toggleMask, merge: act.mergeDown, remove: () => act.remove() };

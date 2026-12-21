@@ -15,6 +15,8 @@ import { save, restore } from "./store.js";
 import { setHistory } from "../toolbar.js";
 import { t } from "../lang/index.js";
 import "./layers.js";
+import "./rail.js";
+import "./props.js";
 
 const root = document.getElementById("editor");
 const side = document.getElementById("editor-side");

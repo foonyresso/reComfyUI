@@ -1,0 +1,33 @@
+/* The icons beside the layers and the panels they open (js/editor/rail.js), like the left menus. */
+#editor-rail { flex: none; order: 2; display: flex; flex-direction: column; gap: 4px; padding: 5px; }
+#editor-rail button {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border: 0;
+  border-radius: 8px;
+  background: none;
+  cursor: pointer;
+  transition: background .15s;
+}
+#editor-rail button:hover { background: var(--hover); }
+#editor-rail button:focus-visible { outline: 1px solid var(--accent); }
+#editor-rail [aria-expanded="true"] { background: color-mix(in srgb, var(--accent) 16%, transparent); }
+#editor-rail svg { width: 22px; height: 22px; opacity: .78; }
+#editor-side .editor-pop {
+  position: absolute;
+  top: 0;
+  right: calc(50px + 8px);
+  width: 290px;
+  max-height: 100%;
+  overflow-y: auto;
+  background: var(--panel);
+  visibility: hidden;
+  opacity: 0;
+  translate: 8px 0;
+  transition: opacity .16s ease, translate .16s ease, visibility .16s;
+}
+#editor-side .editor-pop.open { visibility: visible; opacity: 1; translate: 0 0; }
+#editor-side.pinned .editor-pop.open { border-color: color-mix(in srgb, var(--accent) 45%, transparent); }
