@@ -87,6 +87,7 @@ export default {
   "Повторити": "Redo",
   "Зберегти": "Save",
   "Показати у папці": "Show in folder",
+  "Перезапустити вікно": "Restart the window",
   "Копіювати картинку": "Copy image",
   "Відкрити у вікні": "Open in a window",
   "Налаштування": "Settings",

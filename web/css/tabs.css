@@ -8,11 +8,11 @@
   gap: 29px;
   height: 40px;
   width: max-content;
-  max-width: calc(100% - 420px);
+  max-width: calc(100% - 470px);
   overflow-x: auto;
   scrollbar-width: none;
 }
-@media (max-width: 1100px) { #tabs { max-width: calc(100% - 130px); } }
+@media (max-width: 1100px) { #tabs { max-width: calc(100% - 232px); } }
 /* Plain words with a line between them; the open section is bolder and lighter. */
 #tabs button {
   position: relative;

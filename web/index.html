@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="css/status.css">
   <link rel="stylesheet" href="css/controls.css">
   <link rel="stylesheet" href="css/toolbar.css">
+  <link rel="stylesheet" href="css/restart.css">
   <link rel="stylesheet" href="css/canvas.css">
   <link rel="stylesheet" href="css/tabs.css">
   <link rel="stylesheet" href="css/ideas.css">
@@ -113,6 +114,7 @@
     <symbol id="i-full" viewBox="0 0 24 24"><image href="img/icons/fit-full.png" width="24" height="24"/></symbol>
     <symbol id="i-fit" viewBox="0 0 24 24"><image href="img/icons/fit.png" width="24" height="24"/></symbol>
     <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8.500" y="8.500" width="12" height="12" rx="2.500"/><path d="M15.500 8.500V6a2.500 2.500 0 0 0-2.500-2.500H6A2.500 2.500 0 0 0 3.500 6v7A2.500 2.500 0 0 0 6 15.500h2.500"/></symbol>
+    <symbol id="i-restart" viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-13.700 5.600M4 12a8 8 0 0 1 13.700-5.600M18 3v4h-4M6 21v-4h4"/></symbol>
     <symbol id="i-save" viewBox="0 0 24 24"><image href="img/icons/save.png" width="24" height="24"/></symbol>
     <symbol id="i-open" viewBox="0 0 24 24"><image href="img/icons/open.png" width="24" height="24"/></symbol>
     <symbol id="i-base" viewBox="0 0 24 24"><image href="img/icons/base.png" width="24" height="24"/></symbol>
@@ -288,6 +290,7 @@
 
   <div id="corner">
     <button id="window" type="button" class="glass" hidden>Відкрити у вікні</button>
+    <button id="restart" type="button" class="glass" title="Перезапустити вікно" aria-label="Перезапустити вікно"><svg class="icon" aria-hidden="true"><use href="#i-restart"/></svg></button>
     <button id="gear" type="button" class="glass" title="Налаштування" aria-label="Налаштування" aria-haspopup="dialog"><svg class="icon" aria-hidden="true"><use href="#i-gear"/></svg></button>
   </div>
   <dialog id="settings" aria-labelledby="settings-title">
@@ -522,6 +525,7 @@
   <script type="module" src="js/canvas.js"></script>
   <script type="module" src="js/toolbar.js"></script>
   <script type="module" src="js/reveal.js"></script>
+  <script type="module" src="js/restart.js"></script>
   <script type="module" src="js/copyimage.js"></script>
   <script type="module" src="js/editor/index.js"></script>
   <script type="module" src="js/menus.js"></script>

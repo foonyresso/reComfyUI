@@ -1,0 +1,11 @@
+/* The restart button beside the gear, the same size and look. */
+#restart {
+  display: grid; place-items: center; width: 40px; height: 40px; padding: 0;
+  border: 1px solid var(--line); border-radius: 12px; background: var(--glass); cursor: pointer;
+  transition: background .15s;
+}
+#restart:hover { background: var(--hover); }
+#restart:focus-visible { outline: 1px solid var(--accent); }
+#restart svg { opacity: .78; transition: rotate .4s ease; }
+#restart:hover svg { opacity: 1; rotate: 180deg; }
+.still #restart svg { transition: none; }
