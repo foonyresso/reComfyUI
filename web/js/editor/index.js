@@ -18,6 +18,7 @@ import "./layers.js";
 import "./rail.js";
 import "./props.js";
 import "./adjustments.js";
+import "./confirm.js";
 
 const root = document.getElementById("editor");
 const side = document.getElementById("editor-side");

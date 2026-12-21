@@ -35,3 +35,4 @@
 #toolbar #zoom { width: 44px; font-size: 12px; font-variant-numeric: tabular-nums; }
 /* Editing tools work only in i2i; t2i has just the hand and the zoom. */
 [data-mode="t2i"] #toolbar [data-edit] { display: none; }
+#toolbar #apply:not(:disabled) svg { stroke: var(--hl-extra); opacity: 1; }

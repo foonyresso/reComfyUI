@@ -5,8 +5,9 @@ import * as act from "./actions.js";
 import { copy, cut } from "./clipboard.js";
 import { contentAwareFill } from "./repair.js";
 import { selectAll, deselect, invertSelection } from "./tools/select.js";
-import { nudge, commitTransform, cancelTransform, transforming } from "./tools/transform.js";
-import { cropping, applyCrop, resetCrop } from "./tools/crop.js";
+import { nudge, transforming } from "./tools/transform.js";
+import { cropping } from "./tools/crop.js";
+import { applyPending, cancelPending } from "./confirm.js";
 import { isTyping } from "./tools/text.js";
 import { prefs, savePrefs } from "./prefs.js";
 import { refreshOptions } from "./options.js";
@@ -75,7 +76,7 @@ addEventListener("keydown", event => {
   if (!editorActive() || event.target.closest?.(typing) || !(transforming() || cropping())) return;
   const enter = event.code === "Enter" || event.code === "NumpadEnter";
   if (!enter && event.code !== "Escape") return;
-  const done = transforming() ? (enter ? commitTransform() : cancelTransform()) : (enter ? applyCrop() : resetCrop());
+  const done = enter ? applyPending() : cancelPending();
   if (done) {
     event.preventDefault();
     event.stopImmediatePropagation();

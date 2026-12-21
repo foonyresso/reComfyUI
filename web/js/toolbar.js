@@ -46,3 +46,14 @@ export function setHistory(canUndo, canRedo) {
   undo.disabled = !canUndo;
   redo.disabled = !canRedo;
 }
+
+// Apply and cancel: grey until something waits for an answer (a transform, a crop, a selection). The buttons
+// announce `recomfy:apply` / `recomfy:cancel`; the editor says what can be done.
+const apply = document.getElementById("apply");
+const cancel = document.getElementById("cancel");
+apply.addEventListener("click", () => dispatchEvent(new Event("recomfy:apply")));
+cancel.addEventListener("click", () => dispatchEvent(new Event("recomfy:cancel")));
+export function setPending(canApply, canCancel) {
+  apply.disabled = !canApply;
+  cancel.disabled = !canCancel;
+}
