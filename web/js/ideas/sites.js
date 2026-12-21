@@ -54,6 +54,34 @@ export const SORTS = [
 // Only the words listed here are changed; any other tag is searched as typed.
 const SYNONYMS = { girl: { all: "1girl", e621: "female" }, boy: { all: "1boy", e621: "male" } };
 const forSite = (site, text) => typedTags(text).map(tag => SYNONYMS[tag]?.[site] ?? SYNONYMS[tag]?.all ?? tag);
+// A site finds nothing for a tag it does not have, so each typed tag is looked up first: itself when the site has it,
+// else the most used tag that contains it. `find(word, loose)` gives the site's tags [{ name, count }], most used first.
+function tagResolver(find) {
+  const known = new Map();
+  return async tag => {
+    if (known.has(tag)) return known.get(tag);
+    let answer = tag;
+    try {
+      if (!(await find(tag, false)).some(found => found.name === tag)) {
+        let list = await find(tag, true);
+        if (!list.length && /^\d/.test(tag)) list = await find(tag.replace(/^\d+/, ""), true);
+        answer = list.find(found => found.name === tag)?.name ?? list[0]?.name ?? tag;
+      }
+    } catch { /* the typed tag is searched as it is */ }
+    known.set(tag, answer);
+    return answer;
+  };
+}
+// Danbooru's software (Danbooru, Aibooru, e621): `*word*` is a part of a name.
+const danbooruTags = host => async (word, loose) =>
+  (await get(`https://${host}/tags.json?${query({ "search[name_matches]": loose ? `*${word}*` : word, "search[order]": "count", limit: 20 })}`))
+    .map(tag => ({ name: tag.name, count: tag.post_count })).filter(tag => tag.count > 0);
+// Safebooru and TBIB answer the tag list in XML.
+const gelbooruTags = host => async (word, loose) => {
+  const xml = new DOMParser().parseFromString(await viaComfy(`https://${host}/index.php?${query({ page: "dapi", s: "tag", q: "index", ...(loose ? { name_pattern: `%${word}%`, limit: 100 } : { name: word }) })}`, true), "text/xml");
+  return [...xml.querySelectorAll("tag")].map(tag => ({ name: tag.getAttribute("name"), count: Number(tag.getAttribute("count")) }))
+    .filter(tag => tag.count > 0).sort((a, b) => b.count - a.count);
+};
 const hasAll = (names, wanted) => wanted.every(tag => names.includes(tag));
 // Booru sites use underscores in tags, so a typed "long hair" is searched as long_hair.
 const booruTag = query => query.trim().replace(/\s+/g, "_");
@@ -63,12 +91,13 @@ const query = params => new URLSearchParams(params).toString();
 
 // Danbooru and Aibooru (Danbooru's software, for pictures made with AI) speak the same way.
 function danbooruLike(id, name, host) {
+  const nearest = tagResolver(danbooruTags(host));
   return {
     id,
     name,
     sorts: ["new", "now", "week", "month", "all"],
     async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
-      const [first, ...rest] = forSite(id, text); // a free account may search for two tags, the rating takes one (the order does not count)
+      const [first, ...rest] = await Promise.all(forSite(id, text).map(booruTag).map(nearest)).then(list => list.map(tag => tag.replace(/_/g, " "))); // a free account may search for two tags, the rating takes one (the order does not count)
       // With a floor of reactions the site itself drops the weak ones (a new picture has few, so reading pages here would crawl);
       // a free account takes two tags, so then the rating is checked below instead of being asked for.
       const score = floor ? `score:>=${floor}` : "";
@@ -93,13 +122,14 @@ function danbooruLike(id, name, host) {
 const danbooru = danbooruLike("danbooru", "Danbooru", "danbooru.donmai.us");
 const aibooru = danbooruLike("aibooru", "Aibooru", "aibooru.online");
 
+const safeNearest = tagResolver(gelbooruTags("safebooru.org"));
 const safebooru = {
   id: "safebooru",
   name: "Safebooru",
   sorts: ["new"], // it has no votes to order by
   scored: false, // its votes are empty (null or 1), so "least reactions" would mean nothing there
   async search({ query: text, cursor = 0 }) {
-    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: forSite("safebooru", text).map(booruTag).join(" "), limit: PER_PAGE, pid: cursor })}`);
+    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: (await Promise.all(forSite("safebooru", text).map(booruTag).map(safeNearest))).join(" "), limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
       const base = p.image.replace(/\.\w+$/, "");
       const full = `https://safebooru.org/images/${p.directory}/${p.image}`;
@@ -114,13 +144,14 @@ const safebooru = {
 };
 
 // TBIB speaks like Safebooru but has every rating, and its pictures are Danbooru's (the same file shows once, by md5).
+const tbibNearest = tagResolver(gelbooruTags("tbib.org"));
 const tbib = {
   id: "tbib",
   name: "TBIB",
   sorts: ["new"],
   scored: false,
   async search({ query: text, cursor = 0, nsfw }) {
-    const tags = [...forSite("tbib", text).map(booruTag), nsfw ? "" : "rating:safe"].filter(Boolean).join(" ");
+    const tags = [...(await Promise.all(forSite("tbib", text).map(booruTag).map(tbibNearest))), nsfw ? "" : "rating:safe"].filter(Boolean).join(" ");
     const posts = await get(`https://tbib.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags, limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
       const base = p.image.replace(/\.\w+$/, "");
@@ -136,13 +167,14 @@ const tbib = {
 };
 
 // e621: its pictures are asked for through ComfyUI too (it wants a client that names the project). Tags come as one list.
+const e621Nearest = tagResolver(danbooruTags("e621.net"));
 const e621 = {
   id: "e621",
   name: "e621",
   sorts: ["new", "now", "week", "month", "all"],
   async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
     const order = { new: "", now: "order:score date:day", week: "order:score date:week", month: "order:score date:month", all: "order:score" }[sort] ?? "";
-    const tags = [...forSite("e621", text).map(booruTag), nsfw ? "" : "rating:s", floor ? `score:>=${floor}` : "", order].filter(Boolean).join(" ");
+    const tags = [...(await Promise.all(forSite("e621", text).map(booruTag).map(e621Nearest))), nsfw ? "" : "rating:s", floor ? `score:>=${floor}` : "", order].filter(Boolean).join(" ");
     const answer = await get(`https://e621.net/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
     const posts = Array.isArray(answer) ? answer : answer.posts ?? [];
     const items = posts.filter(p => KEEP_EXTENSIONS.test(p.files?.meta?.ext ?? "") && p.files?.original?.url && p.tags?.length).map(p => {
@@ -163,21 +195,8 @@ const e621 = {
 // They order by score, and their "popular lately" lists (a day, a week, a month) take no tags.
 const PERIODS = { now: "1d", week: "1w", month: "1m" };
 function moebooru(id, name, host, safeTag) {
-  // These sites have their own vocabulary ("1girl" is rare on Konachan, absent on yande.re), and a tag that does not exist
-  // finds nothing. So each typed tag is looked up first: itself when it exists, else the most used tag that contains it.
-  const known = new Map();
-  const nearest = async tag => {
-    if (known.has(tag)) return known.get(tag);
-    let answer = tag;
-    try {
-      const found = async word => (await get(`https://${host(false)}/tag.json?${query({ name: word, order: "count", limit: 20 })}`)).filter(t => t.count > 0);
-      let list = await found(tag);
-      if (!list.length && /^\d/.test(tag)) list = await found(tag.replace(/^\d+/, ""));
-      answer = list.find(t => t.name === tag)?.name ?? list[0]?.name ?? tag;
-    } catch { /* the typed tag is searched as it is */ }
-    known.set(tag, answer);
-    return answer;
-  };
+  // Their own vocabulary: "1girl" is rare on Konachan and absent on yande.re. `tag.json` takes a part of a name.
+  const nearest = tagResolver(async word => (await get(`https://${host(false)}/tag.json?${query({ name: word, order: "count", limit: 20 })}`)).filter(tag => tag.count > 0));
   return {
     id, name,
     sorts: tags => (tags ? ["new", "all"] : ["new", "now", "week", "month", "all"]),
