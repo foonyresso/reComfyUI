@@ -190,7 +190,7 @@
   <dialog id="model-viewer" aria-label="Картинка моделі"></dialog>
 
   <div id="ideas" hidden>
-    <div class="ideas-sites" role="tablist" aria-label="Сайти"></div>
+    <div class="ideas-sites" role="group" aria-label="Сайти"></div>
     <form class="ideas-search">
       <div class="field"><input type="text" name="q" placeholder="Тег, наприклад 1girl" autocomplete="off" spellcheck="false" aria-label="Тег"></div>
       <button type="submit" class="primary">Шукати</button>
@@ -202,6 +202,7 @@
     <div class="ideas-options">
       <select name="sort" aria-label="Сортування"></select>
       <select name="period" aria-label="Період"></select>
+      <label class="min-score">Мін. реакцій<input type="number" name="minScore" min="0" step="1" placeholder="0" inputmode="numeric"></label>
       <label class="toggle">18+<input type="checkbox" role="switch" name="nsfw"></label>
       <label class="columns">Плиток у ряд<input type="range" name="columns" min="1" max="15" step="1"><output></output></label>
       <span class="note">пропорції підбираються автоматично</span>

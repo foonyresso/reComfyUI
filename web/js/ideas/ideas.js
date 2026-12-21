@@ -18,8 +18,11 @@ const view = document.getElementById("ideas");
 
 const saved = JSON.parse(localStorage.recomfyIdeas ?? "{}");
 const store = () => { localStorage.recomfyIdeas = JSON.stringify(saved); };
-saved.site = SITES.some(s => s.id === saved.site) ? saved.site : SITES[0].id;
+// Several sites can be on at once; the first time, the one that was chosen before (or the first).
+saved.sites = (saved.sites ?? [saved.site]).filter(id => SITES.some(s => s.id === id));
+if (!saved.sites.length) saved.sites = [SITES[0].id];
 saved.columns ??= 4;
+saved.minScore ??= 0;
 
 const $ = selector => view.querySelector(selector);
 const form = $(".ideas-search");
@@ -30,6 +33,7 @@ const sort = $("[name=sort]");
 const period = $("[name=period]");
 const nsfw = $("[name=nsfw]");
 const columns = $("[name=columns]");
+const minScore = $("[name=minScore]");
 
 async function copyItem(item) {
   try { await item.ensure?.(); } catch { /* the text below says it */ }
@@ -37,7 +41,7 @@ async function copyItem(item) {
   if (text) copyText(text); else copyText.empty();
 }
 const grid = createGrid($(".ideas-wall"), { onOpen: i => openViewer(grid.items.map(toViewerImage), i, () => false, [], complete), onCopy: copyItem, scroller });
-const site = () => SITES.find(s => s.id === saved.site);
+const enabled = () => SITES.filter(s => saved.sites.includes(s.id));
 
 // The pictures are tagged the booru way, so tags come from the Danbooru files. Dictionaries and the like are no use
 // here; without such a file the built-in list is used for random tags, and every file for suggestions.
@@ -71,35 +75,41 @@ function drawExamples() {
   }));
 }
 
+// The sites are switches: any number can be on, but one stays on. Only the filters that every site that is on can honour are shown.
 function drawSites() {
   $(".ideas-sites").replaceChildren(...SITES.map(s => {
+    const on = saved.sites.includes(s.id);
     const tab = Object.assign(document.createElement("button"), { type: "button", textContent: s.name });
-    tab.setAttribute("role", "tab");
-    tab.setAttribute("aria-selected", s.id === saved.site);
-    tab.addEventListener("click", () => { saved.site = s.id; store(); drawSites(); drawOptions(); search(); });
+    tab.setAttribute("aria-pressed", on);
+    tab.addEventListener("click", () => {
+      if (on && saved.sites.length === 1) return;
+      saved.sites = on ? saved.sites.filter(id => id !== s.id) : [...saved.sites, s.id];
+      store(); drawSites(); drawOptions(); search();
+    });
     return tab;
   }));
 }
 function drawOptions() {
-  const s = site();
-  for (const [select, list, key] of [[sort, s.sorts, "sort"], [period, s.periods, "period"]]) {
+  const sites = enabled();
+  for (const [select, key, name] of [[sort, "sorts", "sort"], [period, "periods", "period"]]) {
+    const list = sites.every(s => s[key]) ? sites[0][key] : null;
     select.hidden = !list;
     if (!list) continue;
     select.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
-    select.value = list.some(([value]) => value === saved[key]) ? saved[key] : list[0][0];
+    select.value = list.some(([value]) => value === saved[name]) ? saved[name] : list[0][0];
   }
 }
 
 // One search at a time: a newer one makes an older answer ignored.
 let ticket = 0;
-let cursor;
+let cursors = {}; // where each site on stands; null = it has nothing more
 let more = false;
 let loading = false;
 
 function search() {
   ticket++;
   grid.clear();
-  cursor = undefined;
+  cursors = {};
   more = true;
   loading = false;
   status.textContent = "";
@@ -111,26 +121,46 @@ function run(text) {
   search();
 }
 
+// The pictures of the sites that are on, mixed one by one, so that no site fills the wall alone.
+function mix(lists) {
+  const out = [];
+  for (let i = 0; lists.some(list => i < list.length); i++) for (const list of lists) if (i < list.length) out.push(list[i]);
+  return out;
+}
+
 async function loadMore() {
   if (loading || !more) return;
   loading = true;
   const mine = ticket;
   status.textContent = t("Завантаження…");
+  const sites = enabled();
+  const floor = Number(saved.minScore) || 0;
   try {
     // Pictures without tags are dropped, and Civitai has no search by word, so its pages are read and filtered here.
     // What is found is shown at once; the search goes on until there is a screenful.
     let found = 0;
     let message = "";
+    const failed = new Map();
     for (let tries = 0; tries < 15 && more && found < 16; tries++) {
-      if (tries) status.textContent = t("Шукаю у промптах… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
-      const result = await site().search({ query: input.value, cursor, nsfw: nsfw.checked, sort: sort.value, period: period.value });
+      if (tries) status.textContent = t("Шукаю далі… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
+      const asked = sites.filter(s => cursors[s.id] !== null);
+      const options = { query: input.value, nsfw: nsfw.checked, sort: sort.value, period: period.value };
+      const answers = await Promise.all(asked.map(s => s.search({ ...options, cursor: cursors[s.id] }).catch(error => ({ error }))));
       if (mine !== ticket) return;
-      cursor = result.next;
-      more = result.next != null;
-      found += grid.add(result.items);
-      message ||= result.message ?? "";
+      const lists = [];
+      answers.forEach((answer, i) => {
+        const id = asked[i].id;
+        if (answer.error) { cursors[id] = null; failed.set(asked[i].name, answer.error.message); return; }
+        cursors[id] = answer.next;
+        message ||= answer.message ?? "";
+        lists.push(answer.items.filter(item => (item.score ?? 0) >= floor));
+      });
+      more = sites.some(s => cursors[s.id] !== null);
+      found += grid.add(mix(lists));
     }
-    status.textContent = grid.items.length ? (more ? "" : t("Це все.")) : (message || t("Нічого не знайдено. Спробуй інший тег або сайт."));
+    if (grid.items.length) status.textContent = more ? "" : t("Це все.");
+    else if (failed.size && failed.size === sites.length) throw new Error([...failed].map(([name, why]) => `${name}: ${why}`).join("; "));
+    else status.textContent = message || (floor ? t("Нічого не знайдено. Спробуй менше реакцій, інший тег або сайт.") : t("Нічого не знайдено. Спробуй інший тег або сайт."));
   } catch (error) {
     if (mine !== ticket) return;
     more = false;
@@ -147,6 +177,8 @@ attachSuggest(input, suggestions, run);
 
 for (const [select, key] of [[sort, "sort"], [period, "period"]])
   select.addEventListener("change", () => { saved[key] = select.value; store(); search(); });
+minScore.value = saved.minScore || "";
+minScore.addEventListener("change", () => { saved.minScore = Math.max(0, Math.floor(Number(minScore.value) || 0)); minScore.value = saved.minScore || ""; store(); search(); });
 nsfw.checked = !!saved.nsfw;
 nsfw.addEventListener("change", () => { saved.nsfw = nsfw.checked; store(); search(); });
 columns.value = saved.columns;

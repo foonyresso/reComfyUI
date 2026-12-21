@@ -14,9 +14,9 @@
 #ideas :focus-visible { outline: 1px solid var(--accent); }
 #ideas .primary { border: 0; background: var(--accent); color: #17131f; font-weight: 600; }
 
-.ideas-sites { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); }
-#ideas .ideas-sites button { padding: 6px 12px; border: 0; border-bottom: 2px solid transparent; border-radius: 0; background: none; color: var(--muted); }
-#ideas .ideas-sites button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); }
+.ideas-sites { display: flex; flex-wrap: wrap; gap: 8px; }
+#ideas .ideas-sites button { padding: 6px 14px; border-radius: 99px; color: var(--muted); transition: background .15s, color .15s, border-color .15s; }
+#ideas .ideas-sites button[aria-pressed="true"] { color: #17131f; background: var(--accent); border-color: transparent; font-weight: 600; }
 
 .ideas-search { display: flex; gap: 10px; }
 .ideas-search .field { position: relative; flex: 1; min-width: 0; }
@@ -29,8 +29,9 @@
 
 .ideas-options { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; color: var(--muted); font-size: 13px; }
 .ideas-options select { padding: 7px 10px; }
-.ideas-options .toggle, .ideas-options .columns { display: flex; align-items: center; gap: 8px; }
+.ideas-options .toggle, .ideas-options .columns, .ideas-options .min-score { display: flex; align-items: center; gap: 8px; }
 .ideas-options input[type="range"] { width: 140px; }
+.ideas-options .min-score input { width: 70px; padding: 6px 8px; font: inherit; font-size: 13px; color: var(--text); border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 .ideas-options output { min-width: 1ch; color: var(--text); }
 
 .ideas-scroll { flex: 1; min-height: 0; overflow-y: auto; }
