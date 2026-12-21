@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/progress.css">
   <link rel="stylesheet" href="css/mode.css">
   <link rel="stylesheet" href="css/img2img.css">
+  <link rel="stylesheet" href="css/inpaint.css">
   <link rel="stylesheet" href="css/size.css">
   <link rel="stylesheet" href="css/seed.css">
   <link rel="stylesheet" href="css/hires.css">
@@ -387,6 +388,11 @@
           </div>
           <label class="i2i-feather">Перехід країв, px<input type="number" data-key="i2iFeather" placeholder="40" min="0" max="512" step="8"></label>
         </div>
+        <!-- Inpaint mode's own settings (js/inpaint/panel.js): replaces the i2i block and the size picker. -->
+        <div id="inpaint" role="group" aria-label="Налаштування inpaint">
+          <label class="inpaint-size wide">Розмір, px<input type="number" data-key="inpaintSize" placeholder="1024" min="256" max="4096" step="64"></label>
+          <label class="inpaint-denoise wide">Denoise<output></output><input type="range" data-key="inpaintDenoise" min="0.01" max="1" step="0.01"></label>
+        </div>
         <div class="wide" id="size" role="group" aria-label="Розмір">
           <span class="size-title">Розмір</span>
           <div class="size-chips" id="size-ratios" aria-label="Пропорції"></div>
@@ -543,6 +549,7 @@
   <script type="module" src="js/size.js"></script>
   <script type="module" src="js/seed.js"></script>
   <script type="module" src="js/img2img/panel.js"></script>
+  <script type="module" src="js/inpaint/panel.js"></script>
   <script type="module" src="js/hires/panel.js"></script>
   <script type="module" src="js/adetailer/panel.js"></script>
   <script type="module" src="js/desktop.js"></script>

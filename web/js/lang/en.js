@@ -560,6 +560,8 @@ export default {
   "Inpaint: перемальовує лише те, що зафарбовано кісточкою": "Inpaint: redraws only what is painted with the brush",
   "Інпейнт": "Inpaint",
   "Зафарбуй кісточкою те, що треба перемалювати": "Paint with the brush what should be redrawn",
+  "Налаштування inpaint": "Inpaint settings",
+  "Розмір, px": "Size, px",
   "Режим": "Mode",
   "Задати розмір у пікселях": "Set the size in pixels",
   "Помножити розмір картинки": "Multiply the picture size",

@@ -1,0 +1,6 @@
+/* The inpaint block of the base settings: shown only in inpaint mode, in place of the i2i block and the size picker. */
+#inpaint { display: none; }
+[data-mode="inpaint"] #inpaint { display: contents; }
+#inpaint label { grid-column: 1 / -1; position: relative; order: 1; }
+#inpaint .inpaint-denoise { order: 2; }
+#inpaint label output { position: absolute; top: 0; right: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
