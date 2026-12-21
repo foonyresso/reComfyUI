@@ -11,7 +11,11 @@ const KEEP_EXTENSIONS = /^(jpe?g|png|webp|gif|avif)$/i;
 async function get(url) {
   const response = await fetch(`api/ideas?url=${encodeURIComponent(url)}`, { headers: { "X-reComfyUI": "1" } });
   const text = await response.text();
-  if (!response.ok) throw new Error(`${new URL(url).hostname}: ${response.status}`);
+  if (!response.ok) {
+    let why = response.status;
+    try { why = JSON.parse(text).error ?? why; } catch { /* the route is missing: restart ComfyUI */ }
+    throw new Error(`${new URL(url).hostname}: ${why}`);
+  }
   try { return JSON.parse(text); } catch { return []; } // some sites answer an empty search with an empty body
 }
 
@@ -85,8 +89,9 @@ const civitai = {
   sorts: [["Most Reactions", t("За реакціями")], ["Most Comments", t("За коментарями")], ["Newest", t("Найновіші")]],
   periods: [["AllTime", t("За весь час")], ["Year", t("За рік")], ["Month", t("За місяць")], ["Week", t("За тиждень")], ["Day", t("За день")]],
   async search({ query: text, cursor, nsfw, sort = "Most Reactions", period = "AllTime" }) {
-    const params = { limit: PER_PAGE, sort, period, query: normal(text.trim()) };
-    if (!nsfw) params.nsfw = "None";
+    // withMeta is what makes Civitai send the prompts. Its search by word is not for pictures, so the words are
+    // looked for in the prompts here, in big pages.
+    const params = { limit: 100, sort, period, withMeta: "true", nsfw: nsfw ? "X" : "None" };
     if (cursor) params.cursor = cursor;
     const data = await get(`https://civitai.com/api/v1/images?${query(params)}`);
     const words = normal(text).split(/\s+/).filter(Boolean);

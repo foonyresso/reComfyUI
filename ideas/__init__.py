@@ -3,21 +3,18 @@
 The browser cannot ask these sites directly (some send no CORS headers, some want a user agent). The page builds the
 address; only the hosts below are fetched, and only for the extension's own page on this computer.
 """
-import asyncio
-import urllib.error
-import urllib.parse
-import urllib.request
+from urllib.parse import urlsplit
 
+import aiohttp
 from aiohttp import web
 
 NO_CACHE = {"Cache-Control": "no-store"}
 HOSTS = {"danbooru.donmai.us", "civitai.com", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
-
-
-def fetch(url):
-    request = urllib.request.Request(url, headers={"User-Agent": "reComfyUI", "Accept": "application/json"})
-    with urllib.request.urlopen(request, timeout=20) as response:
-        return response.read(8_000_000)
+# Some of the sites turn away clients that do not look like a browser.
+HEADERS = {
+    "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
+    "Accept": "application/json, text/plain, */*",
+}
 
 
 def setup(routes, require_own_page):
@@ -25,11 +22,15 @@ def setup(routes, require_own_page):
     async def ideas(request):
         require_own_page(request)
         url = request.query.get("url", "")
-        parts = urllib.parse.urlsplit(url)
+        parts = urlsplit(url)
         if parts.scheme != "https" or parts.hostname not in HOSTS:
             raise web.HTTPBadRequest()
         try:
-            body = await asyncio.get_running_loop().run_in_executor(None, fetch, url)
-        except (urllib.error.URLError, OSError) as error:
-            return web.json_response({"error": str(error)}, status=502)
+            async with aiohttp.ClientSession() as session:
+                async with session.get(url, headers=HEADERS, timeout=aiohttp.ClientTimeout(total=25)) as response:
+                    body = await response.content.read(8_000_000)
+                    if response.status >= 400:  # the page shows what the site said
+                        return web.json_response({"error": f"HTTP {response.status}", "detail": body[:300].decode("utf-8", "replace")}, status=502)
+        except (aiohttp.ClientError, TimeoutError) as error:
+            return web.json_response({"error": f"{type(error).__name__}: {error}"}, status=502)
         return web.Response(body=body, content_type="application/json", headers=NO_CACHE)
