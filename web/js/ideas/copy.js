@@ -19,6 +19,8 @@ function flash(text) {
   timer = setTimeout(() => note.classList.remove("show"), 1400);
 }
 
+copyText.empty = () => flash(t("У цієї картинки немає тегів"));
+
 export async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);

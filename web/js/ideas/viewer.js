@@ -29,12 +29,19 @@ export function createViewer(parent, items) {
   const original = root.querySelector('[data-act="original"]');
   let index = 0;
 
-  function show(at) {
+  async function show(at) {
     index = Math.max(0, Math.min(items.length - 1, at));
     const item = items[index];
     image.src = safeUrl(item.full);
     page.href = safeUrl(item.page);
     original.href = safeUrl(item.original);
+    root.querySelector(".prev").hidden = index === 0;
+    root.querySelector(".next").hidden = index >= items.length - 1;
+    if (item.ensure && !item.prompt) { // Civitai gives the prompt on request
+      tags.replaceChildren();
+      try { await item.ensure(); } catch { /* no tags then */ }
+      if (items[index] !== item || root.hidden) return;
+    }
     tags.replaceChildren(...[...item.tags, ...(item.artists ?? [])].map(tag => {
       const chip = Object.assign(document.createElement("button"), { type: "button", textContent: tag.name.replace(/_/g, " ") });
       chip.className = TYPE_NAMES[tag.type] ?? "general";
@@ -42,8 +49,6 @@ export function createViewer(parent, items) {
       chip.addEventListener("click", () => copyText(oneTag(item, tag)));
       return chip;
     }));
-    root.querySelector(".prev").hidden = index === 0;
-    root.querySelector(".next").hidden = index >= items.length - 1;
   }
   const close = () => { root.hidden = true; image.removeAttribute("src"); };
 
@@ -51,7 +56,7 @@ export function createViewer(parent, items) {
     if (event.target.matches(".back, .close")) close();
     else if (event.target.matches(".prev")) show(index - 1);
     else if (event.target.matches(".next")) show(index + 1);
-    else if (event.target.matches('[data-act="copy"]')) copyText(allTags(items[index]));
+    else if (event.target.matches('[data-act="copy"]')) { const text = allTags(items[index]); if (text) copyText(text); else copyText.empty(); }
   });
   // Capture phase: Escape closes only the picture, not the tab behind it.
   addEventListener("keydown", event => {

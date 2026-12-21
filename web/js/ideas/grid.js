@@ -28,7 +28,8 @@ export function createGrid(root, { onOpen, onCopy }) {
     open.addEventListener("click", () => onOpen(index));
     const copy = Object.assign(document.createElement("button"), { type: "button", className: "copy", title: t("Копіювати теги") });
     copy.setAttribute("aria-label", t("Копіювати теги"));
-    copy.append(icon("dup"), Object.assign(document.createElement("span"), { textContent: item.tags.length }));
+    copy.append(icon("dup"));
+    if (item.tags.length) copy.append(Object.assign(document.createElement("span"), { textContent: item.tags.length }));
     copy.addEventListener("click", () => onCopy(item));
     box.append(image, open, copy);
     return box;

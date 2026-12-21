@@ -1,5 +1,7 @@
 // English. The key is the Ukrainian text exactly as it stands in the page or in a t() call.
 export default {
+  "На Civitai немає такого тегу. Спробуй інший або інший сайт.": "Civitai has no such tag. Try another one, or another site.",
+  "У цієї картинки немає тегів": "This picture has no tags",
   "Шукаю у промптах… переглянуто сторінок: {0}, знайдено: {1}": "Searching the prompts… pages checked: {0}, found: {1}",
   "Ідеї": "Ideas",
   "Сайти": "Sites",

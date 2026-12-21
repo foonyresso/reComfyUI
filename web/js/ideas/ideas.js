@@ -29,7 +29,12 @@ const period = $("[name=period]");
 const nsfw = $("[name=nsfw]");
 const columns = $("[name=columns]");
 
-const grid = createGrid($(".ideas-wall"), { onOpen: i => viewer.open(i), onCopy: item => copyText(promptOf(item)) });
+async function copyItem(item) {
+  try { await item.ensure?.(); } catch { /* the text below says it */ }
+  const text = promptOf(item);
+  if (text) copyText(text); else copyText.empty();
+}
+const grid = createGrid($(".ideas-wall"), { onOpen: i => viewer.open(i), onCopy: copyItem });
 const viewer = createViewer(view, grid.items);
 const site = () => SITES.find(s => s.id === saved.site);
 
@@ -114,6 +119,7 @@ async function loadMore() {
     // Pictures without tags are dropped, and Civitai has no search by word, so its pages are read and filtered here.
     // What is found is shown at once; the search goes on until there is a screenful.
     let found = 0;
+    let message = "";
     for (let tries = 0; tries < 15 && more && found < 16; tries++) {
       if (tries) status.textContent = t("Шукаю у промптах… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
       const result = await site().search({ query: input.value, cursor, nsfw: nsfw.checked, sort: sort.value, period: period.value });
@@ -121,8 +127,9 @@ async function loadMore() {
       cursor = result.next;
       more = result.next != null;
       found += grid.add(result.items);
+      message ||= result.message ?? "";
     }
-    status.textContent = grid.items.length ? (more ? "" : t("Це все.")) : t("Нічого не знайдено. Спробуй інший тег або сайт.");
+    status.textContent = grid.items.length ? (more ? "" : t("Це все.")) : (message || t("Нічого не знайдено. Спробуй інший тег або сайт."));
   } catch (error) {
     if (mine !== ticket) return;
     more = false;

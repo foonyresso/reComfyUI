@@ -92,31 +92,55 @@ function moebooru(id, name, host, safeTag) {
 const konachan = moebooru("konachan", "Konachan", nsfw => nsfw ? "konachan.com" : "konachan.net", "rating:safe");
 const yandere = moebooru("yandere", "yande.re", () => "yande.re", "rating:s");
 
-// Civitai keeps the whole prompt, which is what is copied. Only pictures that carry one are shown.
-const normal = text => text.toLowerCase().replace(/_/g, " ");
+// Civitai: its own tags (the block of tags on a picture's page) are looked up by name and give the id that the site's
+// feed filters by. This is the site's internal API (tRPC), the one its pages use; the public REST one cannot filter by tag.
+// The prompt is what is copied, and it comes with the picture only on request, so each item loads it when needed.
+const CIVITAI_HOST = "https://civitai.red";
+const CIVITAI_CDN = "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA"; // the same for every picture
+const trpc = async (name, input) =>
+  (await get(`${CIVITAI_HOST}/api/trpc/${name}?input=${encodeURIComponent(JSON.stringify({ json: input }))}`)).result.data.json;
+
+const tagIds = new Map();
+async function civitaiTag(name) {
+  const key = name.trim().toLowerCase().replace(/_/g, " ");
+  if (!tagIds.has(key)) {
+    const found = await trpc("tag.getAll", { limit: 20, query: key, entityType: ["Image"], sort: "Most Images" });
+    tagIds.set(key, found.items.find(tag => tag.name.toLowerCase() === key)?.id ?? null);
+  }
+  return tagIds.get(key);
+}
+
+const promptTags = prompt => prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 }));
+function civitaiItem(p) {
+  const picture = size => `${CIVITAI_CDN}/${p.url}/${size}/${p.url}.jpeg`;
+  const item = {
+    id: `civitai-${p.id}`, page: `${CIVITAI_HOST}/images/${p.id}`,
+    thumb: picture("width=450"), full: picture("width=1600"), original: picture("original=true"),
+    width: p.width, height: p.height, raw: true, tags: [], prompt: "",
+    async ensure() { // the prompt of the picture, asked for when it is first needed
+      if (item.prompt) return;
+      const data = await trpc("image.getGenerationData", { id: p.id });
+      item.prompt = (data.meta?.prompt ?? "").trim();
+      item.tags = promptTags(item.prompt);
+    },
+  };
+  return item;
+}
+
 const civitai = {
   id: "civitai",
   name: "Civitai",
   sorts: [["Most Reactions", t("За реакціями")], ["Most Comments", t("За коментарями")], ["Newest", t("Найновіші")]],
   periods: [["AllTime", t("За весь час")], ["Year", t("За рік")], ["Month", t("За місяць")], ["Week", t("За тиждень")], ["Day", t("За день")]],
   async search({ query: text, cursor, nsfw, sort = "Most Reactions", period = "AllTime" }) {
-    // withMeta is what makes Civitai send the prompts. Its search by word is not for pictures, so the words are
-    // looked for in the prompts here, in big pages.
-    const params = { limit: 100, sort, period, withMeta: "true", nsfw: nsfw ? "X" : "None" };
-    if (cursor) params.cursor = cursor;
-    const data = await get(`https://civitai.red/api/v1/images?${query(params)}`);
-    const words = normal(text).split(/\s+/).filter(Boolean);
-    const items = (data.items ?? []).filter(p => p.url && p.meta?.prompt?.trim()).filter(p => {
-      const prompt = normal(p.meta.prompt);
-      return words.every(word => prompt.includes(word)); // the search may be loose, the result must not be
-    }).map(p => ({
-      id: `civitai-${p.id}`, page: `https://civitai.red/images/${p.id}`,
-      thumb: p.url.replace(/\/(width|original)=[^/]+/, "/width=450"), full: p.url.replace(/\/(width|original)=[^/]+/, "/width=1600"), original: p.url,
-      width: p.width, height: p.height, raw: true,
-      tags: p.meta.prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 })),
-      prompt: p.meta.prompt.trim(),
-    }));
-    return { items, next: data.metadata?.nextCursor ?? null };
+    const id = await civitaiTag(text);
+    if (id == null) return { items: [], next: null, message: t("На Civitai немає такого тегу. Спробуй інший або інший сайт.") };
+    const input = { tags: [id], limit: 50, sort, period, browsingLevel: nsfw ? 31 : 1, useIndex: false, withMeta: true };
+    if (cursor) input.cursor = cursor;
+    const data = await trpc("image.getInfinite", input);
+    // Only pictures that have a prompt to take, and no videos.
+    const items = data.items.filter(p => p.type === "image" && p.hasPositivePrompt && p.url).map(civitaiItem);
+    return { items, next: data.nextCursor ?? null };
   },
 };
 
