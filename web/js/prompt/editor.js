@@ -4,6 +4,7 @@ import { changeWeight } from "./weights.js";
 import { highlight } from "./highlight.js";
 import { setupTags, attachTags } from "./tags.js";
 import { setupColors } from "./colors.js";
+import { fixPrompt, setupAutofix, FIX_DEFAULTS } from "./autofix.js";
 import { loadWildcards } from "../dynamic.js";
 import { t } from "../lang/index.js";
 
@@ -12,7 +13,7 @@ const [form, editors, splitButton, negativeButton, gear] = ["form", "editors", "
 const negativeField = document.querySelector('[data-key="negative"]');
 const MAX = 4;
 
-export const prefs = { highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
+export const prefs = { ...FIX_DEFAULTS, highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
   ...JSON.parse(localStorage.recomfyBox ?? "{}") };
 
 let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [""];
@@ -23,7 +24,7 @@ let redrawColors = () => {};
 
 const clean = text => text.trim().replace(/[,.\s]+$/, "");
 // The fields are one prompt: the text of each follows the one before.
-export const positivePrompt = () => segments.map(clean).filter(Boolean).join(", ");
+export const positivePrompt = () => segments.map(text => clean(fixPrompt(text, prefs))).filter(Boolean).join(", ");
 const texts = () => negative ? [negativeField.value] : segments;
 
 function save() {
@@ -107,6 +108,15 @@ editors.addEventListener("input", event => {
     save();
   }
   paint(box);
+});
+// Autocorrection works when the caret leaves a field, so that nothing jumps while the user types.
+editors.addEventListener("focusout", event => {
+  const box = event.target;
+  if (!(box instanceof HTMLTextAreaElement) || !prefs.autofix) return;
+  const fixed = fixPrompt(box.value, prefs);
+  if (fixed === box.value) return;
+  box.value = fixed;
+  box.dispatchEvent(new Event("input", { bubbles: true }));
 });
 editors.addEventListener("scroll", event => { if (event.target instanceof HTMLTextAreaElement) paint(event.target); }, true);
 
@@ -261,6 +271,7 @@ loadWildcards().then(found => {
 });
 
 setupTags(editors, prefs);
+setupAutofix(prefs);
 form.classList.toggle("negative", negative);
 negativeButton.setAttribute("aria-pressed", negative);
 render();

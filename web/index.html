@@ -490,6 +490,7 @@
             <button type="button" role="tab" data-tab="syntax" aria-selected="true">Синтаксис</button>
             <button type="button" role="tab" data-tab="complete" aria-selected="false">Автодоповнення</button>
             <button type="button" role="tab" data-tab="random" aria-selected="false">Випадковий текст</button>
+            <button type="button" role="tab" data-tab="autofix" aria-selected="false">Автокорекція</button>
           </div>
           <div class="tab" data-pane="syntax">
             <label class="toggle">Підсвітка синтаксису<input type="checkbox" role="switch" data-pref="highlight" checked></label>
@@ -505,6 +506,17 @@
             <p class="note">Кожен файл вмикається окремо. Теги з файлу, що вище в списку, показуються першими. Артиста можна почати з «@».</p>
             <div id="tag-files"></div>
             <p id="tag-hint" class="note"></p>
+          </div>
+          <div class="tab" data-pane="autofix" hidden>
+            <label class="toggle">Автокорекція промпту<input type="checkbox" role="switch" data-pref="autofix"></label>
+            <p class="note">Поки вимкнена, нічого в промпті не змінюється. Увімкнена виправляє поле, коли курсор його залишає, і перед створенням. &lt;lora:…&gt;, роздільники {2$$, $$a|b} і числа типу 1,5 не чіпає.</p>
+            <label class="toggle">Зайві пробіли<input type="checkbox" role="switch" data-pref="fixSpaces" checked></label>
+            <label class="toggle">Зайві коми й пробіл після коми<input type="checkbox" role="switch" data-pref="fixCommas" checked></label>
+            <label class="toggle">Кома в кінці<input type="checkbox" role="switch" data-pref="fixEnd" checked></label>
+            <label class="toggle">Порожні рядки<input type="checkbox" role="switch" data-pref="fixLines"></label>
+            <h3>Приклад</h3>
+            <p class="note">Було: <code id="fix-before"></code></p>
+            <p class="note">Стане: <code id="fix-after"></code><span id="fix-off" hidden>Вимкнено</span></p>
           </div>
           <div class="tab" data-pane="random" hidden>
             <label class="toggle">Випадковий текст<input type="checkbox" role="switch" data-pref="dynamic" checked></label>

@@ -2,6 +2,7 @@
 import { readFileSync } from "node:fs";
 import { changeWeight } from "../web/js/prompt/weights.js";
 import { parseTags, merge, search, currentToken, insertion, mark } from "../web/js/prompt/tagfile.js";
+import { fixPrompt } from "../web/js/prompt/autofix.js";
 import { highlight } from "../web/js/prompt/highlight.js";
 
 let failed = 0;
@@ -44,4 +45,12 @@ eq("at sign", mark("@miku"), { mark: "@", query: "miku" });
 eq("artist with at sign", search(tags, mark("@miku").query)[0].tag.name, "hatsune_miku");
 const high = merge([parseTags("rare,0,5\n"), parseTags("rare,0,9\ncommon,0,100\n")]);
 eq("file priority", high.map(x => x.name), ["rare", "common"]);
+const on = { autofix: true, fixSpaces: true, fixCommas: true, fixEnd: true, fixLines: false };
+eq("fix off", fixPrompt("a ,, b", { ...on, autofix: false }), "a ,, b");
+eq("fix example", fixPrompt("red  eyes ,, white hair,blue sky ,", on), "red eyes, white hair, blue sky");
+eq("fix keeps lora", fixPrompt("a,<lora:x:0.8>,b", on), "a, <lora:x:0.8>, b");
+eq("fix keeps numbers", fixPrompt("1,5 x,2", on), "1,5 x, 2");
+eq("fix keeps separators", fixPrompt("{2$$,$$a|b}", on), "{2$$,$$a|b}");
+eq("fix leading comma", fixPrompt(", , a\n,b", on), "a\nb");
+eq("fix lines", fixPrompt("a\n\n\nb", { ...on, fixLines: true }), "a\nb");
 process.exit(failed ? 1 : 0);
