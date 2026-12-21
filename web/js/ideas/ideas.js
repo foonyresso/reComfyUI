@@ -2,7 +2,7 @@
 // The tab bar mounts it with openIdeas() / closeIdeas().
 import { tagsReady, allTags, fileTags } from "../prompt/tags.js";
 import { merge } from "../prompt/tagfile.js";
-import { SITES } from "./sites.js";
+import { SITES, SORTS, typedTags } from "./sites.js";
 import { SEEDS } from "./seeds.js";
 import { createGrid } from "./grid.js";
 import { loadNearEnd } from "../tiles/more.js";
@@ -23,6 +23,7 @@ saved.sites = (saved.sites ?? [saved.site]).filter(id => SITES.some(s => s.id ==
 if (!saved.sites.length) saved.sites = [SITES[0].id];
 saved.columns ??= 4;
 saved.minScore ??= 0;
+saved.sort ??= "now"; // with no tag typed, what is popular now
 
 const $ = selector => view.querySelector(selector);
 const form = $(".ideas-search");
@@ -30,7 +31,6 @@ const input = form.elements.q;
 const status = $(".ideas-status");
 const scroller = $(".ideas-scroll");
 const sort = $("[name=sort]");
-const period = $("[name=period]");
 const nsfw = $("[name=nsfw]");
 const columns = $("[name=columns]");
 const minScore = $("[name=minScore]");
@@ -90,16 +90,15 @@ function drawSites() {
   }));
 }
 const scored = () => enabled().every(s => s.scored !== false);
+// The orders that every site that is on can honour (some take them only with no tag typed).
+const orders = () => SORTS.filter(([key]) => enabled().every(s => (typeof s.sorts === "function" ? s.sorts(typedTags(input.value).length) : s.sorts).includes(key)));
+const order = () => { const list = orders(); return list.some(([key]) => key === saved.sort) ? saved.sort : list[0][0]; };
 function drawOptions() {
-  const sites = enabled();
   minScore.closest("label").hidden = !scored();
-  for (const [select, key, name] of [[sort, "sorts", "sort"], [period, "periods", "period"]]) {
-    const list = sites.every(s => s[key]) ? sites[0][key] : null;
-    select.hidden = !list;
-    if (!list) continue;
-    select.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
-    select.value = list.some(([value]) => value === saved[name]) ? saved[name] : list[0][0];
-  }
+  const list = orders();
+  sort.hidden = list.length < 2; // one order only: nothing to choose
+  sort.replaceChildren(...list.map(([value, label]) => new Option(label, value)));
+  sort.value = order();
 }
 
 // One search at a time: a newer one makes an older answer ignored.
@@ -115,7 +114,7 @@ function search() {
   more = true;
   loading = false;
   status.textContent = "";
-  if (!input.value.trim()) { more = false; status.textContent = t("Введи тег, щоб знайти картинки."); return; }
+  drawOptions(); // what can be ordered depends on the tags typed
   loadMore();
 }
 function run(text) {
@@ -146,7 +145,7 @@ async function loadMore() {
     for (let tries = 0; tries < 15 && more && found < 16; tries++) {
       if (tries) status.textContent = t("Шукаю далі… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
       const asked = sites.filter(s => cursors[s.id] !== null);
-      const options = { query: input.value, nsfw: nsfw.checked, sort: sort.value, period: period.value };
+      const options = { query: input.value, nsfw: nsfw.checked, sort: order() };
       const answers = await Promise.all(asked.map(s => s.search({ ...options, cursor: cursors[s.id] }).catch(error => ({ error }))));
       if (mine !== ticket) return;
       const lists = [];
@@ -155,6 +154,7 @@ async function loadMore() {
         if (answer.error) { cursors[id] = null; failed.set(asked[i].name, answer.error.message); return; }
         cursors[id] = answer.next;
         message ||= answer.message ?? "";
+        for (const item of answer.items) item.site ??= asked[i].name;
         lists.push(answer.items.filter(item => (item.score ?? 0) >= floor));
       });
       more = sites.some(s => cursors[s.id] !== null);
@@ -177,8 +177,7 @@ form.addEventListener("submit", event => { event.preventDefault(); search(); });
 $(".dice").addEventListener("click", () => { drawExamples(); run(pick(1)[0]); });
 attachSuggest(input, suggestions, run);
 
-for (const [select, key] of [[sort, "sort"], [period, "period"]])
-  select.addEventListener("change", () => { saved[key] = select.value; store(); search(); });
+sort.addEventListener("change", () => { saved.sort = sort.value; store(); search(); });
 minScore.value = saved.minScore || "";
 minScore.addEventListener("change", () => { saved.minScore = Math.max(0, Math.floor(Number(minScore.value) || 0)); minScore.value = saved.minScore || ""; store(); search(); });
 nsfw.checked = !!saved.nsfw;

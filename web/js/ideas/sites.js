@@ -1,9 +1,9 @@
 // The image sites. Each one turns a search into a page of pictures that have tags:
-//   search({ query, page, cursor, nsfw, sort, period }) -> { items, next }
+//   search({ query, cursor, nsfw, sort }) -> { items, next }
 //   item: { id, thumb, full, original, width, height, tags: [{ name, type }], page, raw, score, md5 }
 // `md5` is the file's hash where the site gives it: the same picture on two sites (Danbooru and Safebooru share many) is shown once.
 // `score` is the site's count of reactions (votes, likes), what the "least reactions" filter reads.
-// A site with `scored: false` has no usable reaction count. A site lists `sorts` and `periods` only if it can honour them; the page shows a filter only when every site that is on can.
+// A site with `scored: false` has no usable reaction count. 
 // `next` is the cursor for the following page, or null when there is nothing more.
 // Pictures without tags are dropped, as asked: the tab is for taking tags.
 import { t } from "../lang/index.js";
@@ -42,7 +42,13 @@ async function viaComfy(url) {
 const tagList = (string, type = 0) => string.split(/\s+/).filter(Boolean).map(name => ({ name, type }));
 // Several tags are typed with commas ("red eyes, white hair"). Where a site cannot search for all of them at once,
 // the first is searched there and the page keeps only the pictures that also have the others.
-const typedTags = text => text.split(",").map(name => name.trim().toLowerCase().replace(/_/g, " ")).filter(Boolean);
+export const typedTags = text => text.split(",").map(name => name.trim().toLowerCase().replace(/_/g, " ")).filter(Boolean);
+// How the pictures are ordered. Each site lists the keys it can honour (`sorts`, a list or a function of the typed tags),
+// and the page offers only those that every site that is on can.
+export const SORTS = [
+  ["new", t("Нові")], ["now", t("Популярні зараз")], ["week", t("Популярні за тиждень")],
+  ["month", t("Популярні за місяць")], ["all", t("Популярні за весь час")],
+];
 const hasAll = (names, wanted) => wanted.every(tag => names.includes(tag));
 // Booru sites use underscores in tags, so a typed "long hair" is searched as long_hair.
 const booruTag = query => query.trim().replace(/\s+/g, "_");
@@ -53,11 +59,13 @@ const query = params => new URLSearchParams(params).toString();
 const danbooru = {
   id: "danbooru",
   name: "Danbooru",
-  async search({ query: text, cursor = 1, nsfw }) {
-    // A free account may use two tags: the typed one and the rating.
-    const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one
-    const tags = booruTag(first ?? "") + (nsfw ? "" : " rating:g");
-    const posts = await get(`https://danbooru.donmai.us/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`, true);
+  sorts: ["new", "now", "week", "month", "all"],
+  async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+    const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one (the order does not count)
+    const find = async order => get(`https://danbooru.donmai.us/posts.json?${query({ tags: `${booruTag(first ?? "")} ${nsfw ? "" : "rating:g"} ${order}`.replace(/\s+/g, " ").trim(), limit: PER_PAGE, page: cursor })}`, true);
+    const order = { new: "", now: "order:rank", week: "order:score age:<1w", month: "order:score age:<1mo", all: "order:score" }[sort] ?? "";
+    // The whole history of a very common tag is more than its database can sort in time: the last month then.
+    const posts = await find(order).catch(error => (sort === "all" ? find("order:score age:<1mo") : Promise.reject(error)));
     const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
       const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
       const sample = p.variants?.find(v => v.type === "720x720")?.url;
@@ -74,6 +82,7 @@ const danbooru = {
 const safebooru = {
   id: "safebooru",
   name: "Safebooru",
+  sorts: ["new"], // it has no votes to order by
   scored: false, // its votes are empty (null or 1), so "least reactions" would mean nothing there
   async search({ query: text, cursor = 0 }) {
     const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: typedTags(text).map(booruTag).join(" "), limit: PER_PAGE, pid: cursor })}`);
@@ -91,18 +100,26 @@ const safebooru = {
 };
 
 // Konachan and yande.re share the Moebooru software, so one function serves both.
+// They order by score, and their "popular lately" lists (a day, a week, a month) take no tags.
+const PERIODS = { now: "1d", week: "1w", month: "1m" };
 function moebooru(id, name, host, safeTag) {
   return {
     id, name,
-    async search({ query: text, cursor = 1, nsfw }) {
-      const tags = typedTags(text).map(booruTag).join(" ") + (nsfw ? "" : ` ${safeTag}`);
-      const posts = await get(`https://${host(nsfw)}/post.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
+    sorts: tags => (tags ? ["new", "all"] : ["new", "now", "week", "month", "all"]),
+    async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+      const wanted = typedTags(text);
+      const popular = PERIODS[sort] && !wanted.length;
+      if (popular && cursor > 1) return { items: [], next: null }; // the list comes whole
+      const tags = wanted.map(booruTag).join(" ") + (sort === "all" ? " order:score" : "") + (nsfw ? "" : ` ${safeTag}`);
+      const url = popular ? `https://${host(nsfw)}/post/popular_recent.json?period=${PERIODS[sort]}` : `https://${host(nsfw)}/post.json?${query({ tags: tags.trim(), limit: PER_PAGE, page: cursor })}`;
+      let posts = await get(url);
+      if (popular && !nsfw) posts = posts.filter(p => p.rating === "s"); // the popular lists have every rating
       const items = posts.filter(p => p.file_url && p.tags?.trim() && KEEP_EXTENSIONS.test(p.file_ext ?? p.file_url.split(".").pop())).map(p => ({
         id: `${id}-${p.id}`, page: `https://${host(nsfw)}/post/show/${p.id}`,
         thumb: p.sample_url || p.file_url, full: p.sample_url || p.file_url, original: p.file_url,
         width: p.width, height: p.height, score: Number(p.score) || 0, md5: p.md5, tags: tagList(p.tags),
       }));
-      return { items, next: posts.length ? cursor + 1 : null };
+      return { items, next: popular ? null : posts.length ? cursor + 1 : null };
     },
   };
 }
@@ -180,13 +197,14 @@ async function keepWith(items, words) {
 const civitai = {
   id: "civitai",
   name: "Civitai",
-  sorts: [["Most Reactions", t("За реакціями")], ["Most Comments", t("За коментарями")], ["Newest", t("Найновіші")]],
-  periods: [["AllTime", t("За весь час")], ["Year", t("За рік")], ["Month", t("За місяць")], ["Week", t("За тиждень")], ["Day", t("За день")]],
-  async search({ query: text, cursor, nsfw, sort = "Most Reactions", period = "AllTime" }) {
+  sorts: ["new", "now", "week", "month", "all"],
+  async search({ query: text, cursor, nsfw, sort = "new" }) {
     const [first, ...rest] = typedTags(text);
-    const id = await civitaiTag(first ?? "");
-    if (id == null) return { items: [], next: null, message: t("На Civitai немає такого тегу. Спробуй інший або інший сайт.") };
-    const input = { tags: [id], limit: 50, sort, period, browsingLevel: nsfw ? 31 : 1, useIndex: false, withMeta: true };
+    const id = first ? await civitaiTag(first) : null;
+    if (first && id == null) return { items: [], next: null, message: t("На Civitai немає такого тегу. Спробуй інший або інший сайт.") };
+    const order = { new: ["Newest", "AllTime"], now: ["Most Reactions", "Day"], week: ["Most Reactions", "Week"], month: ["Most Reactions", "Month"], all: ["Most Reactions", "AllTime"] }[sort] ?? ["Newest", "AllTime"];
+    const input = { limit: 50, sort: order[0], period: order[1], browsingLevel: nsfw ? 31 : 1, useIndex: false, withMeta: true };
+    if (id != null) input.tags = [id];
     if (cursor) input.cursor = cursor;
     const data = await trpc("image.getInfinite", input);
     // Only pictures that have a prompt to take, and no videos.

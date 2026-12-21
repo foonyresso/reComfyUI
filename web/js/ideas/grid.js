@@ -57,7 +57,8 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
       setTimeout(() => copy.classList.remove("done"), 1000);
       onCopy(item);
     });
-    box.append(image, open, copy);
+    const site = Object.assign(document.createElement("span"), { className: "site", textContent: item.site ?? "" });
+    box.append(image, open, copy, site);
     return box;
   }
 
