@@ -1,11 +1,15 @@
 // Copying tags, and the small "copied" note.
 import { insertion } from "../prompt/tagfile.js";
+import { cleanPrompt, keepTags } from "../tags/banned.js";
 import { t } from "../lang/index.js";
 
 // The same switches as the prompt box (spaces instead of "_", escaped brackets).
 const prefs = () => ({ spaces: true, escape: true, ...JSON.parse(localStorage.recomfyBox ?? "{}") });
 
-export const allTags = item => item.raw ? item.prompt : item.tags.map(tag => insertion(tag.name, prefs())).join(", ");
+// What is copied or sent on: the tags of a picture without the banned ones (settings, "Теги").
+export const allTags = item => item.raw
+  ? cleanPrompt(item.prompt)
+  : keepTags(item.tags.map(tag => tag.name)).map(name => insertion(name, prefs())).join(", ");
 
 let note;
 let timer = 0;

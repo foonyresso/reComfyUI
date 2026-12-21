@@ -1,5 +1,9 @@
 // A picture of the Ideas wall in the shape of Civitai's record, which the Models tab's viewer shows.
 import { allTags } from "./copy.js";
+import { cleanPrompt, keepTags } from "../tags/banned.js";
+
+// Civitai's record without the banned tags in the prompt, since the viewer copies and sends it on.
+const clean = meta => (meta?.prompt ? { ...meta, prompt: cleanPrompt(meta.prompt) } : meta ?? {});
 
 export function toViewerImage(item) {
   const booru = !item.raw;
@@ -7,8 +11,8 @@ export function toViewerImage(item) {
     url: item.full, width: item.width, height: item.height, nsfw: item.nsfw ?? 0, id: item.id,
     user: item.user ?? item.artists?.map(artist => artist.name.replace(/_/g, " ")).join(", "),
     created: item.created, reactions: !!item.stats, stats: item.stats ?? {}, resources: item.resources ?? [],
-    meta: booru ? { prompt: allTags(item) } : item.meta ?? {},
-    tags: booru ? item.tags.map(tag => tag.name.replace(/_/g, " ")) : undefined,
+    meta: booru ? { prompt: allTags(item) } : clean(item.meta),
+    tags: booru ? keepTags(item.tags.map(tag => tag.name)).map(name => name.replace(/_/g, " ")) : undefined,
     source: item,
   };
 }
@@ -18,5 +22,5 @@ export async function complete(image) {
   const item = image.source;
   if (!item.ensure) return;
   await item.ensure();
-  Object.assign(image, { meta: item.meta, resources: item.resources });
+  Object.assign(image, { meta: clean(item.meta), resources: item.resources });
 }
