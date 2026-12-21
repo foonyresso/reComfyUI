@@ -67,7 +67,7 @@ function tagResolver(find) {
       if (!exact || exact.count < 20) {
         let list = await find(tag, true);
         if (!list.length && /^\d/.test(tag)) list = await find(tag.replace(/^\d+/, ""), true);
-        answer = exact && !(list[0]?.count >= exact.count * 20) ? tag : list.find(found => found.name === tag)?.name ?? list[0]?.name ?? tag;
+        answer = exact ? (list[0]?.count >= exact.count * 20 ? list[0].name : tag) : list.find(found => found.name === tag)?.name ?? list[0]?.name ?? tag;
       }
     } catch { /* the typed tag is searched as it is */ }
     known.set(tag, answer);
