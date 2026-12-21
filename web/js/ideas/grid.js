@@ -18,6 +18,7 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
   root.classList.add("ideas-grid");
   const lazy = lazyTiles(scroller);
   const shown = [];
+  const known = new Set(); // ids and file hashes of what is on the wall
   const boxes = [];
   let count = 4;
   let heights = [];
@@ -62,10 +63,15 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
 
   return {
     items: shown,
-    clear() { shown.length = 0; boxes.length = 0; lazy.clear(); rebuild(); },
+    clear() { shown.length = 0; known.clear(); boxes.length = 0; lazy.clear(); rebuild(); },
     add(items) {
-      const known = new Set(shown.map(item => item.id));
-      const fresh = items.filter(item => !known.has(item.id));
+      // The same file on two sites (same md5) is shown once.
+      const fresh = items.filter(item => {
+        if (known.has(item.id) || (item.md5 && known.has(item.md5))) return false;
+        known.add(item.id);
+        if (item.md5) known.add(item.md5);
+        return true;
+      });
       const made = fresh.map((item, i) => tile(item, shown.length + i));
       made.forEach((box, i) => lazy.watch(box, i));
       boxes.push(...made);

@@ -1,6 +1,7 @@
 // The image sites. Each one turns a search into a page of pictures that have tags:
 //   search({ query, page, cursor, nsfw, sort, period }) -> { items, next }
-//   item: { id, thumb, full, original, width, height, tags: [{ name, type }], page, raw, score }
+//   item: { id, thumb, full, original, width, height, tags: [{ name, type }], page, raw, score, md5 }
+// `md5` is the file's hash where the site gives it: the same picture on two sites (Danbooru and Safebooru share many) is shown once.
 // `score` is the site's count of reactions (votes, likes), what the "least reactions" filter reads.
 // A site lists `sorts` and `periods` only if it can honour them; the page shows a filter only when every site that is on can.
 // `next` is the cursor for the following page, or null when there is nothing more.
@@ -58,7 +59,7 @@ const danbooru = {
       return {
         id: `danbooru-${p.id}`, page: `https://danbooru.donmai.us/posts/${p.id}`,
         thumb: viaPictures(sample ?? p.preview_file_url ?? p.large_file_url), full: viaPictures(p.large_file_url || p.file_url), original: viaPictures(p.file_url),
-        width: p.image_width, height: p.image_height, score: p.score ?? 0, tags: named, artists: tagList(p.tag_string_artist, 1),
+        width: p.image_width, height: p.image_height, score: p.score ?? 0, md5: p.md5, tags: named, artists: tagList(p.tag_string_artist, 1),
       };
     }).filter(item => item.tags.length);
     return { items, next: posts.length ? cursor + 1 : null };
@@ -76,7 +77,7 @@ const safebooru = {
       return {
         id: `safebooru-${p.id}`, page: `https://safebooru.org/index.php?page=post&s=view&id=${p.id}`,
         thumb: Number(p.sample) ? `https://safebooru.org/samples/${p.directory}/sample_${base}.jpg` : full, full, original: full,
-        width: p.width, height: p.height, score: Number(p.score) || 0, tags: tagList(p.tags),
+        width: p.width, height: p.height, score: Number(p.score) || 0, md5: p.hash, tags: tagList(p.tags),
       };
     });
     return { items, next: posts.length ? cursor + 1 : null };
@@ -93,7 +94,7 @@ function moebooru(id, name, host, safeTag) {
       const items = posts.filter(p => p.file_url && p.tags?.trim() && KEEP_EXTENSIONS.test(p.file_ext ?? p.file_url.split(".").pop())).map(p => ({
         id: `${id}-${p.id}`, page: `https://${host(nsfw)}/post/show/${p.id}`,
         thumb: p.sample_url || p.file_url, full: p.sample_url || p.file_url, original: p.file_url,
-        width: p.width, height: p.height, score: Number(p.score) || 0, tags: tagList(p.tags),
+        width: p.width, height: p.height, score: Number(p.score) || 0, md5: p.md5, tags: tagList(p.tags),
       }));
       return { items, next: posts.length ? cursor + 1 : null };
     },
