@@ -62,10 +62,12 @@ function tagResolver(find) {
     if (known.has(tag)) return known.get(tag);
     let answer = tag;
     try {
-      if (!(await find(tag, false)).some(found => found.name === tag)) {
+      // A tag the site has but hardly anyone used ("red_eye", one picture) is a typing slip, so it is swapped too.
+      const exact = (await find(tag, false)).find(found => found.name === tag);
+      if (!exact || exact.count < 20) {
         let list = await find(tag, true);
         if (!list.length && /^\d/.test(tag)) list = await find(tag.replace(/^\d+/, ""), true);
-        answer = list.find(found => found.name === tag)?.name ?? list[0]?.name ?? tag;
+        answer = exact && !(list[0]?.count >= exact.count * 20) ? tag : list.find(found => found.name === tag)?.name ?? list[0]?.name ?? tag;
       }
     } catch { /* the typed tag is searched as it is */ }
     known.set(tag, answer);
