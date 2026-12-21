@@ -1,6 +1,6 @@
 /* The i2i block of the base settings: shown only in i2i. Its parts sit in the grid of the settings in this order. */
 #i2i { display: none; }
-[data-mode="i2i"] #i2i { display: contents; }
+[data-mode]:not([data-mode="t2i"]) #i2i { display: contents; }
 #i2i [hidden] { display: none; }
 #i2i .seg { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
 #i2i .seg button { padding: 5px 0; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }

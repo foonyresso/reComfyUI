@@ -9,4 +9,4 @@
   align-items: flex-start;
   gap: 8px;
 }
-[data-mode="i2i"] { --stage-right: calc(2 * var(--gap) + 378px); }
+[data-mode]:not([data-mode="t2i"]) { --stage-right: calc(2 * var(--gap) + 378px); }

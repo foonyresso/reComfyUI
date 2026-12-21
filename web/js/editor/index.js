@@ -10,6 +10,7 @@ import { start, stop, useTool } from "./view.js";
 import { renderText, finishText } from "./tools/text.js";
 import { showOptions } from "./options.js";
 import { pastePicture, pasteOwn } from "./clipboard.js";
+import { inpaintMask, syncInpaint, inpaintMode } from "./maskLayer.js";
 import { editorActive } from "./keys.js";
 import { save, restore } from "./store.js";
 import { setHistory } from "../toolbar.js";
@@ -27,14 +28,20 @@ let ready = false;
 let pendingMask = null; // the selection an i2i run was sent with; its result is shown only there
 
 const toBlob = canvas => new Promise(resolve => canvas.toBlob(resolve, "image/png"));
-const inI2i = () => document.body.dataset.mode === "i2i";
+const inI2i = () => document.body.dataset.mode !== "t2i"; // i2i and inpaint both edit layers
 
 export async function editorSource() {
   finishText();
   if (!doc.width || !doc.layers.length) return null;
   let mask = null;
   pendingMask = null;
-  if (doc.selection) {
+  if (inpaintMode()) {
+    // Inpaint: only what the inpaint layer covers is redrawn (the selection only limits where the brush paints).
+    const painted = await inpaintMask();
+    if (!painted) throw new Error(t("Зафарбуй кісточкою те, що треба перемалювати"));
+    mask = painted.blob;
+    pendingMask = { canvas: painted.canvas, width: doc.width, height: doc.height };
+  } else if (doc.selection) {
     const canvas = makeCanvas();
     const ctx = canvas.getContext("2d");
     ctx.fillStyle = "#000";
@@ -81,7 +88,8 @@ async function takeScreen() {
     load({ width: canvas.width, height: canvas.height, seen: doc.seen,
       layers: [newLayer({ name: t("Фон"), canvas })] });
     doc.active = doc.layers[0].id;
-    return changed("layers");
+    syncInpaint();
+    return;
   }
   // A dropped or pasted file keeps its own size, in the middle; a result may change the size of the picture.
   if (src.startsWith("blob:")) return addPicture(canvas, nextName(t("Картинка")));
@@ -94,7 +102,7 @@ async function takeScreen() {
   doc.layers.push(layer);
   doc.active = layer.id;
   doc.editMask = false;
-  changed("layers");
+  syncInpaint();
 }
 
 // While a picture is being made its previews show in #image, so the editor steps aside until it is done.
@@ -104,8 +112,9 @@ image.addEventListener("load", () => {
 });
 
 function setMode(mode) {
-  const on = mode === "i2i";
+  const on = mode !== "t2i";
   root.hidden = side.hidden = !on;
+  syncInpaint();
   if (on) {
     start();
     takeScreen();
@@ -155,5 +164,6 @@ restore().catch(() => null).then(state => {
   else changed("all");
   forgetHistory();
   ready = true;
+  syncInpaint();
   if (inI2i()) takeScreen();
 });

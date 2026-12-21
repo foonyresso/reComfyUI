@@ -16,4 +16,4 @@
 #seed button:hover { color: var(--text); }
 #seed button:disabled { opacity: .4; cursor: default; }
 #seed .icon { width: 16px; height: 16px; }
-[data-mode="i2i"] #seed { order: 6; }
+[data-mode]:not([data-mode="t2i"]) #seed { order: 6; }

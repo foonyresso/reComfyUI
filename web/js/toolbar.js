@@ -32,8 +32,8 @@ export function choose(name) {
 
 for (const tool of tools) tool.addEventListener("click", () => choose(tool.dataset.tool));
 choose(localStorage.recomfyTool ?? "hand");
-// Outside i2i only the hand is there.
-function checkMode() { if (document.body.dataset.mode !== "i2i") choose("hand"); }
+// In t2i only the hand is there.
+function checkMode() { if (document.body.dataset.mode === "t2i") choose("hand"); }
 addEventListener("recomfy:mode", checkMode);
 checkMode();
 

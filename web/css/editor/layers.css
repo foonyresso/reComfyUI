@@ -20,6 +20,7 @@
 #layers .list li.picked { background: color-mix(in srgb, var(--accent) 9%, transparent); }
 #layers .list li.active { background: color-mix(in srgb, var(--accent) 16%, transparent); }
 #layers .list li.drop { box-shadow: inset 0 2px 0 var(--accent); }
+#layers .list li.inpaint .name { color: #ff2d87; }
 #layers .list li.hidden-layer :is(.thumb, .name) { opacity: .45; }
 #layers .eye { flex: none; display: grid; place-items: center; width: 28px; height: 28px; padding: 0; border: 0; border-radius: 6px; background: none; cursor: pointer; }
 #layers .eye:hover { background: var(--hover); }

@@ -16,7 +16,7 @@ import { choose } from "../toolbar.js";
 const generation = document.getElementById("generation");
 const typing = "input, textarea, select, [contenteditable]";
 
-export const editorActive = () => document.body.dataset.mode === "i2i" && !generation.inert
+export const editorActive = () => document.body.dataset.mode !== "t2i" && !generation.inert
   && !document.querySelector("dialog[open]") && !isTyping();
 
 const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyW: "wand", KeyJ: "heal", KeyC: "crop" };

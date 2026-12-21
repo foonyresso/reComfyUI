@@ -27,7 +27,7 @@ addEventListener("recomfy:cancel", cancelPending);
 // The state changes with drags, keys and undo; checking it once a frame in i2i is cheap and misses nothing.
 let shown = "";
 function watch() {
-  if (document.body.dataset.mode !== "i2i") return void (shown = "");
+  if (document.body.dataset.mode === "t2i") return void (shown = "");
   const busy = transforming() || cropping() || isTyping();
   const state = `${busy}:${busy || !!doc.selection}`;
   if (state !== shown) {

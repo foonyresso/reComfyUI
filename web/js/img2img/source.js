@@ -15,12 +15,8 @@ async function fromScreen() {
 }
 
 export async function getSource() {
-  try {
-    const editor = await import("../editor/index.js");
-    const source = await editor.editorSource?.();
-    if (source) return source;
-  } catch { /* no layer editor yet: the picture on screen */ }
-  return fromScreen();
+  const editor = await import("../editor/index.js").catch(() => null); // no layer editor yet: the picture on screen
+  return await editor?.editorSource?.() ?? fromScreen();
 }
 
 // The two files always have the same names: they replace each other and nothing piles up in ComfyUI's input folder.

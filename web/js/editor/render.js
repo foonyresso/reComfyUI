@@ -52,9 +52,15 @@ function pixelsOf(layer) {
   return canvas;
 }
 
+// The inpaint layer is not a part of the picture: it is shown as a see-through tint, on screen only, in inpaint mode.
+export const INPAINT_TINT = "#ff2d87";
+const INPAINT_ALPHA = 0.55;
+
 // Draws the visible layers into ctx (a context the size of the picture, cleared by the caller).
-export function compose(ctx, layers = doc.layers) {
+// `overlay`: the inpaint layer is drawn too, as a tint over everything. Without it that layer is left out.
+export function compose(ctx, layers = doc.layers, overlay = false) {
   for (const layer of layers) {
+    if (layer.inpaint) continue;
     if (!layer.visible || layer.opacity <= 0) continue;
     if (layer.kind === "adjust") {
       const [changed, c] = scratch(3);
@@ -76,6 +82,18 @@ export function compose(ctx, layers = doc.layers) {
   }
   ctx.globalAlpha = 1;
   ctx.globalCompositeOperation = "source-over";
+  if (!overlay) return;
+  for (const layer of layers) {
+    if (!layer.inpaint || !layer.visible) continue;
+    const pixels = pixelsOf(layer);
+    const p = pixels.getContext("2d");
+    p.globalCompositeOperation = "source-in";
+    p.fillStyle = INPAINT_TINT;
+    p.fillRect(0, 0, pixels.width, pixels.height);
+    ctx.globalAlpha = INPAINT_ALPHA * layer.opacity;
+    ctx.drawImage(pixels, 0, 0);
+    ctx.globalAlpha = 1;
+  }
 }
 
 // A new canvas with all visible layers (or the given ones) put together.

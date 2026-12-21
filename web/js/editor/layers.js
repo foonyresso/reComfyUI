@@ -3,6 +3,7 @@
 // under it: the buttons. The settings of a layer are in props.js, beside it.
 import { doc, events, activeLayer, select, record, changed } from "./doc.js";
 import * as act from "./actions.js";
+import { inpaintMode } from "./maskLayer.js";
 import { selectPixels } from "./tools/select.js";
 import { t } from "../lang/index.js";
 
@@ -41,6 +42,7 @@ function row(layer) {
   item.classList.toggle("active", layer.id === doc.active);
   item.classList.toggle("picked", doc.picked.includes(layer.id));
   item.classList.toggle("hidden-layer", !layer.visible);
+  item.classList.toggle("inpaint", !!layer.inpaint);
   const eye = document.createElement("button");
   eye.type = "button";
   eye.className = "eye";
@@ -202,7 +204,8 @@ function showActive() {
 let queued = false;
 function draw() {
   queued = false;
-  list.replaceChildren(...doc.layers.toReversed().map(row));
+  // The inpaint layer is only there in inpaint mode.
+  list.replaceChildren(...doc.layers.filter(layer => !layer.inpaint || inpaintMode()).toReversed().map(row));
   showActive();
   panel.classList.toggle("empty", !doc.layers.length);
 }
@@ -238,4 +241,5 @@ for (const button of panel.querySelectorAll("[data-act]"))
 // The wheel and the hand belong to the picture, not to this panel.
 for (const type of ["wheel", "pointerdown"]) panel.addEventListener(type, event => event.stopPropagation());
 
+addEventListener("recomfy:mode", draw);
 export const refreshLayers = draw;

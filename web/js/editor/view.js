@@ -3,6 +3,7 @@
 // the brush circle and the outline a tool is dragging. Pointer events go to the chosen tool.
 import { doc, events } from "./doc.js";
 import { compose } from "./render.js";
+import { inpaintMode } from "./maskLayer.js";
 import { tools } from "./tools/index.js";
 import { pick } from "./tools/picker.js";
 
@@ -85,7 +86,7 @@ function paint() {
     view.height = doc.height;
   }
   viewCtx.clearRect(0, 0, view.width, view.height);
-  compose(viewCtx);
+  compose(viewCtx, doc.layers, inpaintMode());
   dirty = false;
 }
 

@@ -10,7 +10,7 @@ const select = panel.querySelector('[data-key="hiresUpscaler"]');
 // In i2i the picture keeps the size that the i2i settings give, so the upscaler is off and greyed.
 const note = document.getElementById("hires-i2i");
 const sync = () => {
-  const i2i = document.body.dataset.mode === "i2i";
+  const i2i = document.body.dataset.mode !== "t2i";
   on.disabled = i2i;
   fields.disabled = i2i || !on.checked;
   note.hidden = !i2i;

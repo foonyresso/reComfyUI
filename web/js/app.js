@@ -106,7 +106,7 @@ async function post(url, body) {
 // Resolves {a|b} and __wildcards__ with the seed, builds the workflow and gives it to ComfyUI. Returns the job id.
 async function send(prompt, own) {
   // i2i: the picture on screen (or the editor's layers) goes into ComfyUI first, and it also decides the size.
-  if (document.body.dataset.mode === "i2i" && !own.i2i) {
+  if (document.body.dataset.mode !== "t2i" && !own.i2i) {
     status(t("Готую картинку для i2i…"));
     own.i2i = await prepareI2i(own);
   }
