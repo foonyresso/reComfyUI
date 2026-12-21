@@ -10,6 +10,7 @@ export default {
   "Популярні за місяць": "Popular this month",
   "Популярні за весь час": "Popular of all time",
   "Мін. реакцій": "Least reactions",
+  "Civitai просить почекати: забагато запитів. Спробуй через хвилину.": "Civitai asks to wait: too many requests. Try again in a minute.",
   "Нічого не знайдено. Спробуй менше реакцій, інший тег або сайт.": "Nothing found. Try fewer reactions, another tag or site.",
   "Ідеї": "Ideas",
   "Сайти": "Sites",

@@ -227,8 +227,20 @@ const yandere = moebooru("yandere", "yande.re", () => "yande.re", "rating:s");
 // The prompt is what is copied, and it comes with the picture only on request, so each item loads it when needed.
 const CIVITAI_HOST = "https://civitai.red";
 const CIVITAI_CDN = "https://image.civitai.com/xG1nkqKTMzGDvpLrqFT7WA"; // the same for every picture
-const trpc = async (name, input) =>
-  (await get(`${CIVITAI_HOST}/api/trpc/${name}?input=${encodeURIComponent(JSON.stringify({ json: input }))}`)).result.data.json;
+// Civitai answers "too many requests" (429) when asked fast. Then the question waits a little and is asked again,
+// and when it still does not go through, the message says to wait instead of showing a code.
+const wait = ms => new Promise(resolve => setTimeout(resolve, ms));
+const trpc = async (name, input) => {
+  for (let attempt = 1; ; attempt++) {
+    try {
+      return (await get(`${CIVITAI_HOST}/api/trpc/${name}?input=${encodeURIComponent(JSON.stringify({ json: input }))}`)).result.data.json;
+    } catch (error) {
+      if (!/429/.test(error.message)) throw error;
+      if (attempt >= 3) throw Object.assign(new Error(t("Civitai просить почекати: забагато запитів. Спробуй через хвилину.")), { busy: true });
+      await wait(1500 * attempt);
+    }
+  }
+};
 
 const tagIds = new Map();
 async function exactTag(key) {
@@ -252,6 +264,7 @@ async function civitaiTag(name) {
 
 const promptTags = prompt => prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 }));
 const STATS = ["likeCount", "heartCount", "laughCount", "cryCount", "tippedAmountCount", "commentCount"];
+const generation = new Map();
 function civitaiItem(p) {
   const picture = size => `${CIVITAI_CDN}/${p.url}/${size}/${p.url}.jpeg`;
   const stats = Object.fromEntries(STATS.map(key => [key, p.stats?.[`${key}AllTime`]]).filter(([, value]) => value));
@@ -263,7 +276,8 @@ function civitaiItem(p) {
     score: ["likeCount", "heartCount", "laughCount", "cryCount"].reduce((sum, key) => sum + (stats[key] ?? 0), 0),
     async ensure() { // how the picture was made, asked for when it is first needed
       if (item.prompt) return;
-      const data = await trpc("image.getGenerationData", { id: p.id });
+      if (!generation.has(p.id)) generation.set(p.id, trpc("image.getGenerationData", { id: p.id }).catch(error => { generation.delete(p.id); throw error; }));
+      const data = await generation.get(p.id); // each picture is asked for once
       const meta = data.meta ?? {};
       item.meta = Object.fromEntries(Object.entries(meta).filter(([, value]) => ["string", "number"].includes(typeof value) && String(value).length < 8000));
       item.resources = (data.resources ?? []).map(r => ({ name: r.modelName, version: r.versionName, type: r.modelType, weight: r.strength, versionId: r.versionId }));
@@ -277,19 +291,22 @@ function civitaiItem(p) {
 // A prompt shorter than this tells nothing worth copying.
 const MIN_PROMPT = 65;
 // The prompts are loaded a few at a time, and an item that is long enough and has all the words stays.
+// When Civitai asks to slow down, the rest of the page is shown unchecked rather than lost or turned into an error.
 async function keepWith(items, words = []) {
-  const kept = [];
+  const kept = new Set();
   let next = 0;
+  let busy = false;
   const worker = async () => {
     while (next < items.length) {
       const item = items[next++];
-      try { await item.ensure(); } catch { continue; }
+      if (busy) { if (!words.length) kept.add(item); continue; }
+      try { await item.ensure(); } catch (error) { busy ||= !!error.busy; if (!words.length) kept.add(item); continue; }
       const text = item.prompt.toLowerCase().replace(/_/g, " ");
-      if (item.prompt.length >= MIN_PROMPT && words.every(word => text.includes(word))) kept.push(item);
+      if (item.prompt.length >= MIN_PROMPT && words.every(word => text.includes(word))) kept.add(item);
     }
   };
-  await Promise.all(Array.from({ length: 8 }, worker));
-  return items.filter(item => kept.includes(item)); // the order of the feed
+  await Promise.all(Array.from({ length: 3 }, worker));
+  return items.filter(item => kept.has(item)); // the order of the feed
 }
 
 const civitai = {
