@@ -56,28 +56,33 @@ const booruTag = query => query.trim().replace(/\s+/g, "_");
 const viaPictures = url => (url ? `api/ideas/image?url=${encodeURIComponent(url)}` : url);
 const query = params => new URLSearchParams(params).toString();
 
-const danbooru = {
-  id: "danbooru",
-  name: "Danbooru",
-  sorts: ["new", "now", "week", "month", "all"],
-  async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
-    const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one (the order does not count)
-    const find = async order => get(`https://danbooru.donmai.us/posts.json?${query({ tags: `${booruTag(first ?? "")} ${nsfw ? "" : "rating:g"} ${order}`.replace(/\s+/g, " ").trim(), limit: PER_PAGE, page: cursor })}`, true);
-    const order = { new: "", now: "order:rank", week: "order:score age:<1w", month: "order:score age:<1mo", all: "order:score" }[sort] ?? "";
-    // The whole history of a very common tag is more than its database can sort in time: the last month then.
-    const posts = await find(order).catch(error => (sort === "all" ? find("order:score age:<1mo") : Promise.reject(error)));
-    const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
-      const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
-      const sample = p.variants?.find(v => v.type === "720x720")?.url;
-      return {
-        id: `danbooru-${p.id}`, page: `https://danbooru.donmai.us/posts/${p.id}`,
-        thumb: viaPictures(sample ?? p.preview_file_url ?? p.large_file_url), full: viaPictures(p.large_file_url || p.file_url), original: viaPictures(p.file_url),
-        width: p.image_width, height: p.image_height, score: p.score ?? 0, md5: p.md5, tags: named, artists: tagList(p.tag_string_artist, 1),
-      };
-    }).filter(item => item.tags.length && hasAll(item.tags.map(tag => tag.name.replace(/_/g, " ")), rest));
-    return { items, next: posts.length ? cursor + 1 : null };
-  },
-};
+// Danbooru and Aibooru (Danbooru's software, for pictures made with AI) speak the same way.
+function danbooruLike(id, name, host) {
+  return {
+    id,
+    name,
+    sorts: ["new", "now", "week", "month", "all"],
+    async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+      const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one (the order does not count)
+      const find = async order => get(`https://${host}/posts.json?${query({ tags: `${booruTag(first ?? "")} ${nsfw ? "" : "rating:g"} ${order}`.replace(/\s+/g, " ").trim(), limit: PER_PAGE, page: cursor })}`, true);
+      const order = { new: "", now: "order:rank", week: "order:score age:<1w", month: "order:score age:<1mo", all: "order:score" }[sort] ?? "";
+      // The whole history of a very common tag is more than its database can sort in time: the last month then.
+      const posts = await find(order).catch(error => (sort === "all" ? find("order:score age:<1mo") : Promise.reject(error)));
+      const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
+        const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
+        const sample = p.variants?.find(v => v.type === "720x720")?.url;
+        return {
+          id: `${id}-${p.id}`, page: `https://${host}/posts/${p.id}`,
+          thumb: viaPictures(sample ?? p.preview_file_url ?? p.large_file_url), full: viaPictures(p.large_file_url || p.file_url), original: viaPictures(p.file_url),
+          width: p.image_width, height: p.image_height, score: p.score ?? 0, md5: p.md5, tags: named, artists: tagList(p.tag_string_artist, 1),
+        };
+      }).filter(item => item.tags.length && hasAll(item.tags.map(tag => tag.name.replace(/_/g, " ")), rest));
+      return { items, next: posts.length ? cursor + 1 : null };
+    },
+  };
+}
+const danbooru = danbooruLike("danbooru", "Danbooru", "danbooru.donmai.us");
+const aibooru = danbooruLike("aibooru", "Aibooru", "aibooru.online");
 
 const safebooru = {
   id: "safebooru",
@@ -93,6 +98,52 @@ const safebooru = {
         id: `safebooru-${p.id}`, page: `https://safebooru.org/index.php?page=post&s=view&id=${p.id}`,
         thumb: Number(p.sample) ? `https://safebooru.org/samples/${p.directory}/sample_${base}.jpg` : full, full, original: full,
         width: p.width, height: p.height, score: Number(p.score) || 0, md5: p.hash, tags: tagList(p.tags),
+      };
+    });
+    return { items, next: posts.length ? cursor + 1 : null };
+  },
+};
+
+// TBIB speaks like Safebooru but has every rating, and its pictures are Danbooru's (the same file shows once, by md5).
+const tbib = {
+  id: "tbib",
+  name: "TBIB",
+  sorts: ["new"],
+  scored: false,
+  async search({ query: text, cursor = 0, nsfw }) {
+    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:safe"].filter(Boolean).join(" ");
+    const posts = await get(`https://tbib.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags, limit: PER_PAGE, pid: cursor })}`);
+    const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
+      const base = p.image.replace(/\.\w+$/, "");
+      const full = `https://tbib.org/images/${p.directory}/${p.image}`;
+      return {
+        id: `tbib-${p.id}`, page: `https://tbib.org/index.php?page=post&s=view&id=${p.id}`,
+        thumb: p.sample === true || Number(p.sample) ? `https://tbib.org/samples/${p.directory}/sample_${base}.jpg` : full, full, original: full,
+        width: p.width, height: p.height, score: Number(p.score) || 0, md5: p.hash, tags: tagList(p.tags),
+      };
+    });
+    return { items, next: posts.length ? cursor + 1 : null };
+  },
+};
+
+// e621: its pictures are asked for through ComfyUI too (it wants a client that names the project). Tags come as one list.
+const e621 = {
+  id: "e621",
+  name: "e621",
+  sorts: ["new", "now", "week", "month", "all"],
+  async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+    const order = { new: "", now: "order:score date:day", week: "order:score date:week", month: "order:score date:month", all: "order:score" }[sort] ?? "";
+    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:s", order].filter(Boolean).join(" ");
+    const answer = await get(`https://e621.net/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
+    const posts = Array.isArray(answer) ? answer : answer.posts ?? [];
+    const items = posts.filter(p => KEEP_EXTENSIONS.test(p.files?.meta?.ext ?? "") && p.files?.original?.url && p.tags?.length).map(p => {
+      const files = p.files;
+      const sample = files.sample?.jpg ?? files.original.url;
+      return {
+        id: `e621-${p.id}`, page: `https://e621.net/posts/${p.id}`,
+        thumb: viaPictures(sample), full: viaPictures(sample), original: viaPictures(files.original.url),
+        width: files.original.width, height: files.original.height, score: p.stats?.score?.total ?? 0, md5: files.meta.md5,
+        tags: p.tags.map(name => ({ name, type: 0 })),
       };
     });
     return { items, next: posts.length ? cursor + 1 : null };
@@ -215,4 +266,4 @@ const civitai = {
   },
 };
 
-export const SITES = [civitai, danbooru, safebooru, konachan, yandere];
+export const SITES = [civitai, danbooru, aibooru, safebooru, tbib, e621, konachan, yandere];

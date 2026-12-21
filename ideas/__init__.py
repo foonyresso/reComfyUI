@@ -10,10 +10,14 @@ from aiohttp import web
 
 NO_CACHE = {"Cache-Control": "no-store"}
 CIVITAI = {"civitai.com", "civitai.red"}  # the only hosts that get the user's Civitai key (it opens the 18+ pictures)
-HOSTS = {"danbooru.donmai.us", "civitai.com", "civitai.red", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
+HOSTS = {"danbooru.donmai.us", "aibooru.online", "civitai.com", "civitai.red", "safebooru.org", "tbib.org", "e621.net",
+         "konachan.net", "konachan.com", "yande.re"}
 # Danbooru's firewall lets a plain command-line client in and turns away anything that pretends to be a browser
 # (found by trying from the user's computer), so it is asked as one. The other sites want a browser-like client.
-PLAIN = {"danbooru.donmai.us": {"User-Agent": "curl/8.4.0", "Accept": "*/*"}}
+CURL = {"User-Agent": "curl/8.4.0", "Accept": "*/*"}
+# e621 wants a client that names the project.
+E621 = {"User-Agent": "reComfyUI/1.0 (image idea search)", "Accept": "*/*"}
+PLAIN = {"danbooru.donmai.us": CURL, "aibooru.online": CURL, "e621.net": E621}
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
@@ -38,7 +42,7 @@ def setup(routes, require_own_page, key, on_this_computer):
             raise web.HTTPBadRequest()
         try:
             async with aiohttp.ClientSession() as session:
-                async with session.get(url, headers=PLAIN["danbooru.donmai.us"], timeout=aiohttp.ClientTimeout(total=40)) as response:
+                async with session.get(url, headers=PICTURE_HOSTS[parts.hostname], timeout=aiohttp.ClientTimeout(total=40)) as response:
                     body = await response.read()
                     kind = response.content_type
         except (aiohttp.ClientError, TimeoutError):
