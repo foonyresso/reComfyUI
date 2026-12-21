@@ -101,13 +101,23 @@ const trpc = async (name, input) =>
   (await get(`${CIVITAI_HOST}/api/trpc/${name}?input=${encodeURIComponent(JSON.stringify({ json: input }))}`)).result.data.json;
 
 const tagIds = new Map();
-async function civitaiTag(name) {
-  const key = name.trim().toLowerCase().replace(/_/g, " ");
+async function exactTag(key) {
   if (!tagIds.has(key)) {
     const found = await trpc("tag.getAll", { limit: 20, query: key, entityType: ["Image"], sort: "Most Images" });
     tagIds.set(key, found.items.find(tag => tag.name.toLowerCase() === key)?.id ?? null);
   }
   return tagIds.get(key);
+}
+// The tag as typed, or, when Civitai has no such tag, the longest word of it that is one ("pearl necklace" -> "necklace").
+async function civitaiTag(name) {
+  const key = name.trim().toLowerCase().replace(/_/g, " ");
+  const id = await exactTag(key);
+  if (id != null) return id;
+  for (const word of key.split(" ").filter(w => w.length > 2).sort((a, b) => b.length - a.length)) {
+    const found = await exactTag(word);
+    if (found != null) return found;
+  }
+  return null;
 }
 
 const promptTags = prompt => prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 }));
