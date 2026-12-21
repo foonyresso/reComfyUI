@@ -8,7 +8,10 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
+from ..civitai import key
+
 NO_CACHE = {"Cache-Control": "no-store"}
+CIVITAI = {"civitai.com", "civitai.red"}  # the only hosts that get the user's Civitai key (it opens the 18+ pictures)
 HOSTS = {"danbooru.donmai.us", "civitai.com", "civitai.red", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
 # Some of the sites turn away clients that do not look like a browser.
 HEADERS = {
@@ -25,9 +28,12 @@ def setup(routes, require_own_page):
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.hostname not in HOSTS:
             raise web.HTTPBadRequest()
+        headers = dict(HEADERS)
+        if parts.hostname in CIVITAI and key():
+            headers["Authorization"] = f"Bearer {key()}"
         try:
             async with aiohttp.ClientSession() as session:
-                async with session.get(url, headers=HEADERS, timeout=aiohttp.ClientTimeout(total=25)) as response:
+                async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=25)) as response:
                     body = await response.content.read(8_000_000)
                     if response.status >= 400:  # the page shows what the site said
                         return web.json_response({"error": f"HTTP {response.status}", "detail": body[:300].decode("utf-8", "replace")}, status=502)
