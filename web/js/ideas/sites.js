@@ -63,13 +63,17 @@ function danbooruLike(id, name, host) {
     id,
     name,
     sorts: ["new", "now", "week", "month", "all"],
-    async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+    async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
       const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one (the order does not count)
-      const find = async order => get(`https://${host}/posts.json?${query({ tags: `${booruTag(first ?? "")} ${nsfw ? "" : "rating:g"} ${order}`.replace(/\s+/g, " ").trim(), limit: PER_PAGE, page: cursor })}`, true);
+      // With a floor of reactions the site itself drops the weak ones (a new picture has few, so reading pages here would crawl);
+      // a free account takes two tags, so then the rating is checked below instead of being asked for.
+      const score = floor ? `score:>=${floor}` : "";
+      const askRating = !nsfw && !(floor && first);
+      const find = async order => get(`https://${host}/posts.json?${query({ tags: `${booruTag(first ?? "")} ${askRating ? "rating:g" : ""} ${score} ${order}`.replace(/\s+/g, " ").trim(), limit: PER_PAGE, page: cursor })}`, true);
       const order = { new: "", now: "order:rank", week: "order:score age:<1w", month: "order:score age:<1mo", all: "order:score" }[sort] ?? "";
       // The whole history of a very common tag is more than its database can sort in time: the last month then.
       const posts = await find(order).catch(error => (sort === "all" ? find("order:score age:<1mo") : Promise.reject(error)));
-      const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
+      const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "") && (nsfw || askRating || p.rating === "g")).map(p => {
         const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
         const sample = p.variants?.find(v => v.type === "720x720")?.url;
         return {
@@ -132,9 +136,9 @@ const e621 = {
   id: "e621",
   name: "e621",
   sorts: ["new", "now", "week", "month", "all"],
-  async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+  async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
     const order = { new: "", now: "order:score date:day", week: "order:score date:week", month: "order:score date:month", all: "order:score" }[sort] ?? "";
-    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:s", order].filter(Boolean).join(" ");
+    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:s", floor ? `score:>=${floor}` : "", order].filter(Boolean).join(" ");
     const answer = await get(`https://e621.net/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
     const posts = Array.isArray(answer) ? answer : answer.posts ?? [];
     const items = posts.filter(p => KEEP_EXTENSIONS.test(p.files?.meta?.ext ?? "") && p.files?.original?.url && p.tags?.length).map(p => {
@@ -158,11 +162,11 @@ function moebooru(id, name, host, safeTag) {
   return {
     id, name,
     sorts: tags => (tags ? ["new", "all"] : ["new", "now", "week", "month", "all"]),
-    async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+    async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
       const wanted = typedTags(text);
       const popular = PERIODS[sort] && !wanted.length;
       if (popular && cursor > 1) return { items: [], next: null }; // the list comes whole
-      const tags = wanted.map(booruTag).join(" ") + (sort === "all" ? " order:score" : "") + (nsfw ? "" : ` ${safeTag}`);
+      const tags = wanted.map(booruTag).join(" ") + (sort === "all" ? " order:score" : "") + (floor && !popular ? ` score:>=${floor}` : "") + (nsfw ? "" : ` ${safeTag}`);
       const url = popular ? `https://${host(nsfw)}/post/popular_recent.json?period=${PERIODS[sort]}` : `https://${host(nsfw)}/post.json?${query({ tags: tags.trim(), limit: PER_PAGE, page: cursor })}`;
       let posts = await get(url);
       if (popular && !nsfw) posts = posts.filter(p => p.rating === "s"); // the popular lists have every rating

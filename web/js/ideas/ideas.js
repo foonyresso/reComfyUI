@@ -150,7 +150,7 @@ async function loadMore() {
     for (let tries = 0; tries < 15 && more && found < 16; tries++) {
       if (tries) status.textContent = t("Шукаю далі… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
       const asked = sites.filter(s => cursors[s.id] !== null);
-      const options = { query: input.value, nsfw: nsfw.checked, sort: order() };
+      const options = { query: input.value, nsfw: nsfw.checked, sort: order(), floor };
       const answers = await Promise.all(asked.map(s => s.search({ ...options, cursor: cursors[s.id] }).catch(error => ({ error }))));
       if (mine !== ticket) return;
       const lists = [];
