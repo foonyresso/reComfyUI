@@ -17,13 +17,14 @@ async function direct(url) {
 }
 
 async function get(url, ownBrowser = false) {
-  if (ownBrowser) { try { return await direct(url); } catch { /* then through ComfyUI */ } }
+  let first = "";
+  if (ownBrowser) { try { return await direct(url); } catch (error) { first = `${error.message}; `; /* then through ComfyUI */ } }
   const response = await fetch(`api/ideas?url=${encodeURIComponent(url)}`, { headers: { "X-reComfyUI": "1" } });
   const text = await response.text();
   if (!response.ok) {
     let why = response.status;
     try { why = JSON.parse(text).error ?? why; } catch { /* the route is missing: restart ComfyUI */ }
-    throw new Error(`${new URL(url).hostname}: ${why}`);
+    throw new Error(`${new URL(url).hostname}: ${first && `from the page ${first}`}${why}`);
   }
   if (!text.trim()) return []; // some sites answer an empty search with an empty body
   return JSON.parse(text);

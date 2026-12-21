@@ -35,9 +35,12 @@ const site = () => SITES.find(s => s.id === saved.site);
 
 // The pictures are tagged the booru way, so tags come from the Danbooru files. Dictionaries and the like are no use
 // here; without such a file the built-in list is used for random tags, and every file for suggestions.
+let merged = { key: "", tags: null }; // merging a few hundred thousand tags is slow, so it is done once per set of files
 function boorus() {
   const own = fileTags().filter(file => /danbooru/i.test(file.name));
-  return own.length ? merge(own.map(file => file.tags)) : null;
+  const key = own.map(file => `${file.name}:${file.tags.length}`).join("|");
+  if (key !== merged.key) merged = { key, tags: own.length ? merge(own.map(file => file.tags)) : null };
+  return merged.tags;
 }
 const suggestions = () => boorus() ?? allTags();
 
@@ -108,14 +111,16 @@ async function loadMore() {
   const mine = ticket;
   status.textContent = t("Завантаження…");
   try {
-    // Pictures without tags are dropped, so a page may give nothing; ask again a few times.
-    for (let tries = 0; tries < 5 && more; tries++) {
-      if (tries) status.textContent = t("Шукаю далі… (переглянуто сторінок: {0})", tries);
+    // Pictures without tags are dropped, and Civitai has no search by word, so its pages are read and filtered here.
+    // What is found is shown at once; the search goes on until there is a screenful.
+    let found = 0;
+    for (let tries = 0; tries < 15 && more && found < 16; tries++) {
+      if (tries) status.textContent = t("Шукаю у промптах… переглянуто сторінок: {0}, знайдено: {1}", tries, found);
       const result = await site().search({ query: input.value, cursor, nsfw: nsfw.checked, sort: sort.value, period: period.value });
       if (mine !== ticket) return;
       cursor = result.next;
       more = result.next != null;
-      if (grid.add(result.items)) break;
+      found += grid.add(result.items);
     }
     status.textContent = grid.items.length ? (more ? "" : t("Це все.")) : t("Нічого не знайдено. Спробуй інший тег або сайт.");
   } catch (error) {
