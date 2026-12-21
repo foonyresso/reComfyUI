@@ -102,13 +102,13 @@ const civitai = {
     // looked for in the prompts here, in big pages.
     const params = { limit: 100, sort, period, withMeta: "true", nsfw: nsfw ? "X" : "None" };
     if (cursor) params.cursor = cursor;
-    const data = await get(`https://civitai.com/api/v1/images?${query(params)}`);
+    const data = await get(`https://civitai.red/api/v1/images?${query(params)}`);
     const words = normal(text).split(/\s+/).filter(Boolean);
     const items = (data.items ?? []).filter(p => p.url && p.meta?.prompt?.trim()).filter(p => {
       const prompt = normal(p.meta.prompt);
       return words.every(word => prompt.includes(word)); // the search may be loose, the result must not be
     }).map(p => ({
-      id: `civitai-${p.id}`, page: `https://civitai.com/images/${p.id}`,
+      id: `civitai-${p.id}`, page: `https://civitai.red/images/${p.id}`,
       thumb: p.url.replace(/\/(width|original)=[^/]+/, "/width=450"), full: p.url.replace(/\/(width|original)=[^/]+/, "/width=1600"), original: p.url,
       width: p.width, height: p.height, raw: true,
       tags: p.meta.prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 })),

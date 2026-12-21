@@ -9,7 +9,7 @@ import aiohttp
 from aiohttp import web
 
 NO_CACHE = {"Cache-Control": "no-store"}
-HOSTS = {"danbooru.donmai.us", "civitai.com", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
+HOSTS = {"danbooru.donmai.us", "civitai.com", "civitai.red", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
 # Some of the sites turn away clients that do not look like a browser.
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
