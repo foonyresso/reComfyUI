@@ -20,8 +20,33 @@ HEADERS = {
 }
 
 
-def setup(routes, require_own_page, key):
+# Danbooru's picture server turns away browsers the same way, so its pictures come through here too.
+PICTURE_HOSTS = {"cdn.donmai.us"}
+KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
+
+
+def setup(routes, require_own_page, key, on_this_computer):
     """`key` gives the user's Civitai key (the Models tab keeps it), or an empty string."""
+    @routes.get("/recomfy/api/ideas/image")
+    async def picture(request):
+        # An <img> cannot send our header; the browser itself says the request comes from our own page.
+        if not on_this_computer(request) or request.headers.get("Sec-Fetch-Site") != "same-origin":
+            raise web.HTTPForbidden()
+        url = request.query.get("url", "")
+        parts = urlsplit(url)
+        if parts.scheme != "https" or parts.hostname not in PICTURE_HOSTS:
+            raise web.HTTPBadRequest()
+        try:
+            async with aiohttp.ClientSession() as session:
+                async with session.get(url, headers=PLAIN["danbooru.donmai.us"], timeout=aiohttp.ClientTimeout(total=40)) as response:
+                    body = await response.read()
+                    kind = response.content_type
+        except (aiohttp.ClientError, TimeoutError):
+            raise web.HTTPBadGateway()
+        if response.status >= 400 or kind not in KINDS or len(body) > 30_000_000:
+            raise web.HTTPBadGateway()
+        return web.Response(body=body, content_type=kind, headers={"Cache-Control": "private, max-age=86400"})
+
     @routes.get("/recomfy/api/ideas")
     async def ideas(request):
         require_own_page(request)

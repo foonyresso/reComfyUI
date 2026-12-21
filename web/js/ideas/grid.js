@@ -2,7 +2,7 @@
 import { t } from "../lang/index.js";
 import { lazyTiles } from "../tiles/lazy.js";
 
-const safeUrl = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
+const safeUrl = url => (typeof url === "string" && (url.startsWith("https://") || url.startsWith("api/")) ? url : "");
 
 const icon = name => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

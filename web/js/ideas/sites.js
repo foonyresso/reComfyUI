@@ -39,6 +39,8 @@ async function viaComfy(url) {
 const tagList = (string, type = 0) => string.split(/\s+/).filter(Boolean).map(name => ({ name, type }));
 // Booru sites use underscores in tags, so a typed "long hair" is searched as long_hair.
 const booruTag = query => query.trim().replace(/\s+/g, "_");
+// Danbooru's picture server refuses browsers, so its pictures come through ComfyUI (ideas/__init__.py).
+const viaPictures = url => (url ? `api/ideas/image?url=${encodeURIComponent(url)}` : url);
 const query = params => new URLSearchParams(params).toString();
 
 const danbooru = {
@@ -53,7 +55,7 @@ const danbooru = {
       const sample = p.variants?.find(v => v.type === "720x720")?.url;
       return {
         id: `danbooru-${p.id}`, page: `https://danbooru.donmai.us/posts/${p.id}`,
-        thumb: sample ?? p.preview_file_url ?? p.large_file_url, full: p.large_file_url || p.file_url, original: p.file_url,
+        thumb: viaPictures(sample ?? p.preview_file_url ?? p.large_file_url), full: viaPictures(p.large_file_url || p.file_url), original: viaPictures(p.file_url),
         width: p.image_width, height: p.image_height, tags: named, artists: tagList(p.tag_string_artist, 1),
       };
     }).filter(item => item.tags.length);
