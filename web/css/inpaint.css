@@ -1,6 +1,13 @@
 /* The inpaint block of the base settings: shown only in inpaint mode, in place of the i2i block and the size picker. */
 #inpaint { display: none; }
 [data-mode="inpaint"] #inpaint { display: contents; }
-#inpaint label { grid-column: 1 / -1; position: relative; order: 1; }
-#inpaint .inpaint-denoise { order: 2; }
-#inpaint label output { position: absolute; top: 0; right: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
+#inpaint [hidden] { display: none; }
+#inpaint .seg { grid-column: 1 / -1; order: 1; display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg); }
+#inpaint .seg button { padding: 5px 0; border: 0; border-radius: 7px; background: none; color: var(--muted); font: inherit; font-size: 13px; cursor: pointer; transition: background .15s, color .15s; }
+#inpaint .seg button:hover { color: var(--text); }
+#inpaint .seg button[aria-pressed="true"] { background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--text); }
+#inpaint .seg button:focus-visible { outline: 1px solid var(--accent); }
+#inpaint .inpaint-dims { grid-column: 1 / -1; order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+#inpaint .inpaint-note { grid-column: 1 / -1; order: 2; margin: 0; color: var(--muted); font-size: 12px; }
+#inpaint .inpaint-denoise { grid-column: 1 / -1; order: 3; position: relative; }
+#inpaint .inpaint-denoise output { position: absolute; top: 0; right: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }

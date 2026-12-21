@@ -27,18 +27,24 @@ export function syncInpaint() {
   changed("layers");
 }
 
-// What the inpaint layer covers: { blob (white on black, like the selection), canvas (its alpha, the size of
-// the picture) } or null when nothing is painted.
-export async function inpaintMask() {
+// What the inpaint layer covers: { white (white on black, like the selection), canvas (its alpha, the size of
+// the picture), box: { x, y, w, h } of the painted part } or null when nothing is painted.
+export function inpaintMask() {
   const layer = inpaintLayer();
   if (!layer) return null;
   const alpha = makeCanvas();
   const a = alpha.getContext("2d", { willReadFrequently: true });
   a.drawImage(layer.canvas, layer.x, layer.y);
   const data = a.getImageData(0, 0, alpha.width, alpha.height).data;
-  let painted = false;
-  for (let i = 3; i < data.length; i += 4) if (data[i] > 8) { painted = true; break; }
-  if (!painted) return null;
+  let [x1, y1, x2, y2] = [alpha.width, alpha.height, -1, -1];
+  for (let i = 3; i < data.length; i += 4) if (data[i] > 8) {
+    const [x, y] = [(i >> 2) % alpha.width, Math.floor((i >> 2) / alpha.width)];
+    if (x < x1) x1 = x;
+    if (x > x2) x2 = x;
+    if (y < y1) y1 = y;
+    if (y > y2) y2 = y;
+  }
+  if (x2 < 0) return null;
   const white = makeCanvas();
   const w = white.getContext("2d");
   w.fillStyle = "#000";
@@ -50,8 +56,7 @@ export async function inpaintMask() {
   s.fillStyle = "#fff";
   s.fillRect(0, 0, solid.width, solid.height);
   w.drawImage(solid, 0, 0);
-  const blob = await new Promise(resolve => white.toBlob(resolve, "image/png"));
-  return { blob, canvas: alpha };
+  return { white, canvas: alpha, box: { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 } };
 }
 
 events.addEventListener("change", event => {

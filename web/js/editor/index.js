@@ -10,6 +10,7 @@ import { start, stop, useTool } from "./view.js";
 import { renderText, finishText } from "./tools/text.js";
 import { showOptions } from "./options.js";
 import { pastePicture, pasteOwn } from "./clipboard.js";
+import { region } from "../inpaint/region.js";
 import { inpaintMask, syncInpaint, inpaintMode } from "./maskLayer.js";
 import { editorActive } from "./keys.js";
 import { save, restore } from "./store.js";
@@ -30,17 +31,25 @@ let pendingMask = null; // the selection an i2i run was sent with; its result is
 const toBlob = canvas => new Promise(resolve => canvas.toBlob(resolve, "image/png"));
 const inI2i = () => document.body.dataset.mode !== "t2i"; // i2i and inpaint both edit layers
 
-export async function editorSource() {
+// `inpaint`: { auto, width, height } in inpaint mode: the picture and the mask are cut to the region the run works on.
+export async function editorSource(inpaint = null) {
   finishText();
   if (!doc.width || !doc.layers.length) return null;
   let mask = null;
   pendingMask = null;
   if (inpaintMode()) {
     // Inpaint: only what the inpaint layer covers is redrawn (the selection only limits where the brush paints).
-    const painted = await inpaintMask();
+    const painted = inpaintMask();
     if (!painted) throw new Error(t("Зафарбуй кісточкою те, що треба перемалювати"));
-    mask = painted.blob;
-    pendingMask = { canvas: painted.canvas, width: doc.width, height: doc.height };
+    const { crop, width, height } = region(painted.box, doc, inpaint ?? {});
+    const piece = canvas => {
+      const cut = Object.assign(document.createElement("canvas"), { width: crop.w, height: crop.h });
+      cut.getContext("2d").drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
+      return cut;
+    };
+    pendingMask = { canvas: painted.canvas, width: doc.width, height: doc.height, crop, gen: { width, height } };
+    return { image: await toBlob(piece(flatten())), mask: await toBlob(piece(painted.white)), width: crop.w, height: crop.h,
+      gen: { width, height } };
   } else if (doc.selection) {
     const canvas = makeCanvas();
     const ctx = canvas.getContext("2d");
@@ -94,6 +103,21 @@ async function takeScreen() {
   // A dropped or pasted file keeps its own size, in the middle; a result may change the size of the picture.
   if (src.startsWith("blob:")) return addPicture(canvas, nextName(t("Картинка")));
   record();
+  const run = pendingMask;
+  // An inpaint run came back as the region only: it goes on its place, shown through the painted mask.
+  if (run?.crop && run.width === doc.width && run.height === doc.height
+    && canvas.width === run.gen.width && canvas.height === run.gen.height) {
+    pendingMask = null;
+    const piece = makeCanvas(run.crop.w, run.crop.h);
+    const ctx = piece.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(canvas, 0, 0, piece.width, piece.height);
+    const layer = newLayer({ name: nextName(t("Генерація")), canvas: piece, x: run.crop.x, y: run.crop.y, mask: run.canvas });
+    doc.layers.push(layer);
+    doc.active = layer.id;
+    doc.editMask = false;
+    return syncInpaint();
+  }
   const mask = pendingMask && pendingMask.width === canvas.width && pendingMask.height === canvas.height ? pendingMask.canvas : null;
   pendingMask = null;
   if (canvas.width !== doc.width || canvas.height !== doc.height) resize(canvas.width, canvas.height);

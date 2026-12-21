@@ -14,9 +14,10 @@ async function fromScreen() {
   return { image: blob, mask: null, width: canvas.width, height: canvas.height };
 }
 
-export async function getSource() {
+// `inpaint`: { auto, width, height } in inpaint mode, else null.
+export async function getSource(inpaint = null) {
   const editor = await import("../editor/index.js").catch(() => null); // no layer editor yet: the picture on screen
-  return await editor?.editorSource?.() ?? fromScreen();
+  return await editor?.editorSource?.(inpaint) ?? fromScreen();
 }
 
 // The two files always have the same names: they replace each other and nothing piles up in ComfyUI's input folder.
