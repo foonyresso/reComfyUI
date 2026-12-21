@@ -33,7 +33,9 @@ def setup(routes, require_own_page, key):
         try:
             async with aiohttp.ClientSession() as session:
                 async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=25)) as response:
-                    body = await response.content.read(8_000_000)
+                    body = await response.read()  # the whole answer: `content.read(n)` gives only what has arrived so far
+                    if len(body) > 8_000_000:
+                        return web.json_response({"error": "The answer is too big"}, status=502)
                     if response.status >= 400:  # the page shows what the site said
                         return web.json_response({"error": f"HTTP {response.status}", "detail": body[:300].decode("utf-8", "replace")}, status=502)
         except (aiohttp.ClientError, TimeoutError) as error:

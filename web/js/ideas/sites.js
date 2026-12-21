@@ -25,7 +25,8 @@ async function get(url, ownBrowser = false) {
     try { why = JSON.parse(text).error ?? why; } catch { /* the route is missing: restart ComfyUI */ }
     throw new Error(`${new URL(url).hostname}: ${why}`);
   }
-  try { return JSON.parse(text); } catch { return []; } // some sites answer an empty search with an empty body
+  if (!text.trim()) return []; // some sites answer an empty search with an empty body
+  return JSON.parse(text);
 }
 
 const tagList = (string, type = 0) => string.split(/\s+/).filter(Boolean).map(name => ({ name, type }));
