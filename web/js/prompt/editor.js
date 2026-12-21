@@ -13,8 +13,11 @@ const [form, editors, splitButton, negativeButton, gear] = ["form", "editors", "
 const negativeField = document.querySelector('[data-key="negative"]');
 const MAX = 4;
 
+const stored = JSON.parse(localStorage.recomfyBox ?? "{}");
+// Autocorrection became on by default: a copy saved while it was off by default is switched on once.
+if (!stored.fixDefault) Object.assign(stored, { autofix: true, fixDefault: true });
 export const prefs = { ...FIX_DEFAULTS, highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
-  ...JSON.parse(localStorage.recomfyBox ?? "{}") };
+  ...stored };
 
 let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [""];
 let negative = sessionStorage.recomfyNegative === "1";

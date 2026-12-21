@@ -1,6 +1,6 @@
 // Autocorrection of a prompt: extra spaces, extra commas. Pure functions, plus the sample in the settings.
 // Never touched: <lora:...> and other <...> inserts, the separators of {2$$, $$a|b}, and a comma between digits (1,5).
-export const FIX_DEFAULTS = { autofix: false, fixSpaces: true, fixCommas: true, fixEnd: true, fixLines: false };
+export const FIX_DEFAULTS = { autofix: true, fixSpaces: true, fixCommas: true, fixEnd: true, fixLines: false };
 
 const HOLD = "\u0001";
 
