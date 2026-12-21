@@ -1,12 +1,13 @@
 // The Ideas tab: look for pictures by a tag on several sites and take their tags.
 // The tab bar mounts it with openIdeas() / closeIdeas().
-import { tagsReady, allTags as knownTags } from "../prompt/tags.js";
+import { tagsReady, allTags, fileTags } from "../prompt/tags.js";
+import { merge } from "../prompt/tagfile.js";
 import { SITES } from "./sites.js";
 import { SEEDS } from "./seeds.js";
 import { createGrid } from "./grid.js";
 import { createViewer } from "./viewer.js";
 import { attachSuggest } from "./suggest.js";
-import { allTags, copyText } from "./copy.js";
+import { allTags as promptOf, copyText } from "./copy.js";
 import { t } from "../lang/index.js";
 
 const MIN_COUNT = 10000; // a tag used less often is too rare to make a good first picture
@@ -28,13 +29,21 @@ const period = $("[name=period]");
 const nsfw = $("[name=nsfw]");
 const columns = $("[name=columns]");
 
-const grid = createGrid($(".ideas-wall"), { onOpen: i => viewer.open(i), onCopy: item => copyText(allTags(item)) });
+const grid = createGrid($(".ideas-wall"), { onOpen: i => viewer.open(i), onCopy: item => copyText(promptOf(item)) });
 const viewer = createViewer(view, grid.items);
 const site = () => SITES.find(s => s.id === saved.site);
 
-// Random tags: well-used general tags from the user's tag files, or the built-in list when there are none.
+// The pictures are tagged the booru way, so tags come from the Danbooru files. Dictionaries and the like are no use
+// here; without such a file the built-in list is used for random tags, and every file for suggestions.
+function boorus() {
+  const own = fileTags().filter(file => /danbooru/i.test(file.name));
+  return own.length ? merge(own.map(file => file.tags)) : null;
+}
+const suggestions = () => boorus() ?? allTags();
+
+// Random tags: well-used general tags of those files, or the built-in list when there are none.
 function pool() {
-  const general = knownTags().filter(tag => !tag.type && /^[a-z0-9_]+$/.test(tag.name));
+  const general = (boorus() ?? []).filter(tag => !tag.type && /^[a-z0-9_]+$/.test(tag.name));
   const used = general.filter(tag => tag.count >= MIN_COUNT);
   const list = used.length >= 20 ? used : general.slice(0, POOL);
   return list.length ? list.map(tag => tag.name.replace(/_/g, " ")) : SEEDS.map(name => name.replace(/_/g, " "));
@@ -101,6 +110,7 @@ async function loadMore() {
   try {
     // Pictures without tags are dropped, so a page may give nothing; ask again a few times.
     for (let tries = 0; tries < 5 && more; tries++) {
+      if (tries) status.textContent = t("Шукаю далі… (переглянуто сторінок: {0})", tries);
       const result = await site().search({ query: input.value, cursor, nsfw: nsfw.checked, sort: sort.value, period: period.value });
       if (mine !== ticket) return;
       cursor = result.next;
@@ -122,7 +132,7 @@ new IntersectionObserver(entries => { if (entries[0].isIntersecting) loadMore();
 
 form.addEventListener("submit", event => { event.preventDefault(); search(); });
 $(".dice").addEventListener("click", () => { drawExamples(); run(pick(1)[0]); });
-attachSuggest(input, knownTags, run);
+attachSuggest(input, suggestions, run);
 
 for (const [select, key] of [[sort, "sort"], [period, "period"]])
   select.addEventListener("change", () => { saved[key] = select.value; store(); search(); });

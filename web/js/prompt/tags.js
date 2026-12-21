@@ -14,6 +14,8 @@ let ready;
 // Resolves once the tag files are read; the Ideas tab takes suggestions and random tags from them.
 export const tagsReady = new Promise(resolve => { ready = resolve; });
 export const allTags = () => tags;
+// The tags of each switched-on file: [{ name, tags }].
+export const fileTags = () => names.filter(n => !off.has(n) && loaded.has(n)).map(n => ({ name: n, tags: loaded.get(n) }));
 let artists = []; // what "@" looks in: the artist tags, or everything when the files have no types
 
 async function load(name) {

@@ -1,5 +1,6 @@
 // English. The key is the Ukrainian text exactly as it stands in the page or in a t() call.
 export default {
+  "Шукаю далі… (переглянуто сторінок: {0})": "Still looking… (pages checked: {0})",
   "Ідеї": "Ideas",
   "Сайти": "Sites",
   "Тег, наприклад 1girl": "A tag, for example 1girl",
