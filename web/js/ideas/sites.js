@@ -8,8 +8,7 @@ import { t } from "../lang/index.js";
 const PER_PAGE = 40;
 const KEEP_EXTENSIONS = /^(jpe?g|png|webp|gif|avif)$/i;
 
-// Danbooru's firewall turns away our Python (it wants a real browser), but it lets the browser itself in and sends
-// CORS headers, so it is asked from the page first.
+// Danbooru is asked through ComfyUI first (Python, with the client its firewall lets in); if that fails, from the page itself.
 async function direct(url) {
   const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
   if (!response.ok) throw new Error(response.status);
@@ -17,14 +16,21 @@ async function direct(url) {
 }
 
 async function get(url, ownBrowser = false) {
-  let first = "";
-  if (ownBrowser) { try { return await direct(url); } catch (error) { first = `${error.message}; `; /* then through ComfyUI */ } }
+  try {
+    return await viaComfy(url);
+  } catch (error) {
+    if (!ownBrowser) throw error;
+    try { return await direct(url); } catch (second) { throw new Error(`${error.message}; from the page ${second.message}`); }
+  }
+}
+
+async function viaComfy(url) {
   const response = await fetch(`api/ideas?url=${encodeURIComponent(url)}`, { headers: { "X-reComfyUI": "1" } });
   const text = await response.text();
   if (!response.ok) {
     let why = response.status;
     try { why = JSON.parse(text).error ?? why; } catch { /* the route is missing: restart ComfyUI */ }
-    throw new Error(`${new URL(url).hostname}: ${first && `from the page ${first}`}${why}`);
+    throw new Error(`${new URL(url).hostname}: ${why}`);
   }
   if (!text.trim()) return []; // some sites answer an empty search with an empty body
   return JSON.parse(text);

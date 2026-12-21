@@ -11,7 +11,9 @@ from aiohttp import web
 NO_CACHE = {"Cache-Control": "no-store"}
 CIVITAI = {"civitai.com", "civitai.red"}  # the only hosts that get the user's Civitai key (it opens the 18+ pictures)
 HOSTS = {"danbooru.donmai.us", "civitai.com", "civitai.red", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
-# Some of the sites turn away clients that do not look like a browser.
+# Danbooru's firewall lets a plain command-line client in and turns away anything that pretends to be a browser
+# (found by trying from the user's computer), so it is asked as one. The other sites want a browser-like client.
+PLAIN = {"danbooru.donmai.us": {"User-Agent": "curl/8.4.0", "Accept": "*/*"}}
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
@@ -27,7 +29,7 @@ def setup(routes, require_own_page, key):
         parts = urlsplit(url)
         if parts.scheme != "https" or parts.hostname not in HOSTS:
             raise web.HTTPBadRequest()
-        headers = dict(HEADERS)
+        headers = dict(PLAIN.get(parts.hostname, HEADERS))
         if parts.hostname in CIVITAI and key():
             headers["Authorization"] = f"Bearer {key()}"
         try:
