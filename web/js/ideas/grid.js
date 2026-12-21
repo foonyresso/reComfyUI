@@ -18,10 +18,30 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
   root.classList.add("ideas-grid");
   const lazy = lazyTiles(scroller);
   const shown = [];
+  const boxes = [];
+  let count = 4;
+  let heights = [];
+  let cols = [];
+
+  // Masonry by hand: each new tile goes under the shortest column, so tiles that arrive later always land at the bottom.
+  function layout(list) {
+    for (const box of list) {
+      const at = heights.indexOf(Math.min(...heights));
+      cols[at].append(box);
+      heights[at] += box.ratio;
+    }
+  }
+  function rebuild() {
+    cols = Array.from({ length: count }, () => Object.assign(document.createElement("div"), { className: "ideas-col" }));
+    heights = cols.map(() => 0);
+    root.replaceChildren(...cols);
+    layout(boxes);
+  }
 
   function tile(item, index) {
     const box = document.createElement("div");
     box.className = "ideas-tile";
+    box.ratio = item.width && item.height ? item.height / item.width : 1.3;
     if (item.width && item.height) box.style.aspectRatio = `${item.width} / ${item.height}`;
     const image = Object.assign(new Image(), { alt: "", loading: "lazy", decoding: "async", referrerPolicy: "no-referrer", src: safeUrl(item.thumb) });
     image.addEventListener("error", () => box.classList.add("broken"));
@@ -31,24 +51,28 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
     const copy = Object.assign(document.createElement("button"), { type: "button", className: "copy", title: t("Копіювати теги") });
     copy.setAttribute("aria-label", t("Копіювати теги"));
     copy.append(icon("dup"));
-    if (item.tags.length) copy.append(Object.assign(document.createElement("span"), { textContent: item.tags.length }));
-    copy.addEventListener("click", () => onCopy(item));
+    copy.addEventListener("click", () => {
+      copy.classList.add("done");
+      setTimeout(() => copy.classList.remove("done"), 1000);
+      onCopy(item);
+    });
     box.append(image, open, copy);
     return box;
   }
 
   return {
     items: shown,
-    clear() { shown.length = 0; lazy.clear(); root.replaceChildren(); },
+    clear() { shown.length = 0; boxes.length = 0; lazy.clear(); rebuild(); },
     add(items) {
       const known = new Set(shown.map(item => item.id));
       const fresh = items.filter(item => !known.has(item.id));
-      const boxes = fresh.map((item, i) => tile(item, shown.length + i));
-      boxes.forEach((box, i) => lazy.watch(box, i));
-      root.append(...boxes);
+      const made = fresh.map((item, i) => tile(item, shown.length + i));
+      made.forEach((box, i) => lazy.watch(box, i));
+      boxes.push(...made);
+      layout(made);
       shown.push(...fresh);
       return fresh.length;
     },
-    columns(count) { root.style.setProperty("--cols", count); },
+    columns(value) { const n = Number(value); if (n === count && cols.length) return; count = n; rebuild(); },
   };
 }
