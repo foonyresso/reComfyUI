@@ -159,14 +159,29 @@ const e621 = {
 // They order by score, and their "popular lately" lists (a day, a week, a month) take no tags.
 const PERIODS = { now: "1d", week: "1w", month: "1m" };
 function moebooru(id, name, host, safeTag) {
+  // These sites have their own vocabulary ("1girl" is rare on Konachan, absent on yande.re), and a tag that does not exist
+  // finds nothing. So each typed tag is looked up first: itself when it exists, else the most used tag that contains it.
+  const known = new Map();
+  const nearest = async tag => {
+    if (known.has(tag)) return known.get(tag);
+    let answer = tag;
+    try {
+      const found = async word => (await get(`https://${host(false)}/tag.json?${query({ name: word, order: "count", limit: 20 })}`)).filter(t => t.count > 0);
+      let list = await found(tag);
+      if (!list.length && /^\d/.test(tag)) list = await found(tag.replace(/^\d+/, ""));
+      answer = list.find(t => t.name === tag)?.name ?? list[0]?.name ?? tag;
+    } catch { /* the typed tag is searched as it is */ }
+    known.set(tag, answer);
+    return answer;
+  };
   return {
     id, name,
     sorts: tags => (tags ? ["new", "all"] : ["new", "now", "week", "month", "all"]),
     async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
-      const wanted = typedTags(text);
+      const wanted = await Promise.all(typedTags(text).map(booruTag).map(nearest));
       const popular = PERIODS[sort] && !wanted.length;
       if (popular && cursor > 1) return { items: [], next: null }; // the list comes whole
-      const tags = wanted.map(booruTag).join(" ") + (sort === "all" ? " order:score" : "") + (floor && !popular ? ` score:>=${floor}` : "") + (nsfw ? "" : ` ${safeTag}`);
+      const tags = wanted.join(" ") + (sort === "all" ? " order:score" : "") + (floor && !popular ? ` score:>=${floor}` : "") + (nsfw ? "" : ` ${safeTag}`);
       const url = popular ? `https://${host(nsfw)}/post/popular_recent.json?period=${PERIODS[sort]}` : `https://${host(nsfw)}/post.json?${query({ tags: tags.trim(), limit: PER_PAGE, page: cursor })}`;
       let posts = await get(url);
       if (popular && !nsfw) posts = posts.filter(p => p.rating === "s"); // the popular lists have every rating
