@@ -4,18 +4,21 @@ import { prefs, savePrefs } from "./prefs.js";
 import { restyle } from "./tools/text.js";
 import { selectAll, invertSelection, deselect } from "./tools/select.js";
 import { fill } from "./actions.js";
+import { contentAwareFill } from "./repair.js";
 import { paletteView, onColour } from "./palette.js";
 import { t } from "../lang/index.js";
 
 const box = document.getElementById("tool-options");
 
 const names = { hand: "Рука", transform: "Трансформація", marquee: "Прямокутне виділення", lasso: "Ласо",
-  brush: "Пензель", eraser: "Гумка", text: "Текст", picker: "Піпетка" };
+  brush: "Пензель", eraser: "Гумка", text: "Текст", picker: "Піпетка", wand: "Чарівна паличка", heal: "Відновлювальний пензель" };
 const hints = {
   hand: "Тягни картинку. Колесо миші — масштаб. Середня кнопка тягне з будь-яким інструментом.",
   transform: "Тягни всередині рамки, щоб посунути. Кут масштабує (Shift — без пропорцій), бік — в один бік, поза рамкою — поворот. Enter — готово, Esc — скасувати. Стрілки посувають на 1 піксель, з Shift — на 10.",
   marquee: "Shift додає до виділення, Alt віднімає. Клік без руху знімає виділення.",
   lasso: "Обведи ділянку. Shift додає, Alt віднімає.",
+  wand: "Клікни по кольору, щоб виділити схожі. Shift додає, Alt віднімає.",
+  heal: "Проведи по цятці чи дефекту: відпусти, і місце заповниться тим, що навколо. Дивиться на всі видимі шари, пише в активний.",
   picker: "Клікни або веди по картинці, щоб узяти колір. З пензлем чи текстом — Alt+клік.",
   text: "Клікни, де почати текст, або на текст, щоб змінити його. Ctrl+Enter — готово.",
 };
@@ -59,6 +62,15 @@ function button(label, action, title = "") {
   return b;
 }
 
+// What can be done with a selection; the same for every selection tool.
+function selectionButtons() {
+  const row = document.createElement("div");
+  row.className = "row";
+  row.append(button("Усе", selectAll, "Ctrl+A"), button("Інвертувати", invertSelection, "Ctrl+Shift+I"), button("Зняти", deselect, "Ctrl+D"),
+    button("Заповнити за вмістом", contentAwareFill, "Заповнити виділене тим, що навколо, на новому шарі. Shift+Backspace"));
+  return row;
+}
+
 const percent = v => `${Math.round(v * 100)}%`;
 
 export function showOptions(tool) {
@@ -66,7 +78,16 @@ export function showOptions(tool) {
   const title = document.createElement("h2");
   title.textContent = t(names[tool] ?? "Інструмент");
   const parts = [title];
-  if (tool === "brush" || tool === "eraser") {
+  if (tool === "heal") {
+    parts.push(slider("Розмір", "size", 1, 500, 1, v => `${v} px`));
+  } else if (tool === "wand") {
+    const contiguous = document.createElement("label");
+    contiguous.className = "toggle";
+    const check = Object.assign(document.createElement("input"), { type: "checkbox", role: "switch", checked: prefs.contiguous });
+    check.addEventListener("change", () => { prefs.contiguous = check.checked; savePrefs(); });
+    contiguous.append(t("Суміжні"), check);
+    parts.push(slider("Допуск", "tolerance", 0, 255, 1), contiguous, selectionButtons());
+  } else if (tool === "brush" || tool === "eraser") {
     parts.push(slider("Розмір", "size", 1, 500, 1, v => `${v} px`), slider("Жорсткість", "hardness", 0, 1, 0.01, percent),
       slider("Непрозорість", "opacity", 0.01, 1, 0.01, percent));
     if (tool === "brush") {
@@ -100,10 +121,7 @@ export function showOptions(tool) {
     row.append(colour());
     parts.push(row, paletteView());
   } else if (tool === "marquee" || tool === "lasso") {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.append(button("Усе", selectAll, "Ctrl+A"), button("Інвертувати", invertSelection, "Ctrl+Shift+I"), button("Зняти", deselect, "Ctrl+D"));
-    parts.push(row);
+    parts.push(selectionButtons());
   }
   if (hints[tool]) {
     const hint = document.createElement("p");

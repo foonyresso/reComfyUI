@@ -13,7 +13,8 @@
 #editor[data-tool="brush"] .view, #editor[data-tool="eraser"] .view { cursor: none; }
 #editor:is([data-tool="marquee"], [data-tool="lasso"]) .view { cursor: crosshair; }
 #editor[data-tool="text"] .view { cursor: text; }
-#editor[data-tool="picker"] .view { cursor: crosshair; }
+#editor:is([data-tool="picker"], [data-tool="wand"]) .view { cursor: crosshair; }
+#editor[data-tool="heal"] .view { cursor: none; }
 #editor[data-tool="hand"] .view { cursor: grab; }
 #editor .type {
   position: absolute;

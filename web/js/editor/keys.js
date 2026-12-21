@@ -3,6 +3,7 @@
 import { doc, stepBack, stepForward } from "./doc.js";
 import * as act from "./actions.js";
 import { copy, cut } from "./clipboard.js";
+import { contentAwareFill } from "./repair.js";
 import { selectAll, deselect, invertSelection } from "./tools/select.js";
 import { nudge, commitTransform, cancelTransform, transforming } from "./tools/transform.js";
 import { isTyping } from "./tools/text.js";
@@ -16,7 +17,7 @@ const typing = "input, textarea, select, [contenteditable]";
 export const editorActive = () => document.body.dataset.mode === "i2i" && !generation.inert
   && !document.querySelector("dialog[open]") && !isTyping();
 
-const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyI: "picker" };
+const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyI: "picker", KeyW: "wand", KeyJ: "heal" };
 
 function withMod(code, shift) {
   switch (code) {
@@ -48,6 +49,7 @@ function plain(event) {
   }
   if (code === "Delete" || code === "Backspace") {
     if (event.altKey) return act.fill(prefs.color);
+    if (event.shiftKey) return contentAwareFill();
     return act.clearSelected() || act.remove();
   }
   const arrows = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };

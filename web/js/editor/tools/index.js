@@ -4,5 +4,7 @@ import { marquee, lasso } from "./select.js";
 import { transform } from "./transform.js";
 import { text } from "./text.js";
 import { picker } from "./picker.js";
+import { wand } from "./wand.js";
+import { heal } from "./heal.js";
 
-export const tools = { transform, marquee, lasso, brush, eraser, text, picker };
+export const tools = { transform, marquee, lasso, brush, eraser, text, picker, wand, heal };
