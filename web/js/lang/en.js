@@ -646,6 +646,7 @@ export default {
   "Панелі редактора": "Editor panels",
   "Властивості шару": "Layer properties",
   "Корекція": "Adjustments",
+  "Новий коригуючий шар": "New adjustment layer",
   "Новий коригуючий шар над вибраним. З виділенням він діє лише там.": "A new adjustment layer above the chosen one. With a selection it works only there.",
   "Немає шару.": "No layer.",
   "Текстовий шар. Клікни по ньому інструментом «Текст», щоб змінити.": "Text layer. Click it with the Text tool to change it.",

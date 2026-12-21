@@ -1,27 +1,10 @@
-// Two panels of the editor's rail: the properties of the chosen layer (the sliders of an adjustment layer,
-// its mask) and the list of adjustment layers to add.
+// The rail's panel with the properties of the chosen layer: the sliders of an adjustment layer, its mask.
 import { doc, events, activeLayer, record, changed } from "./doc.js";
 import { kinds } from "./adjust.js";
-import { addAdjustment, toggleMask } from "./actions.js";
-import { showPop } from "./rail.js";
+import { toggleMask } from "./actions.js";
 import { t } from "../lang/index.js";
 
 const panel = document.getElementById("layer-props");
-const list = document.querySelector("#adjustments .kinds");
-const icons = { light: "i-adj-light", hue: "i-adj-hue", mono: "i-adj-mono", invert: "i-adj-invert" };
-
-for (const [type, kind] of Object.entries(kinds)) {
-  const button = document.createElement("button");
-  button.type = "button";
-  button.innerHTML = `<svg class="icon" aria-hidden="true"><use href="#${icons[type]}"/></svg>`;
-  button.append(t(kind.name));
-  button.addEventListener("click", () => {
-    if (!doc.width) return;
-    addAdjustment(type);
-    showPop("layer-props", true);
-  });
-  list.append(button);
-}
 
 function element(tag, props = {}, ...children) {
   const made = Object.assign(document.createElement(tag), props);

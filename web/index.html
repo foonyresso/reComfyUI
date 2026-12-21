@@ -31,6 +31,7 @@
   <link rel="stylesheet" href="css/editor/options.css">
   <link rel="stylesheet" href="css/editor/rail.css">
   <link rel="stylesheet" href="css/editor/props.css">
+  <link rel="stylesheet" href="css/editor/adjustments.css">
   <link rel="stylesheet" href="css/editor/layers.css">
   <link rel="stylesheet" href="css/splash.css">
   <link rel="stylesheet" href="css/sysstats.css">
@@ -245,6 +246,11 @@
         <button type="button" data-act="add" title="Новий шар (Ctrl+Shift+N)" aria-label="Новий шар"><svg class="icon" aria-hidden="true"><use href="#i-layer-add"/></svg></button>
         <button type="button" data-act="duplicate" data-needs-layer title="Дублювати шар або виділене (Ctrl+J)" aria-label="Дублювати шар"><svg class="icon" aria-hidden="true"><use href="#i-dup"/></svg></button>
         <button type="button" data-act="mask" data-needs-layer title="Додати маску шару" aria-label="Маска шару"><svg class="icon" aria-hidden="true"><use href="#i-mask"/></svg></button>
+        <!-- New adjustment layers: a menu that opens upwards (editor/adjustments.js). -->
+        <div id="adjust-add">
+          <button type="button" class="open" title="Новий коригуючий шар" aria-label="Новий коригуючий шар" aria-haspopup="menu" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-adjust"/></svg></button>
+          <div class="menu glass" role="menu" hidden><h2>Корекція</h2><p>Новий коригуючий шар над вибраним. З виділенням він діє лише там.</p><div class="kinds"></div></div>
+        </div>
         <button type="button" data-act="merge" title="Об'єднати з нижнім (Ctrl+E)" aria-label="Об'єднати з нижнім"><svg class="icon" aria-hidden="true"><use href="#i-merge"/></svg></button>
         <button type="button" data-act="remove" data-needs-layer title="Видалити шар" aria-label="Видалити шар"><svg class="icon" aria-hidden="true"><use href="#i-trash"/></svg></button>
       </div>
@@ -253,11 +259,9 @@
     <nav id="editor-rail" class="glass" aria-label="Панелі редактора">
       <button type="button" data-pop="tool-options" aria-label="Налаштування інструмента" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-tool-options"/></svg></button>
       <button type="button" data-pop="layer-props" aria-label="Властивості шару" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-props"/></svg></button>
-      <button type="button" data-pop="adjustments" aria-label="Корекція" aria-expanded="false"><svg class="icon" aria-hidden="true"><use href="#i-adjust"/></svg></button>
     </nav>
     <section id="tool-options" class="glass editor-pop" aria-label="Налаштування інструмента"></section>
     <section id="layer-props" class="glass editor-pop" aria-label="Властивості шару"></section>
-    <section id="adjustments" class="glass editor-pop" aria-label="Корекція"><h2>Корекція</h2><p>Новий коригуючий шар над вибраним. З виділенням він діє лише там.</p><div class="kinds"></div></section>
   </div>
 
   <nav id="toolbar" class="glass" aria-label="Редагування">

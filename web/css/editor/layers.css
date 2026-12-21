@@ -41,7 +41,7 @@
 #layers.empty .none { display: block; }
 #layers.empty :is(.list, .look) { display: none; }
 #layers .buttons { display: flex; justify-content: space-between; align-items: center; gap: 2px; }
-#layers .buttons button { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
-#layers .buttons button:hover:not(:disabled) { background: var(--hover); }
-#layers .buttons button:disabled { opacity: .35; cursor: default; }
+#layers .buttons > button { flex: none; display: grid; place-items: center; width: 34px; height: 34px; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+#layers .buttons > button:hover:not(:disabled) { background: var(--hover); }
+#layers .buttons > button:disabled { opacity: .35; cursor: default; }
 #layers .buttons svg { width: 19px; height: 19px; }

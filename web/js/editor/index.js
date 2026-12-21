@@ -17,6 +17,7 @@ import { t } from "../lang/index.js";
 import "./layers.js";
 import "./rail.js";
 import "./props.js";
+import "./adjustments.js";
 
 const root = document.getElementById("editor");
 const side = document.getElementById("editor-side");
