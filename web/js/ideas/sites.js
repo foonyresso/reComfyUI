@@ -40,6 +40,10 @@ async function viaComfy(url) {
 }
 
 const tagList = (string, type = 0) => string.split(/\s+/).filter(Boolean).map(name => ({ name, type }));
+// Several tags are typed with commas ("red eyes, white hair"). Where a site cannot search for all of them at once,
+// the first is searched there and the page keeps only the pictures that also have the others.
+const typedTags = text => text.split(",").map(name => name.trim().toLowerCase().replace(/_/g, " ")).filter(Boolean);
+const hasAll = (names, wanted) => wanted.every(tag => names.includes(tag));
 // Booru sites use underscores in tags, so a typed "long hair" is searched as long_hair.
 const booruTag = query => query.trim().replace(/\s+/g, "_");
 // Danbooru's picture server refuses browsers, so its pictures come through ComfyUI (ideas/__init__.py).
@@ -51,7 +55,8 @@ const danbooru = {
   name: "Danbooru",
   async search({ query: text, cursor = 1, nsfw }) {
     // A free account may use two tags: the typed one and the rating.
-    const tags = booruTag(text) + (nsfw ? "" : " rating:g");
+    const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one
+    const tags = booruTag(first ?? "") + (nsfw ? "" : " rating:g");
     const posts = await get(`https://danbooru.donmai.us/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`, true);
     const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
       const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
@@ -61,7 +66,7 @@ const danbooru = {
         thumb: viaPictures(sample ?? p.preview_file_url ?? p.large_file_url), full: viaPictures(p.large_file_url || p.file_url), original: viaPictures(p.file_url),
         width: p.image_width, height: p.image_height, score: p.score ?? 0, md5: p.md5, tags: named, artists: tagList(p.tag_string_artist, 1),
       };
-    }).filter(item => item.tags.length);
+    }).filter(item => item.tags.length && hasAll(item.tags.map(tag => tag.name.replace(/_/g, " ")), rest));
     return { items, next: posts.length ? cursor + 1 : null };
   },
 };
@@ -71,7 +76,7 @@ const safebooru = {
   name: "Safebooru",
   scored: false, // its votes are empty (null or 1), so "least reactions" would mean nothing there
   async search({ query: text, cursor = 0 }) {
-    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: booruTag(text), limit: PER_PAGE, pid: cursor })}`);
+    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: typedTags(text).map(booruTag).join(" "), limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
       const base = p.image.replace(/\.\w+$/, "");
       const full = `https://safebooru.org/images/${p.directory}/${p.image}`;
@@ -90,7 +95,7 @@ function moebooru(id, name, host, safeTag) {
   return {
     id, name,
     async search({ query: text, cursor = 1, nsfw }) {
-      const tags = booruTag(text) + (nsfw ? "" : ` ${safeTag}`);
+      const tags = typedTags(text).map(booruTag).join(" ") + (nsfw ? "" : ` ${safeTag}`);
       const posts = await get(`https://${host(nsfw)}/post.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
       const items = posts.filter(p => p.file_url && p.tags?.trim() && KEEP_EXTENSIONS.test(p.file_ext ?? p.file_url.split(".").pop())).map(p => ({
         id: `${id}-${p.id}`, page: `https://${host(nsfw)}/post/show/${p.id}`,
@@ -156,19 +161,38 @@ function civitaiItem(p) {
   return item;
 }
 
+// The prompts are loaded a few at a time, and an item that has all the words stays.
+async function keepWith(items, words) {
+  const kept = [];
+  let next = 0;
+  const worker = async () => {
+    while (next < items.length) {
+      const item = items[next++];
+      try { await item.ensure(); } catch { continue; }
+      const text = item.prompt.toLowerCase().replace(/_/g, " ");
+      if (words.every(word => text.includes(word))) kept.push(item);
+    }
+  };
+  await Promise.all(Array.from({ length: 8 }, worker));
+  return items.filter(item => kept.includes(item)); // the order of the feed
+}
+
 const civitai = {
   id: "civitai",
   name: "Civitai",
   sorts: [["Most Reactions", t("За реакціями")], ["Most Comments", t("За коментарями")], ["Newest", t("Найновіші")]],
   periods: [["AllTime", t("За весь час")], ["Year", t("За рік")], ["Month", t("За місяць")], ["Week", t("За тиждень")], ["Day", t("За день")]],
   async search({ query: text, cursor, nsfw, sort = "Most Reactions", period = "AllTime" }) {
-    const id = await civitaiTag(text);
+    const [first, ...rest] = typedTags(text);
+    const id = await civitaiTag(first ?? "");
     if (id == null) return { items: [], next: null, message: t("На Civitai немає такого тегу. Спробуй інший або інший сайт.") };
     const input = { tags: [id], limit: 50, sort, period, browsingLevel: nsfw ? 31 : 1, useIndex: false, withMeta: true };
     if (cursor) input.cursor = cursor;
     const data = await trpc("image.getInfinite", input);
     // Only pictures that have a prompt to take, and no videos.
-    const items = data.items.filter(p => p.type === "image" && p.hasPositivePrompt && p.url).map(civitaiItem);
+    let items = data.items.filter(p => p.type === "image" && p.hasPositivePrompt && p.url).map(civitaiItem);
+    // The feed filters by one tag (more of them would mean "any of"), so the others are looked for in the prompt.
+    if (rest.length) items = await keepWith(items, rest);
     return { items, next: data.nextCursor ?? null };
   },
 };

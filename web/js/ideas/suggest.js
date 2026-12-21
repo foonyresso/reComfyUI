@@ -21,14 +21,17 @@ export function attachSuggest(input, getTags, onPick) {
     }));
     menu.hidden = !found.length;
   }
+  // Several tags are typed with commas; the suggestions are for the one being typed (after the last comma).
+  const cut = () => input.value.lastIndexOf(",");
   function pick(index) {
     const { tag } = found[index];
+    const before = input.value.slice(0, cut() + 1);
     close();
-    onPick(tag.name.replace(/_/g, " "));
+    onPick(`${before}${before ? " " : ""}${tag.name.replace(/_/g, " ")}`);
   }
 
   input.addEventListener("input", () => {
-    const text = input.value.trim();
+    const text = input.value.slice(cut() + 1).trim();
     found = text.length >= 2 ? search(getTags(), text) : [];
     chosen = -1;
     draw();
