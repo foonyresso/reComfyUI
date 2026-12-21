@@ -89,8 +89,10 @@ function drawSites() {
     return tab;
   }));
 }
+const scored = () => enabled().every(s => s.scored !== false);
 function drawOptions() {
   const sites = enabled();
+  minScore.closest("label").hidden = !scored();
   for (const [select, key, name] of [[sort, "sorts", "sort"], [period, "periods", "period"]]) {
     const list = sites.every(s => s[key]) ? sites[0][key] : null;
     select.hidden = !list;
@@ -134,7 +136,7 @@ async function loadMore() {
   const mine = ticket;
   status.textContent = t("Завантаження…");
   const sites = enabled();
-  const floor = Number(saved.minScore) || 0;
+  const floor = scored() ? Number(saved.minScore) || 0 : 0;
   try {
     // Pictures without tags are dropped, and Civitai has no search by word, so its pages are read and filtered here.
     // What is found is shown at once; the search goes on until there is a screenful.

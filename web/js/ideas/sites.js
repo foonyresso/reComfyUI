@@ -3,7 +3,7 @@
 //   item: { id, thumb, full, original, width, height, tags: [{ name, type }], page, raw, score, md5 }
 // `md5` is the file's hash where the site gives it: the same picture on two sites (Danbooru and Safebooru share many) is shown once.
 // `score` is the site's count of reactions (votes, likes), what the "least reactions" filter reads.
-// A site lists `sorts` and `periods` only if it can honour them; the page shows a filter only when every site that is on can.
+// A site with `scored: false` has no usable reaction count. A site lists `sorts` and `periods` only if it can honour them; the page shows a filter only when every site that is on can.
 // `next` is the cursor for the following page, or null when there is nothing more.
 // Pictures without tags are dropped, as asked: the tab is for taking tags.
 import { t } from "../lang/index.js";
@@ -69,6 +69,7 @@ const danbooru = {
 const safebooru = {
   id: "safebooru",
   name: "Safebooru",
+  scored: false, // its votes are empty (null or 1), so "least reactions" would mean nothing there
   async search({ query: text, cursor = 0 }) {
     const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: booruTag(text), limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
