@@ -23,7 +23,7 @@ saved.sites = (saved.sites ?? [saved.site]).filter(id => SITES.some(s => s.id ==
 if (!saved.sites.length) saved.sites = [SITES[0].id];
 saved.columns ??= 4;
 saved.minScore ??= 0;
-saved.sort ??= "now"; // with no tag typed, what is popular now
+if (!SORTS.some(([key]) => key === saved.sort)) saved.sort = "now"; // (older versions kept Civitai's own words here) with no tag typed, what is popular now
 
 const $ = selector => view.querySelector(selector);
 const form = $(".ideas-search");
