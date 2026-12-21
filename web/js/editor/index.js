@@ -10,7 +10,7 @@ import { start, stop, useTool } from "./view.js";
 import { renderText, finishText } from "./tools/text.js";
 import { showOptions } from "./options.js";
 import { pastePicture, pasteOwn } from "./clipboard.js";
-import { region } from "../inpaint/region.js";
+import { region, grow } from "../inpaint/region.js";
 import { inpaintMask, syncInpaint, inpaintMode } from "./maskLayer.js";
 import { editorActive } from "./keys.js";
 import { save, restore } from "./store.js";
@@ -42,7 +42,7 @@ export async function editorSource(inpaint = null) {
     const feather = Math.max(0, Math.min(256, Number(inpaint?.feather ?? 32)));
     const painted = inpaintMask(feather);
     if (!painted) throw new Error(t("Зафарбуй кісточкою те, що треба перемалювати"));
-    const { crop, width, height } = region(painted.box, doc, inpaint ?? {});
+    const { crop, width, height } = region(grow(painted.box, feather, doc), doc, inpaint ?? {});
     dispatchEvent(new CustomEvent("recomfy:inpaint-region", { detail: { crop, width: doc.width, height: doc.height } }));
     const piece = canvas => {
       const cut = Object.assign(document.createElement("canvas"), { width: crop.w, height: crop.h });
@@ -110,6 +110,7 @@ async function takeScreen() {
   if (run?.crop && run.width === doc.width && run.height === doc.height
     && canvas.width === run.gen.width && canvas.height === run.gen.height) {
     pendingMask = null;
+    lastResult = src;
     const piece = makeCanvas(run.crop.w, run.crop.h);
     const ctx = piece.getContext("2d");
     ctx.imageSmoothingQuality = "high";
@@ -135,11 +136,14 @@ async function takeScreen() {
 // #image shows the whole picture (the layers put together), never only the region an inpaint run redrew:
 // the editor and the toolbar size themselves by it.
 let wholeUrl = null;
+let lastResult = null; // the file of the last generation, which carries its metadata
 async function showWhole() {
   const blob = await toBlob(flatten());
   const url = URL.createObjectURL(blob);
   doc.seen = [...doc.seen.slice(-40), url];
   image.dataset.size = "";
+  // The whole picture has no metadata of its own: the info card reads the last result's file.
+  image.dataset.meta = lastResult ?? "";
   image.src = url;
   if (wholeUrl) URL.revokeObjectURL(wholeUrl);
   wholeUrl = url;
@@ -208,6 +212,9 @@ restore().catch(() => null).then(state => {
   // A reload may bring back a region only (the last result of an inpaint run) over the whole picture's layers.
   const src = image.currentSrc || image.src;
   if (inI2i() && doc.layers.length && !image.hidden && image.naturalWidth && !image.dataset.size && doc.seen.includes(src)
-    && (image.naturalWidth !== doc.width || image.naturalHeight !== doc.height)) showWhole();
+    && (image.naturalWidth !== doc.width || image.naturalHeight !== doc.height)) {
+    lastResult = src;
+    showWhole();
+  }
   if (inI2i()) takeScreen();
 });

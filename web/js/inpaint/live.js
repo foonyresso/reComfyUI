@@ -36,3 +36,4 @@ export function stopInpaint() {
 }
 
 addEventListener("recomfy:mode", stopInpaint);
+

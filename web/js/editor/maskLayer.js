@@ -53,8 +53,6 @@ export function inpaintMask(feather = 0) {
     s.drawImage(alpha, 0, 0);
     a.clearRect(0, 0, alpha.width, alpha.height);
     a.drawImage(soft, 0, 0);
-    [x1, y1] = [Math.max(0, x1 - feather), Math.max(0, y1 - feather)];
-    [x2, y2] = [Math.min(alpha.width - 1, x2 + feather), Math.min(alpha.height - 1, y2 + feather)];
   }
   const white = makeCanvas();
   const w = white.getContext("2d");
@@ -70,6 +68,20 @@ export function inpaintMask(feather = 0) {
   return { white, canvas: alpha, box: { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 } };
 }
 
+// Tells the inpaint block what is painted (its box, null for nothing) after every change, so that it can show the
+// size of the run while the user paints.
+let timer = 0;
+function announce() {
+  clearTimeout(timer);
+  timer = setTimeout(() => {
+    if (!inpaintMode() || !doc.width) return;
+    const painted = inpaintMask();
+    dispatchEvent(new CustomEvent("recomfy:inpaint-area", { detail: { box: painted?.box ?? null, width: doc.width, height: doc.height } }));
+  }, 120);
+}
 events.addEventListener("change", event => {
-  if (event.detail !== "stroke" && inpaintMode() && !inpaintLayer()) syncInpaint();
+  if (event.detail === "stroke") return;
+  if (inpaintMode() && !inpaintLayer()) syncInpaint();
+  announce();
 });
+addEventListener("recomfy:mode", announce);

@@ -9,6 +9,6 @@
 #inpaint .seg button:focus-visible { outline: 1px solid var(--accent); }
 #inpaint .inpaint-dims { grid-column: 1 / -1; order: 2; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 #inpaint .inpaint-feather { grid-column: 1 / -1; order: 3; }
-#inpaint .inpaint-note { grid-column: 1 / -1; order: 2; margin: 0; color: var(--muted); font-size: 12px; }
-#inpaint .inpaint-denoise { grid-column: 1 / -1; order: 4; position: relative; }
+#inpaint .inpaint-info { grid-column: 1 / -1; order: 4; margin: 0; color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
+#inpaint .inpaint-denoise { grid-column: 1 / -1; order: 5; position: relative; }
 #inpaint .inpaint-denoise output { position: absolute; top: 0; right: 0; color: var(--text); font-size: 12px; font-variant-numeric: tabular-nums; }
