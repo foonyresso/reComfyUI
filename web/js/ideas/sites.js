@@ -50,6 +50,10 @@ export const SORTS = [
   ["new", t("Нові")], ["now", t("Популярні зараз")], ["week", t("Популярні за тиждень")],
   ["month", t("Популярні за місяць")], ["all", t("Популярні за весь час")],
 ];
+// The same thing is called differently on different sites: "girl" is "1girl" on the Danbooru family and "female" on e621.
+// Only the words listed here are changed; any other tag is searched as typed.
+const SYNONYMS = { girl: { all: "1girl", e621: "female" }, boy: { all: "1boy", e621: "male" } };
+const forSite = (site, text) => typedTags(text).map(tag => SYNONYMS[tag]?.[site] ?? SYNONYMS[tag]?.all ?? tag);
 const hasAll = (names, wanted) => wanted.every(tag => names.includes(tag));
 // Booru sites use underscores in tags, so a typed "long hair" is searched as long_hair.
 const booruTag = query => query.trim().replace(/\s+/g, "_");
@@ -64,7 +68,7 @@ function danbooruLike(id, name, host) {
     name,
     sorts: ["new", "now", "week", "month", "all"],
     async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
-      const [first, ...rest] = typedTags(text); // a free account may search for two tags, the rating takes one (the order does not count)
+      const [first, ...rest] = forSite(id, text); // a free account may search for two tags, the rating takes one (the order does not count)
       // With a floor of reactions the site itself drops the weak ones (a new picture has few, so reading pages here would crawl);
       // a free account takes two tags, so then the rating is checked below instead of being asked for.
       const score = floor ? `score:>=${floor}` : "";
@@ -95,7 +99,7 @@ const safebooru = {
   sorts: ["new"], // it has no votes to order by
   scored: false, // its votes are empty (null or 1), so "least reactions" would mean nothing there
   async search({ query: text, cursor = 0 }) {
-    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: typedTags(text).map(booruTag).join(" "), limit: PER_PAGE, pid: cursor })}`);
+    const posts = await get(`https://safebooru.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags: forSite("safebooru", text).map(booruTag).join(" "), limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
       const base = p.image.replace(/\.\w+$/, "");
       const full = `https://safebooru.org/images/${p.directory}/${p.image}`;
@@ -116,7 +120,7 @@ const tbib = {
   sorts: ["new"],
   scored: false,
   async search({ query: text, cursor = 0, nsfw }) {
-    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:safe"].filter(Boolean).join(" ");
+    const tags = [...forSite("tbib", text).map(booruTag), nsfw ? "" : "rating:safe"].filter(Boolean).join(" ");
     const posts = await get(`https://tbib.org/index.php?${query({ page: "dapi", s: "post", q: "index", json: 1, tags, limit: PER_PAGE, pid: cursor })}`);
     const items = posts.filter(p => p.image && p.tags?.trim()).map(p => {
       const base = p.image.replace(/\.\w+$/, "");
@@ -138,7 +142,7 @@ const e621 = {
   sorts: ["new", "now", "week", "month", "all"],
   async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
     const order = { new: "", now: "order:score date:day", week: "order:score date:week", month: "order:score date:month", all: "order:score" }[sort] ?? "";
-    const tags = [...typedTags(text).map(booruTag), nsfw ? "" : "rating:s", floor ? `score:>=${floor}` : "", order].filter(Boolean).join(" ");
+    const tags = [...forSite("e621", text).map(booruTag), nsfw ? "" : "rating:s", floor ? `score:>=${floor}` : "", order].filter(Boolean).join(" ");
     const answer = await get(`https://e621.net/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
     const posts = Array.isArray(answer) ? answer : answer.posts ?? [];
     const items = posts.filter(p => KEEP_EXTENSIONS.test(p.files?.meta?.ext ?? "") && p.files?.original?.url && p.tags?.length).map(p => {
@@ -178,7 +182,7 @@ function moebooru(id, name, host, safeTag) {
     id, name,
     sorts: tags => (tags ? ["new", "all"] : ["new", "now", "week", "month", "all"]),
     async search({ query: text, cursor = 1, nsfw, sort = "new", floor = 0 }) {
-      const wanted = await Promise.all(typedTags(text).map(booruTag).map(nearest));
+      const wanted = await Promise.all(forSite(id, text).map(booruTag).map(nearest));
       const popular = PERIODS[sort] && !wanted.length;
       if (popular && cursor > 1) return { items: [], next: null }; // the list comes whole
       const tags = wanted.join(" ") + (sort === "all" ? " order:score" : "") + (floor && !popular ? ` score:>=${floor}` : "") + (nsfw ? "" : ` ${safeTag}`);
