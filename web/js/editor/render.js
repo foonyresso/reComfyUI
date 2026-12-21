@@ -65,7 +65,7 @@ export function compose(ctx, layers = doc.layers) {
         c.drawImage(mask, 0, 0);
       }
       ctx.globalAlpha = layer.opacity;
-      ctx.globalCompositeOperation = "source-over";
+      ctx.globalCompositeOperation = layer.adjust.type === "gradient" ? layer.blend : "source-over";
       ctx.drawImage(changed, 0, 0);
     } else {
       const pixels = pixelsOf(layer);

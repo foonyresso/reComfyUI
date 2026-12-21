@@ -8,7 +8,23 @@ export const kinds = {
     sliders: [["hue", "Відтінок", -180, 180], ["saturation", "Насиченість", -100, 100], ["lightness", "Світлість", -100, 100]] },
   mono: { name: "Чорно-біле", values: {}, sliders: [] },
   invert: { name: "Інверсія", values: {}, sliders: [] },
+  // Not a change of what is below but a fill over it, as in Photoshop's list: its blend mode and mask apply.
+  gradient: { name: "Градієнт", values: { from: "#000000", to: "#ffffff", clear: false, angle: 90 },
+    colours: [["from", "Початок"], ["to", "Кінець"]], toggles: [["clear", "Кінець прозорий"]],
+    sliders: [["angle", "Кут", -180, 180]] },
 };
+
+// A linear gradient across the whole picture at the given angle (0 = left to right, 90 = top to bottom).
+function drawGradient({ from, to, clear, angle }, target) {
+  const { width: w, height: h } = target.canvas;
+  const a = angle * Math.PI / 180, dx = Math.cos(a), dy = Math.sin(a);
+  const half = (Math.abs(dx) * w + Math.abs(dy) * h) / 2;
+  const fill = target.createLinearGradient(w / 2 - dx * half, h / 2 - dy * half, w / 2 + dx * half, h / 2 + dy * half);
+  fill.addColorStop(0, from);
+  fill.addColorStop(1, clear ? `${from}00` : to);
+  target.fillStyle = fill;
+  target.fillRect(0, 0, w, h);
+}
 
 // The adjustment as a list of CSS filter functions.
 function steps({ type, ...v }) {
@@ -50,6 +66,7 @@ function matrix(name, a) {
 
 // Draws `source` changed by the adjustment into the 2D context `target` (same size).
 export function apply(adjust, source, target) {
+  if (adjust.type === "gradient") return drawGradient(adjust, target);
   if (hasFilter()) {
     target.filter = filterText(adjust);
     target.drawImage(source, 0, 0);

@@ -1,4 +1,4 @@
-/* The layer's properties and the adjustment layers to add (js/editor/props.js). */
+/* The layer's properties (js/editor/props.js). */
 #layer-props { display: flex; flex-direction: column; gap: 10px; padding: 14px; }
 #layer-props h2 { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 #layer-props h3 { margin: 0; font-size: 12px; font-weight: 600; color: var(--muted); }
@@ -19,3 +19,5 @@
   cursor: pointer;
 }
 #layer-props button:hover { background: var(--hover); }
+#layer-props label.colour { display: flex; justify-content: space-between; align-items: center; color: var(--text); font-size: 13px; }
+#layer-props input[type="color"] { width: 32px; height: 22px; padding: 0; border: 1px solid var(--line); border-radius: 6px; background: none; cursor: pointer; }

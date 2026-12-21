@@ -10,7 +10,7 @@ const block = document.getElementById("adjust-add");
 const open = block.querySelector(".open");
 const menu = block.querySelector(".menu");
 const list = menu.querySelector(".kinds");
-const icons = { light: "i-adj-light", hue: "i-adj-hue", mono: "i-adj-mono", invert: "i-adj-invert" };
+const icons = { light: "i-adj-light", hue: "i-adj-hue", mono: "i-adj-mono", invert: "i-adj-invert", gradient: "i-adj-gradient" };
 
 function toggle(show = menu.hidden) {
   menu.hidden = !show;

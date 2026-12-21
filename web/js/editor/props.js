@@ -23,6 +23,9 @@ function show() {
       slider.value = layer.adjust[slider.dataset.key];
       slider.previousElementSibling.textContent = slider.value;
     }
+    for (const field of panel.querySelectorAll("input[data-field]")) {
+      field[field.type === "checkbox" ? "checked" : "value"] = layer.adjust[field.dataset.field];
+    }
     return;
   }
   shownFor = key;
@@ -31,6 +34,29 @@ function show() {
   else if (layer.kind === "adjust") {
     const kind = kinds[layer.adjust.type];
     if (layer.name !== t(kind.name)) parts.push(element("h3", { textContent: t(kind.name) }));
+    // Colours and switches (the gradient): one undo step per change.
+    for (const [name, label] of kind.colours ?? []) {
+      const input = element("input", { type: "color", value: layer.adjust[name] });
+      input.dataset.field = name;
+      let recorded = false;
+      input.addEventListener("input", () => {
+        if (!recorded) { record(); recorded = true; }
+        layer.adjust[name] = input.value;
+        changed();
+      });
+      input.addEventListener("change", () => { recorded = false; });
+      parts.push(element("label", { className: "colour" }, t(label), input));
+    }
+    for (const [name, label] of kind.toggles ?? []) {
+      const input = element("input", { type: "checkbox", role: "switch", checked: layer.adjust[name] });
+      input.dataset.field = name;
+      input.addEventListener("change", () => {
+        record();
+        layer.adjust[name] = input.checked;
+        changed();
+      });
+      parts.push(element("label", { className: "toggle" }, t(label), input));
+    }
     if (!kind.sliders.length) parts.push(element("p", { textContent: t("Без налаштувань. Маска шару вирішує, де він діє.") }));
     for (const [name, label, min, max] of kind.sliders) {
       const value = element("output", { textContent: layer.adjust[name] });

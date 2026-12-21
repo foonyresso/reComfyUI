@@ -190,7 +190,7 @@ function showActive() {
   const layer = activeLayer();
   blend.disabled = opacity.disabled = !layer;
   blend.value = layer?.blend ?? "source-over";
-  blend.disabled ||= layer.kind === "adjust";
+  blend.disabled ||= layer.kind === "adjust" && layer.adjust.type !== "gradient"; // a gradient is a fill
   opacity.value = Math.round((layer?.opacity ?? 1) * 100);
   opacityValue.textContent = `${opacity.value}%`;
   for (const button of panel.querySelectorAll("[data-needs-layer]")) button.disabled = !layer;
