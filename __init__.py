@@ -190,7 +190,7 @@ async def tags_file(request):
 
 civitai.setup(routes, require_own_page)
 downloads.setup(routes, require_own_page)
-ideas.setup(routes, require_own_page)
+ideas.setup(routes, require_own_page, civitai.key)
 metadata.setup(routes, require_own_page)
 reveal.setup(routes, require_own_page)
 sysstats.setup(routes, require_own_page)

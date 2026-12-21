@@ -8,8 +8,6 @@ from urllib.parse import urlsplit
 import aiohttp
 from aiohttp import web
 
-from ..civitai import key
-
 NO_CACHE = {"Cache-Control": "no-store"}
 CIVITAI = {"civitai.com", "civitai.red"}  # the only hosts that get the user's Civitai key (it opens the 18+ pictures)
 HOSTS = {"danbooru.donmai.us", "civitai.com", "civitai.red", "safebooru.org", "konachan.net", "konachan.com", "yande.re"}
@@ -20,7 +18,8 @@ HEADERS = {
 }
 
 
-def setup(routes, require_own_page):
+def setup(routes, require_own_page, key):
+    """`key` gives the user's Civitai key (the Models tab keeps it), or an empty string."""
     @routes.get("/recomfy/api/ideas")
     async def ideas(request):
         require_own_page(request)
