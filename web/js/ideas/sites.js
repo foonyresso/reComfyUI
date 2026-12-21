@@ -234,8 +234,10 @@ function civitaiItem(p) {
   return item;
 }
 
-// The prompts are loaded a few at a time, and an item that has all the words stays.
-async function keepWith(items, words) {
+// A prompt shorter than this tells nothing worth copying.
+const MIN_PROMPT = 65;
+// The prompts are loaded a few at a time, and an item that is long enough and has all the words stays.
+async function keepWith(items, words = []) {
   const kept = [];
   let next = 0;
   const worker = async () => {
@@ -243,7 +245,7 @@ async function keepWith(items, words) {
       const item = items[next++];
       try { await item.ensure(); } catch { continue; }
       const text = item.prompt.toLowerCase().replace(/_/g, " ");
-      if (words.every(word => text.includes(word))) kept.push(item);
+      if (item.prompt.length >= MIN_PROMPT && words.every(word => text.includes(word))) kept.push(item);
     }
   };
   await Promise.all(Array.from({ length: 8 }, worker));
@@ -266,7 +268,8 @@ const civitai = {
     // Only pictures that have a prompt to take, and no videos.
     let items = data.items.filter(p => p.type === "image" && p.hasPositivePrompt && p.url).map(civitaiItem);
     // The feed filters by one tag (more of them would mean "any of"), so the others are looked for in the prompt.
-    if (rest.length) items = await keepWith(items, rest);
+    // Their prompts are read for that, and a short one drops the picture.
+    items = await keepWith(items, rest);
     return { items, next: data.nextCursor ?? null };
   },
 };
