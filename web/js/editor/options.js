@@ -12,7 +12,7 @@ import { t } from "../lang/index.js";
 const box = document.getElementById("tool-options");
 
 const names = { hand: "Рука", transform: "Трансформація", marquee: "Прямокутне виділення", lasso: "Ласо",
-  brush: "Пензель", eraser: "Гумка", text: "Текст", picker: "Піпетка", wand: "Чарівна паличка", heal: "Відновлювальний пензель", crop: "Кадрування" };
+  brush: "Пензель", eraser: "Гумка", text: "Текст", wand: "Чарівна паличка", heal: "Відновлювальний пензель", crop: "Кадрування" };
 const hints = {
   hand: "Тягни картинку. Колесо миші — масштаб. Середня кнопка тягне з будь-яким інструментом.",
   transform: "Тягни всередині рамки, щоб посунути. Кут масштабує (Shift — без пропорцій), бік — в один бік, поза рамкою — поворот. Краї й центр прилипають до країв картинки та інших шарів (Ctrl — ні). Enter — готово, Esc — скасувати. Стрілки посувають на 1 піксель, з Shift — на 10.",
@@ -21,7 +21,6 @@ const hints = {
   crop: "Тягни краї чи кути рамки, всередині — посунути, поза нею — нова рамка. Краї прилипають (Ctrl — ні). Enter — обрізати, Esc — скинути.",
   wand: "Клікни по кольору, щоб виділити схожі. Shift додає, Alt віднімає.",
   heal: "Проведи по цятці чи дефекту: відпусти, і місце заповниться тим, що навколо. Дивиться на всі видимі шари, пише в активний.",
-  picker: "Клікни або веди по картинці, щоб узяти колір. З пензлем чи текстом — Alt+клік.",
   text: "Клікни, де почати текст, або на текст, щоб змінити його. Ctrl+Enter — готово.",
 };
 
@@ -122,11 +121,6 @@ export function showOptions(tool) {
     check.addEventListener("change", () => { prefs.bold = check.checked; savePrefs(); restyle(); });
     bold.append(t("Жирний"), check);
     parts.push(font, size, bold, colour(() => restyle()), paletteView());
-  } else if (tool === "picker") {
-    const row = document.createElement("div");
-    row.className = "row";
-    row.append(colour());
-    parts.push(row, paletteView());
   } else if (tool === "marquee" || tool === "lasso") {
     parts.push(selectionButtons());
   }

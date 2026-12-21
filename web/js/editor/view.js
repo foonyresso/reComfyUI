@@ -4,6 +4,7 @@
 import { doc, events } from "./doc.js";
 import { compose } from "./render.js";
 import { tools } from "./tools/index.js";
+import { pick } from "./tools/picker.js";
 
 const root = document.getElementById("editor");
 const view = root.querySelector(".view");
@@ -170,13 +171,13 @@ view.addEventListener("pointerdown", event => {
   pointer = toDoc(event);
   if (event.altKey && (tool === tools.brush || tool === tools.text)) {
     picking = true;
-    return tools.picker.down(pointer);
+    return pick(pointer);
   }
   tool.down?.(pointer, event);
 });
 view.addEventListener("pointermove", event => {
   pointer = toDoc(event);
-  if (view.hasPointerCapture(event.pointerId)) (picking ? tools.picker : tool)?.move?.(pointer, event);
+  if (view.hasPointerCapture(event.pointerId)) picking ? pick(pointer) : tool?.move?.(pointer, event);
   else if (doc.width) view.style.cursor = tool?.cursor?.(pointer) ?? "";
 });
 const finish = event => {
