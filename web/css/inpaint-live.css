@@ -1,0 +1,4 @@
+/* The preview of an inpaint run, over the region it redraws. */
+#inpaint-live { position: fixed; pointer-events: none; z-index: 2; }
+#inpaint-live[hidden] { display: none; }
+#inpaint-live img { width: 100%; height: 100%; object-fit: fill; display: block; }

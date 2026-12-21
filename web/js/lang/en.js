@@ -560,6 +560,7 @@ export default {
   "Зафарбуй кісточкою те, що треба перемалювати": "Paint with the brush what should be redrawn",
   "Налаштування inpaint": "Inpaint settings",
   "Висота, px": "Height, px",
+  "Розмиття країв, px": "Edge blur, px",
   "Ширина, px": "Width, px",
   "Розмір підбирається за зафарбованою ділянкою": "The size follows the painted area",
   "Задати розмір у пікселях": "Set the size in pixels",

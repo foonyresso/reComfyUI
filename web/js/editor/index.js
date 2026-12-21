@@ -39,9 +39,11 @@ export async function editorSource(inpaint = null) {
   pendingMask = null;
   if (inpaintMode()) {
     // Inpaint: only what the inpaint layer covers is redrawn (the selection only limits where the brush paints).
-    const painted = inpaintMask();
+    const feather = Math.max(0, Math.min(256, Number(inpaint?.feather ?? 32)));
+    const painted = inpaintMask(feather);
     if (!painted) throw new Error(t("Зафарбуй кісточкою те, що треба перемалювати"));
     const { crop, width, height } = region(painted.box, doc, inpaint ?? {});
+    dispatchEvent(new CustomEvent("recomfy:inpaint-region", { detail: { crop, width: doc.width, height: doc.height } }));
     const piece = canvas => {
       const cut = Object.assign(document.createElement("canvas"), { width: crop.w, height: crop.h });
       cut.getContext("2d").drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
@@ -116,7 +118,8 @@ async function takeScreen() {
     doc.layers.push(layer);
     doc.active = layer.id;
     doc.editMask = false;
-    return syncInpaint();
+    syncInpaint();
+    return showWhole();
   }
   const mask = pendingMask && pendingMask.width === canvas.width && pendingMask.height === canvas.height ? pendingMask.canvas : null;
   pendingMask = null;
@@ -127,6 +130,19 @@ async function takeScreen() {
   doc.active = layer.id;
   doc.editMask = false;
   syncInpaint();
+}
+
+// #image shows the whole picture (the layers put together), never only the region an inpaint run redrew:
+// the editor and the toolbar size themselves by it.
+let wholeUrl = null;
+async function showWhole() {
+  const blob = await toBlob(flatten());
+  const url = URL.createObjectURL(blob);
+  doc.seen = [...doc.seen.slice(-40), url];
+  image.dataset.size = "";
+  image.src = url;
+  if (wholeUrl) URL.revokeObjectURL(wholeUrl);
+  wholeUrl = url;
 }
 
 // While a picture is being made its previews show in #image, so the editor steps aside until it is done.
@@ -189,5 +205,9 @@ restore().catch(() => null).then(state => {
   forgetHistory();
   ready = true;
   syncInpaint();
+  // A reload may bring back a region only (the last result of an inpaint run) over the whole picture's layers.
+  const src = image.currentSrc || image.src;
+  if (inI2i() && doc.layers.length && !image.hidden && image.naturalWidth && !image.dataset.size && doc.seen.includes(src)
+    && (image.naturalWidth !== doc.width || image.naturalHeight !== doc.height)) showWhole();
   if (inI2i()) takeScreen();
 });

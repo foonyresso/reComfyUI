@@ -8,7 +8,7 @@ import { plan, clamp } from "./plan.js";
 export async function prepareI2i(own = settings()) {
   const inpaint = document.body.dataset.mode === "inpaint";
   // Inpaint: the editor crops a region around the painted area and says what size to work at (inpaint/region.js).
-  const source = await getSource(inpaint ? { auto: own.inpaintAuto === "auto", width: own.inpaintWidth, height: own.inpaintHeight } : null);
+  const source = await getSource(inpaint ? { auto: own.inpaintAuto === "auto", width: own.inpaintWidth, height: own.inpaintHeight, feather: own.inpaintFeather === undefined || own.inpaintFeather === "" ? 32 : Number(own.inpaintFeather) } : null);
   const sent = await sendSource(source);
   const run = inpaint ? { width: source.gen.width, height: source.gen.height, fill: false } : plan(source, {
     by: own.i2iResize === "by", scale: own.i2iScale || 1,

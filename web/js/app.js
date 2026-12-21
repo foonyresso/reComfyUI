@@ -6,6 +6,7 @@ import * as progress from "./progress.js";
 import { status, startTimer, resumeTimer, stopTimer, clearTimer } from "./status.js";
 import { t } from "./lang/index.js";
 import { onAdetailer, takePreview, stopLive } from "./adetailer/live.js";
+import { takeInpaintPreview, stopInpaint } from "./inpaint/live.js";
 import { nodeText, stepText, adetailerText } from "./stages.js";
 import { finalSize } from "./hires/graph.js";
 import { activeScript } from "./scripts.js";
@@ -73,7 +74,7 @@ async function show(url, isPreview = false) {
   const turn = ++shown;
   const size = isPreview ? await previewSize(url) : "";
   if (isPreview && (!job || turn !== shown)) return URL.revokeObjectURL(url);
-  if (!isPreview) stopLive(); // the finished picture, or the last one again
+  if (!isPreview) { stopLive(); stopInpaint(); } // the finished picture, or the last one again
   image.dataset.size = size;
   image.src = url;
   image.hidden = false;
@@ -287,7 +288,7 @@ function connect() {
       if (view.getUint32(0) !== 1 || settings().preview === false) return;
       const type = view.getUint32(4) === 2 ? "image/png" : "image/jpeg";
       const url = URL.createObjectURL(new Blob([data.slice(8)], { type }));
-      return takePreview(url) || show(url, true);
+      return takePreview(url) || takeInpaintPreview(url) || show(url, true);
     }
     const message = JSON.parse(data);
     const say = text => { if (text && !stopAsked) status(prefix + text); };

@@ -29,7 +29,7 @@ export function syncInpaint() {
 
 // What the inpaint layer covers: { white (white on black, like the selection), canvas (its alpha, the size of
 // the picture), box: { x, y, w, h } of the painted part } or null when nothing is painted.
-export function inpaintMask() {
+export function inpaintMask(feather = 0) {
   const layer = inpaintLayer();
   if (!layer) return null;
   const alpha = makeCanvas();
@@ -45,6 +45,17 @@ export function inpaintMask() {
     if (y > y2) y2 = y;
   }
   if (x2 < 0) return null;
+  // Soft edges: the transition between the old and the new picture is as wide as `feather` px.
+  if (feather > 0) {
+    const soft = makeCanvas();
+    const s = soft.getContext("2d");
+    s.filter = `blur(${feather / 2}px)`;
+    s.drawImage(alpha, 0, 0);
+    a.clearRect(0, 0, alpha.width, alpha.height);
+    a.drawImage(soft, 0, 0);
+    [x1, y1] = [Math.max(0, x1 - feather), Math.max(0, y1 - feather)];
+    [x2, y2] = [Math.min(alpha.width - 1, x2 + feather), Math.min(alpha.height - 1, y2 + feather)];
+  }
   const white = makeCanvas();
   const w = white.getContext("2d");
   w.fillStyle = "#000";
