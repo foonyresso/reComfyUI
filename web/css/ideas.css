@@ -46,7 +46,6 @@
 .ideas-tile:hover .copy, .ideas-tile .copy:focus-visible { opacity: 1; }
 .ideas-tile .copy svg { width: 15px; height: 15px; }
 .ideas-status { margin: 14px 0; text-align: center; color: var(--muted); font-size: 13px; }
-.ideas-end { height: 1px; }
 
 .ideas-suggest {
   position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 2; margin: 0; padding: 4px; list-style: none;

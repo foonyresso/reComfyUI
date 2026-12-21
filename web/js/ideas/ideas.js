@@ -5,6 +5,7 @@ import { merge } from "../prompt/tagfile.js";
 import { SITES } from "./sites.js";
 import { SEEDS } from "./seeds.js";
 import { createGrid } from "./grid.js";
+import { loadNearEnd } from "../tiles/more.js";
 import { openViewer } from "../models/viewer.js";
 import { toViewerImage, complete } from "./shape.js";
 import { attachSuggest } from "./suggest.js";
@@ -35,7 +36,7 @@ async function copyItem(item) {
   const text = promptOf(item);
   if (text) copyText(text); else copyText.empty();
 }
-const grid = createGrid($(".ideas-wall"), { onOpen: i => openViewer(grid.items.map(toViewerImage), i, () => false, [], complete), onCopy: copyItem });
+const grid = createGrid($(".ideas-wall"), { onOpen: i => openViewer(grid.items.map(toViewerImage), i, () => false, [], complete), onCopy: copyItem, scroller });
 const site = () => SITES.find(s => s.id === saved.site);
 
 // The pictures are tagged the booru way, so tags come from the Danbooru files. Dictionaries and the like are no use
@@ -136,11 +137,9 @@ async function loadMore() {
     status.textContent = t("Не вдалося завантажити ({0}). Спробуй ще раз або обери інший сайт.", error.message);
   }
   loading = false;
-  // A tall screen may be still empty after one page.
-  if (mine === ticket && more && scroller.scrollHeight <= scroller.clientHeight + 200) loadMore();
+  if (mine === ticket && more) nearEnd(); // the end may still be near: a tall screen, or tiles that are small yet
 }
-new IntersectionObserver(entries => { if (entries[0].isIntersecting) loadMore(); }, { root: scroller, rootMargin: "800px" })
-  .observe($(".ideas-end"));
+const nearEnd = loadNearEnd(scroller, loadMore);
 
 form.addEventListener("submit", event => { event.preventDefault(); search(); });
 $(".dice").addEventListener("click", () => { drawExamples(); run(pick(1)[0]); });

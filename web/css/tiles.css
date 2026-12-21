@@ -1,0 +1,18 @@
+/* The look of lazy tiles (js/tiles/lazy.js): a shimmer while the picture loads, then the picture fades in. */
+.lazy-tile { animation: tile-in .4s ease both; animation-delay: calc(var(--n, 0) * 40ms); }
+.lazy-tile::before {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(100deg, transparent 20%, rgb(255 255 255 / .07) 50%, transparent 80%) 0 0 / 200% 100%;
+  animation: tile-shimmer 1.4s linear infinite; transition: opacity .3s;
+}
+.lazy-tile.shown::before { animation: none; opacity: 0; }
+.lazy-tile img { opacity: 0; transform: scale(1.06); transition: opacity .5s ease, transform .6s ease; }
+.lazy-tile.shown img { opacity: 1; transform: none; }
+@keyframes tile-in { from { opacity: 0; translate: 0 14px; } }
+@keyframes tile-shimmer { from { background-position: 200% 0; } to { background-position: -200% 0; } }
+.still .lazy-tile, .still .lazy-tile::before { animation: none; }
+.still .lazy-tile img { opacity: 1; transform: none; }
+@media (prefers-reduced-motion: reduce) {
+  .lazy-tile, .lazy-tile::before { animation: none; }
+  .lazy-tile img { opacity: 1; transform: none; transition: none; }
+}

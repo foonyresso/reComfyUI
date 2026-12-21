@@ -2,6 +2,7 @@
 // A tile's picture and title come from Civitai, asked when the tile scrolls into view.
 import { KINDS, loadLists, localInfo, sized, canAdd, inSet, toggleInSet } from "./store.js";
 import { openCard } from "./card.js";
+import { lazyTiles } from "../tiles/lazy.js";
 import { t } from "../lang/index.js";
 
 const root = document.querySelector("#models .library");
@@ -12,6 +13,7 @@ const blurSwitch = root.querySelector("[data-blur]");
 let kind = localStorage.recomfyModelsKind ?? "checkpoints";
 let lists = {};
 let seen = null;
+const lazy = lazyTiles(tiles); // far tiles drop their pictures
 
 const blur = () => blurSwitch.checked;
 blurSwitch.checked = localStorage.recomfyModelsBlur !== "0";
@@ -59,10 +61,11 @@ function marks() {
 function render() {
   const found = (lists[kind] ?? []).filter(n => n.toLowerCase().includes(search.value.trim().toLowerCase()));
   seen?.disconnect();
+  lazy.clear();
   seen = new IntersectionObserver(entries => {
     for (const entry of entries) if (entry.isIntersecting) { seen.unobserve(entry.target); fill(entry.target, entry.target.dataset.name); }
   }, { root: tiles, rootMargin: "300px" });
-  tiles.replaceChildren(...found.map(name => {
+  tiles.replaceChildren(...found.map((name, i) => {
     const open = el("button", { type: "button", className: "open", title: name }, el("span", { className: "base" }), el("b", { textContent: baseName(name) }));
     const tile = el("div", { className: "tile" }, open);
     tile.dataset.name = name;
@@ -73,6 +76,7 @@ function render() {
       tile.append(add);
     }
     seen.observe(tile);
+    lazy.watch(tile, i % 12);
     return tile;
   }));
   marks();

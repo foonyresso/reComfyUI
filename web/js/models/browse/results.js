@@ -3,6 +3,8 @@ import { search } from "./api.js";
 import { openDetail } from "./detail.js";
 import { keyNotice } from "../key.js";
 import { sized } from "../store.js";
+import { lazyTiles } from "../../tiles/lazy.js";
+import { loadNearEnd } from "../../tiles/more.js";
 import { t } from "../../lang/index.js";
 
 function el(tag, props = {}, ...children) {
@@ -14,6 +16,10 @@ function el(tag, props = {}, ...children) {
 export function mountResults(root, getFilters, blur) {
   let next = null;
   let round = 0; // a late answer to an older search is dropped
+  let loading = false;
+  const lazy = lazyTiles(root);
+  // More results come by themselves when the scroll gets near the end.
+  const nearEnd = loadNearEnd(root, () => { if (next && !loading) load(true); });
 
   function tile(model) {
     const first = model.versions.flatMap(v => v.images).find(i => !i.video);
@@ -38,20 +44,22 @@ export function mountResults(root, getFilters, blur) {
     const params = { ...getFilters() };
     if (more && next) params.cursor = next;
     if (!more) say(t("Шукаю…"));
+    else loading = true;
+    loading = true;
     const answer = await search(params);
     if (mine !== round) return;
-    root.querySelector(".more")?.remove();
-    if (!more) root.replaceChildren();
+    loading = false;
+    root.querySelector(".status")?.remove();
+    if (!more) { lazy.clear(); root.replaceChildren(); }
     if (answer.error === "key") return say(t("Civitai просить ключ для цього пошуку."), keyNotice());
     if (answer.error) return say(t("Не вдалося зв'язатися з Civitai."));
     next = answer.next;
-    root.append(...answer.items.map(tile));
+    const tiles = answer.items.map(tile);
+    tiles.forEach((box, i) => lazy.watch(box, i));
+    root.append(...tiles);
     if (!root.children.length) return say(t("Нічого не знайдено."));
-    if (next) {
-      const button = el("button", { type: "button", className: "more", textContent: t("Показати ще") });
-      button.addEventListener("click", () => { button.disabled = true; load(true); });
-      root.append(button);
-    }
+    if (next) root.append(el("p", { className: "status", textContent: t("Завантаження…") }));
+    nearEnd();
   }
   return () => load(false);
 }

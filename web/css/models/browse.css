@@ -17,10 +17,9 @@
   flex: 1; min-height: 0; overflow-y: auto; display: grid; align-content: start; grid-auto-rows: max-content; gap: 8px;
   grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
 }
-#models .results .empty, #models .results .more, #models .results .key-notice { grid-column: 1 / -1; }
+#models .results .empty, #models .results .status, #models .results .key-notice { grid-column: 1 / -1; }
 #models .results .empty { margin: 0; color: var(--muted); }
-#models .results .more { justify-self: center; padding: 7px 18px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; cursor: pointer; }
-#models .results .more:hover:not(:disabled) { background: var(--hover); }
+#models .results .status { margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
 #models .results .tile .type { position: absolute; top: 8px; right: 8px; padding: 1px 8px; border-radius: 6px; background: rgb(0 0 0 / .6); font-size: 11px; }
 #models .results.blur-adult .tile.adult img { filter: blur(18px); }
 /* A line of a download: the name, the bar, the size and the stop button. */

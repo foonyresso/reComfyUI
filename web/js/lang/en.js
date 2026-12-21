@@ -392,7 +392,6 @@ export default {
   "Завантажити": "Download",
   "Шукаю…": "Searching…",
   "Civitai просить ключ для цього пошуку.": "Civitai asks for a key for this search.",
-  "Показати ще": "Show more",
   "Усі типи": "All types",
   "Найбільш завантажувані": "Most downloaded",
   "Найвище оцінені": "Highest rated",

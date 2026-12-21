@@ -1,5 +1,6 @@
 // The wall of pictures: columns of tiles, each with a button that copies its tags.
 import { t } from "../lang/index.js";
+import { lazyTiles } from "../tiles/lazy.js";
 
 const safeUrl = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
@@ -13,8 +14,9 @@ const icon = name => {
   return svg;
 };
 
-export function createGrid(root, { onOpen, onCopy }) {
+export function createGrid(root, { onOpen, onCopy, scroller }) {
   root.classList.add("ideas-grid");
+  const lazy = lazyTiles(scroller);
   const shown = [];
 
   function tile(item, index) {
@@ -37,11 +39,13 @@ export function createGrid(root, { onOpen, onCopy }) {
 
   return {
     items: shown,
-    clear() { shown.length = 0; root.replaceChildren(); },
+    clear() { shown.length = 0; lazy.clear(); root.replaceChildren(); },
     add(items) {
       const known = new Set(shown.map(item => item.id));
       const fresh = items.filter(item => !known.has(item.id));
-      root.append(...fresh.map((item, i) => tile(item, shown.length + i)));
+      const boxes = fresh.map((item, i) => tile(item, shown.length + i));
+      boxes.forEach((box, i) => lazy.watch(box, i));
+      root.append(...boxes);
       shown.push(...fresh);
       return fresh.length;
     },
