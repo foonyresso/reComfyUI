@@ -8,7 +8,16 @@ import { t } from "../lang/index.js";
 const PER_PAGE = 40;
 const KEEP_EXTENSIONS = /^(jpe?g|png|webp|gif|avif)$/i;
 
-async function get(url) {
+// Danbooru's firewall turns away our Python (it wants a real browser), but it lets the browser itself in and sends
+// CORS headers, so it is asked from the page first.
+async function direct(url) {
+  const response = await fetch(url, { credentials: "omit", referrerPolicy: "no-referrer" });
+  if (!response.ok) throw new Error(response.status);
+  return response.json();
+}
+
+async function get(url, ownBrowser = false) {
+  if (ownBrowser) { try { return await direct(url); } catch { /* then through ComfyUI */ } }
   const response = await fetch(`api/ideas?url=${encodeURIComponent(url)}`, { headers: { "X-reComfyUI": "1" } });
   const text = await response.text();
   if (!response.ok) {
@@ -30,7 +39,7 @@ const danbooru = {
   async search({ query: text, cursor = 1, nsfw }) {
     // A free account may use two tags: the typed one and the rating.
     const tags = booruTag(text) + (nsfw ? "" : " rating:g");
-    const posts = await get(`https://danbooru.donmai.us/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`);
+    const posts = await get(`https://danbooru.donmai.us/posts.json?${query({ tags, limit: PER_PAGE, page: cursor })}`, true);
     const items = posts.filter(p => (p.large_file_url || p.file_url) && KEEP_EXTENSIONS.test(p.file_ext ?? "")).map(p => {
       const named = [...tagList(p.tag_string_character, 4), ...tagList(p.tag_string_copyright, 3), ...tagList(p.tag_string_general, 0)];
       const sample = p.variants?.find(v => v.type === "720x720")?.url;
