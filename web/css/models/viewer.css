@@ -21,3 +21,10 @@
 #model-viewer .side .info-card { flex: 1 0 auto; min-height: 320px; }
 #model-viewer .side .info-body { overflow: visible; }
 @media (max-width: 800px) { #model-viewer[open] { grid-template: minmax(0, 1fr) minmax(0, 1fr) / 1fr; } }
+#model-viewer .copy-prompt {
+  position: absolute; right: 14px; bottom: 14px; display: grid; place-items: center; width: 38px; height: 38px; padding: 0;
+  border: 0; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; cursor: pointer;
+}
+#model-viewer .copy-prompt svg { width: 20px; height: 20px; }
+#model-viewer .copy-prompt:hover { background: var(--accent); }
+#model-viewer .copy-prompt.done { background: #3a9d6a; }

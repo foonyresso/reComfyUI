@@ -5,7 +5,8 @@ import { merge } from "../prompt/tagfile.js";
 import { SITES } from "./sites.js";
 import { SEEDS } from "./seeds.js";
 import { createGrid } from "./grid.js";
-import { createViewer } from "./viewer.js";
+import { openViewer } from "../models/viewer.js";
+import { toViewerImage, complete } from "./shape.js";
 import { attachSuggest } from "./suggest.js";
 import { allTags as promptOf, copyText } from "./copy.js";
 import { t } from "../lang/index.js";
@@ -34,8 +35,7 @@ async function copyItem(item) {
   const text = promptOf(item);
   if (text) copyText(text); else copyText.empty();
 }
-const grid = createGrid($(".ideas-wall"), { onOpen: i => viewer.open(i), onCopy: copyItem });
-const viewer = createViewer(view, grid.items);
+const grid = createGrid($(".ideas-wall"), { onOpen: i => openViewer(grid.items.map(toViewerImage), i, () => false, [], complete), onCopy: copyItem });
 const site = () => SITES.find(s => s.id === saved.site);
 
 // The pictures are tagged the booru way, so tags come from the Danbooru files. Dictionaries and the like are no use

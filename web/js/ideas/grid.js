@@ -1,7 +1,7 @@
 // The wall of pictures: columns of tiles, each with a button that copies its tags.
 import { t } from "../lang/index.js";
 
-export const safeUrl = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
+const safeUrl = url => (typeof url === "string" && url.startsWith("https://") ? url : "");
 
 const icon = name => {
   const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");

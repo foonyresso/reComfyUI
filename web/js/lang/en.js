@@ -1,5 +1,6 @@
 // English. The key is the Ukrainian text exactly as it stands in the page or in a t() call.
 export default {
+  "Копіювати промпт": "Copy prompt",
   "На Civitai немає такого тегу. Спробуй інший або інший сайт.": "Civitai has no such tag. Try another one, or another site.",
   "У цієї картинки немає тегів": "This picture has no tags",
   "Шукаю у промптах… переглянуто сторінок: {0}, знайдено: {1}": "Searching the prompts… pages checked: {0}, found: {1}",
@@ -28,11 +29,6 @@ export default {
   "За день": "Today",
   "Відкрити у повному розмірі": "Open in full size",
   "Копіювати теги": "Copy tags",
-  "Копіювати всі теги": "Copy all tags",
-  "Відкрити на сайті": "Open on the site",
-  "Оригінал": "Original",
-  "Натисни на тег, щоб скопіювати лише його.": "Click a tag to copy only that one.",
-  "Художник": "Artist",
   "Не вдалося скопіювати": "Could not copy",
   "Теги скопійовано": "Tags copied",
   "Перевіряти оновлення": "Check for updates",

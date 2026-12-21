@@ -5,8 +5,7 @@ import { t } from "../lang/index.js";
 // The same switches as the prompt box (spaces instead of "_", escaped brackets).
 const prefs = () => ({ spaces: true, escape: true, ...JSON.parse(localStorage.recomfyBox ?? "{}") });
 
-export const oneTag = (item, tag) => item.raw ? tag.name : insertion(tag.name, prefs());
-export const allTags = item => item.raw ? item.prompt : item.tags.map(tag => oneTag(item, tag)).join(", ");
+export const allTags = item => item.raw ? item.prompt : item.tags.map(tag => insertion(tag.name, prefs())).join(", ");
 
 let note;
 let timer = 0;

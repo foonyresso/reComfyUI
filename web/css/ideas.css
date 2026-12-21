@@ -61,29 +61,6 @@
 .ideas-suggest .type-character span { color: #8ee7a8; }
 .ideas-suggest .type-meta span { color: #ffd98e; }
 
-.ideas-viewer { position: absolute; inset: 0; z-index: 3; display: flex; gap: 16px; padding: 16px; border-radius: 16px; background: rgb(12 13 17 / .96); }
-.ideas-viewer figure { flex: 1; min-width: 0; margin: 0; display: grid; place-items: center; }
-.ideas-viewer img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 8px; }
-.ideas-viewer .back { position: absolute; inset: 0; border: 0; background: none; cursor: default; }
-.ideas-viewer figure, .ideas-viewer aside, .ideas-viewer .step, .ideas-viewer .close { position: relative; }
-.ideas-viewer aside { flex: 0 0 min(340px, 38%); display: flex; flex-direction: column; gap: 10px; min-height: 0; padding: 12px; border: 1px solid var(--line); border-radius: 12px; background: var(--panel); }
-.ideas-viewer .actions { display: flex; flex-wrap: wrap; gap: 8px; }
-#ideas .ideas-viewer .actions :is(button, a) { padding: 7px 12px; border-radius: 10px; font-size: 13px; }
-.ideas-viewer .actions a { border: 1px solid var(--line); color: var(--text); text-decoration: none; cursor: pointer; }
-.ideas-viewer .hint { margin: 0; color: var(--muted); font-size: 12px; }
-.ideas-viewer .tags { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 6px; overflow-y: auto; }
-#ideas .ideas-viewer .tags button { padding: 3px 10px; border-radius: 99px; background: var(--hover); }
-.ideas-viewer .tags .artist { color: #ffc3a8; }
-.ideas-viewer .tags .copyright { color: #d9a4ff; }
-.ideas-viewer .tags .character { color: #8ee7a8; }
-#ideas .ideas-viewer .step, #ideas .ideas-viewer .close {
-  position: absolute; width: 40px; height: 40px; padding: 0; border-radius: 50%; background: rgb(18 20 25 / .85); font-size: 24px; line-height: 1;
-}
-.ideas-viewer .prev { left: 16px; top: 50%; translate: 0 -50%; }
-.ideas-viewer .next { right: calc(min(340px, 38%) + 40px); top: 50%; translate: 0 -50%; }
-.ideas-viewer .close { right: 16px; top: 16px; }
-.ideas-viewer aside { margin-top: 48px; }
-
 .ideas-toast {
   position: fixed; left: 50%; bottom: 40px; z-index: 20; translate: -50% 10px; padding: 8px 16px;
   border: 1px solid var(--line); border-radius: 99px; background: var(--panel); color: var(--text); font-size: 13px;

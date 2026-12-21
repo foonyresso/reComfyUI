@@ -121,16 +121,22 @@ async function civitaiTag(name) {
 }
 
 const promptTags = prompt => prompt.split(",").map(name => name.trim()).filter(Boolean).map(name => ({ name, type: 0 }));
+const STATS = ["likeCount", "heartCount", "laughCount", "cryCount", "tippedAmountCount", "commentCount"];
 function civitaiItem(p) {
   const picture = size => `${CIVITAI_CDN}/${p.url}/${size}/${p.url}.jpeg`;
+  const stats = Object.fromEntries(STATS.map(key => [key, p.stats?.[`${key}AllTime`]]).filter(([, value]) => value));
   const item = {
     id: `civitai-${p.id}`, page: `${CIVITAI_HOST}/images/${p.id}`,
     thumb: picture("width=450"), full: picture("width=1600"), original: picture("original=true"),
-    width: p.width, height: p.height, raw: true, tags: [], prompt: "",
-    async ensure() { // the prompt of the picture, asked for when it is first needed
+    width: p.width, height: p.height, raw: true, tags: [], prompt: "", meta: {}, resources: [],
+    user: p.user?.username, created: p.createdAt, nsfw: p.nsfwLevel, stats: p.stats ? stats : undefined,
+    async ensure() { // how the picture was made, asked for when it is first needed
       if (item.prompt) return;
       const data = await trpc("image.getGenerationData", { id: p.id });
-      item.prompt = (data.meta?.prompt ?? "").trim();
+      const meta = data.meta ?? {};
+      item.meta = Object.fromEntries(Object.entries(meta).filter(([, value]) => ["string", "number"].includes(typeof value) && String(value).length < 8000));
+      item.resources = (data.resources ?? []).map(r => ({ name: r.modelName, version: r.versionName, type: r.modelType, weight: r.strength, versionId: r.versionId }));
+      item.prompt = (meta.prompt ?? "").trim();
       item.tags = promptTags(item.prompt);
     },
   };
