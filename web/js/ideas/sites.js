@@ -27,7 +27,7 @@ async function get(url, ownBrowser = false) {
   }
 }
 
-async function viaComfy(url) {
+async function viaComfy(url, asText = false) {
   const response = await fetch(`api/ideas?url=${encodeURIComponent(url)}`, { headers: { "X-reComfyUI": "1" } });
   const text = await response.text();
   if (!response.ok) {
@@ -35,6 +35,7 @@ async function viaComfy(url) {
     try { why = JSON.parse(text).error ?? why; } catch { /* the route is missing: restart ComfyUI */ }
     throw new Error(`${new URL(url).hostname}: ${why}`);
   }
+  if (asText) return text;
   if (!text.trim()) return []; // some sites answer an empty search with an empty body
   return JSON.parse(text);
 }
@@ -266,4 +267,120 @@ const civitai = {
   },
 };
 
-export const SITES = [civitai, danbooru, aibooru, safebooru, tbib, e621, konachan, yandere];
+// ---- Sites that give a title, a description or keywords instead of tags: the text is what is copied (`item.text`).
+const plain = html => new DOMParser().parseFromString(html ?? "", "text/html").body.textContent.replace(/\s+/g, " ").trim();
+const words = tags => typedTags(tags).join(" ");
+const joinText = (...parts) => parts.map(part => (part ?? "").trim()).filter(Boolean).join(", ");
+
+// Openverse: openly licensed pictures from Flickr, museums and the like. No key (a limited number of questions).
+const openverse = {
+  id: "openverse",
+  name: "Openverse",
+  anyOrder: true, // it gives its best matches
+  scored: false,
+  async search({ query: text, cursor = 1, nsfw }) {
+    const data = await get(`https://api.openverse.org/v1/images/?${query({ q: words(text), page: cursor, page_size: PER_PAGE, mature: !!nsfw })}`);
+    const items = (data.results ?? []).filter(r => r.url && r.thumbnail && (r.title || r.tags?.length)).map(r => {
+      const names = (r.tags ?? []).map(tag => tag.name).filter(Boolean);
+      return {
+        id: `openverse-${r.id}`, page: r.foreign_landing_url || r.detail_url,
+        thumb: r.thumbnail, full: r.url, original: r.url, width: r.width, height: r.height, user: r.creator,
+        text: joinText(r.title, names.join(", ")), tags: names.map(name => ({ name, type: 0 })),
+      };
+    });
+    return { items, next: cursor < (data.page_count ?? 0) ? cursor + 1 : null };
+  },
+};
+
+// Wikimedia Commons: the description and the categories of a file. Its search is sometimes "too busy": asked once more.
+const COMMONS_NOISE = /licen[cs]e|^cc[- ]|^pd[- ]|files? |uploaded|self-published|media |images? |needing|^extracted|^wikimedia|^commons|template|^photographs? by|^category:/i;
+const commons = {
+  id: "commons",
+  name: "Wikimedia Commons",
+  anyOrder: true,
+  scored: false,
+  async search({ query: text, cursor = 0 }) {
+    const ask = () => get(`https://commons.wikimedia.org/w/api.php?${query({
+      action: "query", generator: "search", gsrnamespace: 6, gsrsearch: `${words(text)} filetype:bitmap`, gsrlimit: PER_PAGE, gsroffset: cursor,
+      prop: "imageinfo", iiprop: "url|size|mime|extmetadata", iiurlwidth: 800, format: "json", formatversion: 2, origin: "*",
+    })}`);
+    let data = await ask();
+    if (data.error) data = await ask();
+    if (data.error) throw new Error(`Wikimedia Commons: ${data.error.code}`);
+    const items = (data.query?.pages ?? []).filter(page => page.imageinfo?.[0]?.thumburl && /^image\/(jpeg|png|webp)$/.test(page.imageinfo[0].mime)).map(page => {
+      const info = page.imageinfo[0];
+      const meta = info.extmetadata ?? {};
+      const categories = (meta.Categories?.value ?? "").split("|").map(name => name.trim()).filter(name => name && !COMMONS_NOISE.test(name));
+      const title = plain(meta.ObjectName?.value) || page.title.replace(/^File:/, "").replace(/\.\w+$/, "");
+      return {
+        id: `commons-${page.pageid}`, page: info.descriptionurl,
+        thumb: info.thumburl, full: info.thumburl, original: info.url, width: info.thumbwidth, height: info.thumbheight,
+        user: plain(meta.Artist?.value).slice(0, 60) || undefined,
+        text: joinText(title, plain(meta.ImageDescription?.value).slice(0, 300), categories.join(", ")),
+        tags: [title, ...categories].map(name => ({ name, type: 0 })),
+      };
+    });
+    return { items, next: data.continue?.gsroffset ?? null };
+  },
+};
+
+// DeviantArt: its public RSS feed (title, keywords, description, the picture). Pages are 60 items by offset.
+const DEVIANT_PAGE = 60;
+const deviantart = {
+  id: "deviantart",
+  name: "DeviantArt",
+  anyOrder: true,
+  scored: false,
+  async search({ query: text, cursor = 0, nsfw }) {
+    const xml = await viaComfy(`https://backend.deviantart.com/rss.xml?${query({ type: "deviation", q: words(text), offset: cursor })}`, true);
+    const feed = new DOMParser().parseFromString(xml, "text/xml");
+    const first = (item, name) => item.getElementsByTagName(name)[0];
+    const entries = [...feed.getElementsByTagName("item")];
+    const items = entries.filter(item => first(item, "media:content")?.getAttribute("medium") === "image" && (nsfw || first(item, "media:rating")?.textContent.trim() !== "adult")).map(item => {
+      const content = first(item, "media:content");
+      const thumbs = [...item.getElementsByTagName("media:thumbnail")].sort((a, b) => Number(b.getAttribute("width")) - Number(a.getAttribute("width")));
+      const keywords = (first(item, "media:keywords")?.textContent ?? "").split(",").map(word => word.trim()).filter(Boolean);
+      const link = first(item, "link")?.textContent ?? "";
+      const title = first(item, "media:title")?.textContent.trim() || first(item, "title")?.textContent.trim() || "";
+      return {
+        id: `deviantart-${first(item, "guid")?.textContent ?? link}`, page: link,
+        thumb: thumbs[0]?.getAttribute("url") ?? content.getAttribute("url"), full: content.getAttribute("url"), original: content.getAttribute("url"),
+        width: Number(content.getAttribute("width")) || undefined, height: Number(content.getAttribute("height")) || undefined,
+        user: first(item, "media:credit")?.textContent.trim(),
+        text: joinText(title, keywords.join(", "), plain(first(item, "media:description")?.textContent).slice(0, 300)),
+        tags: [title, ...keywords].filter(Boolean).map(name => ({ name, type: 0 })),
+      };
+    }).filter(item => item.text && item.thumb?.startsWith("https://"));
+    return { items, next: entries.length ? cursor + DEVIANT_PAGE : null };
+  },
+};
+
+// Wallhaven: wallpapers. The list has no tags, so a picture asks for its own when copied or opened.
+const WALLHAVEN = { now: "1d", week: "1w", month: "1M" };
+const wallhaven = {
+  id: "wallhaven",
+  name: "Wallhaven",
+  sorts: ["new", "now", "week", "month", "all"],
+  async search({ query: text, cursor = 1, nsfw, sort = "new" }) {
+    const wanted = typedTags(text).map(tag => (tag.includes(" ") ? `+"${tag}"` : `+${tag}`)).join(" ");
+    const options = { q: wanted, page: cursor, categories: "110", purity: nsfw ? "110" : "100" };
+    if (WALLHAVEN[sort]) Object.assign(options, { sorting: "toplist", topRange: WALLHAVEN[sort] });
+    else options.sorting = sort === "all" ? "favorites" : "date_added";
+    const data = await get(`https://wallhaven.cc/api/v1/search?${query(options)}`);
+    const items = (data.data ?? []).filter(w => w.path && w.thumbs?.large).map(w => {
+      const item = {
+        id: `wallhaven-${w.id}`, page: w.url, thumb: w.thumbs.large, full: w.thumbs.original || w.path, original: w.path,
+        width: w.dimension_x, height: w.dimension_y, score: w.favorites ?? 0, tags: [],
+        async ensure() {
+          if (item.tags.length) return;
+          const detail = await get(`https://wallhaven.cc/api/v1/w/${w.id}`);
+          item.tags = (detail.data?.tags ?? []).map(tag => ({ name: tag.name, type: 0 }));
+        },
+      };
+      return item;
+    });
+    return { items, next: data.meta && cursor < data.meta.last_page ? cursor + 1 : null };
+  },
+};
+
+export const SITES = [civitai, danbooru, aibooru, safebooru, tbib, e621, konachan, yandere, wallhaven, openverse, commons, deviantart];

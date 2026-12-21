@@ -90,8 +90,13 @@ function drawSites() {
   }));
 }
 const scored = () => enabled().every(s => s.scored !== false);
-// The orders that every site that is on can honour (some take them only with no tag typed).
-const orders = () => SORTS.filter(([key]) => enabled().every(s => (typeof s.sorts === "function" ? s.sorts(typedTags(input.value).length) : s.sorts).includes(key)));
+// The orders that every site that is on can honour (some take them only with no tag typed). A site that has no order
+// of its own (`anyOrder`: it gives its best matches) does not narrow the list; with such sites alone there is nothing to choose.
+const orders = () => {
+  const ordered = enabled().filter(s => !s.anyOrder);
+  if (!ordered.length) return SORTS.slice(0, 1);
+  return SORTS.filter(([key]) => ordered.every(s => (typeof s.sorts === "function" ? s.sorts(typedTags(input.value).length) : s.sorts).includes(key)));
+};
 const order = () => { const list = orders(); return list.some(([key]) => key === saved.sort) ? saved.sort : list[0][0]; };
 function drawOptions() {
   minScore.closest("label").hidden = !scored();

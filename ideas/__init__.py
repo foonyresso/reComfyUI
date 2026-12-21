@@ -11,13 +11,16 @@ from aiohttp import web
 NO_CACHE = {"Cache-Control": "no-store"}
 CIVITAI = {"civitai.com", "civitai.red"}  # the only hosts that get the user's Civitai key (it opens the 18+ pictures)
 HOSTS = {"danbooru.donmai.us", "aibooru.online", "civitai.com", "civitai.red", "safebooru.org", "tbib.org", "e621.net",
-         "konachan.net", "konachan.com", "yande.re"}
+         "konachan.net", "konachan.com", "yande.re",
+         "wallhaven.cc", "api.openverse.org", "commons.wikimedia.org", "backend.deviantart.com"}
 # Danbooru's firewall lets a plain command-line client in and turns away anything that pretends to be a browser
 # (found by trying from the user's computer), so it is asked as one. The other sites want a browser-like client.
 CURL = {"User-Agent": "curl/8.4.0", "Accept": "*/*"}
 # e621 wants a client that names the project.
 E621 = {"User-Agent": "reComfyUI/1.0 (image idea search)", "Accept": "*/*"}
-PLAIN = {"danbooru.donmai.us": CURL, "aibooru.online": CURL, "e621.net": E621}
+PLAIN = {"danbooru.donmai.us": CURL, "aibooru.online": CURL, "e621.net": E621, "wallhaven.cc": E621,
+         "api.openverse.org": E621, "commons.wikimedia.org": E621, "backend.deviantart.com": E621}
+FEEDS = ("application/xml", "text/xml", "application/rss+xml")  # DeviantArt answers with RSS; the rest is JSON
 HEADERS = {
     "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36",
     "Accept": "application/json, text/plain, */*",
@@ -71,4 +74,5 @@ def setup(routes, require_own_page, key, on_this_computer):
                         return web.json_response({"error": f"HTTP {response.status}", "detail": body[:300].decode("utf-8", "replace")}, status=502)
         except (aiohttp.ClientError, TimeoutError) as error:
             return web.json_response({"error": f"{type(error).__name__}: {error}"}, status=502)
-        return web.Response(body=body, content_type="application/json", headers=NO_CACHE)
+        kind = response.content_type if response.content_type in FEEDS else "application/json"
+        return web.Response(body=body, content_type=kind, headers=NO_CACHE)

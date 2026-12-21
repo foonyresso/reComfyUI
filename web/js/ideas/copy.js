@@ -6,10 +6,13 @@ import { t } from "../lang/index.js";
 // The same switches as the prompt box (spaces instead of "_", escaped brackets).
 const prefs = () => ({ spaces: true, escape: true, ...JSON.parse(localStorage.recomfyBox ?? "{}") });
 
-// What is copied or sent on: the tags of a picture without the banned ones (settings, "Теги").
+// What is copied or sent on: the tags of a picture without the banned ones (settings, "Теги"). A site that gives a
+// title and keywords instead of tags (`item.text`) is copied as that text.
 export const allTags = item => item.raw
   ? cleanPrompt(item.prompt)
-  : keepTags(item.tags.map(tag => tag.name)).map(name => insertion(name, prefs())).join(", ");
+  : item.text
+    ? cleanPrompt(item.text)
+    : keepTags(item.tags.map(tag => tag.name)).map(name => insertion(name, prefs())).join(", ");
 
 let note;
 let timer = 0;

@@ -22,5 +22,6 @@ export async function complete(image) {
   const item = image.source;
   if (!item.ensure) return;
   await item.ensure();
-  Object.assign(image, { meta: clean(item.meta), resources: item.resources });
+  if (item.raw) Object.assign(image, { meta: clean(item.meta), resources: item.resources });
+  else Object.assign(image, { meta: { prompt: allTags(item) }, tags: keepTags(item.tags.map(tag => tag.name)).map(name => name.replace(/_/g, " ")) });
 }
