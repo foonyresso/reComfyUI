@@ -28,7 +28,7 @@ HEADERS = {
 
 
 # Danbooru's picture server turns away browsers the same way, so its pictures come through here too.
-PICTURE_HOSTS = {"cdn.donmai.us"}
+PICTURE_HOSTS = {"cdn.donmai.us": CURL}
 KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
 
 
