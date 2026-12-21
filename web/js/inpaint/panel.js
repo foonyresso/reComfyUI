@@ -26,13 +26,14 @@ let area = null; // { box, width, height } from the editor
 function plan() {
   if (!area?.box) {
     info.textContent = t("Зафарбуй кісточкою те, що треба перемалювати");
-    return;
+    return dispatchEvent(new CustomEvent("recomfy:inpaint-plan", { detail: null }));
   }
   const feather = Math.max(0, Number(field("inpaintFeather").value === "" ? 32 : field("inpaintFeather").value) || 0);
   const image = { width: area.width, height: area.height };
   const box = grow(area.box, feather, image);
   const run = region(box, image, { auto: mode.value === "auto", width: field("inpaintWidth").value, height: field("inpaintHeight").value });
   info.textContent = `${run.crop.w}×${run.crop.h} → ${run.width}×${run.height} (×${run.scale.toFixed(2)})`;
+  dispatchEvent(new CustomEvent("recomfy:inpaint-plan", { detail: { crop: run.crop, width: area.width, height: area.height } }));
 }
 addEventListener("recomfy:inpaint-area", event => { area = event.detail; plan(); });
 for (const key of ["inpaintAuto", "inpaintWidth", "inpaintHeight", "inpaintFeather"]) field(key).addEventListener("input", plan);

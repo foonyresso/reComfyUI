@@ -37,3 +37,25 @@ export function stopInpaint() {
 
 addEventListener("recomfy:mode", stopInpaint);
 
+
+// The frame of the area the run will redraw, over the whole picture, only while the base settings panel (where
+// its size is written) is open and no run is drawing. It follows zoom and hand: placed again every frame.
+const frame = document.getElementById("inpaint-frame");
+const panel = document.getElementById("panel-base");
+let plan = null;
+const wanted = () => !!plan && !region && panel.classList.contains("open") && document.body.dataset.mode === "inpaint";
+function follow() {
+  frame.hidden = !wanted();
+  if (!plan) return;
+  const r = editor.getBoundingClientRect(), { crop, width, height } = plan;
+  Object.assign(frame.style, {
+    left: `${r.left + crop.x / width * r.width}px`, top: `${r.top + crop.y / height * r.height}px`,
+    width: `${crop.w / width * r.width}px`, height: `${crop.h / height * r.height}px` });
+  requestAnimationFrame(follow);
+}
+addEventListener("recomfy:inpaint-plan", event => {
+  const was = plan;
+  plan = event.detail;
+  if (plan && !was) requestAnimationFrame(follow);
+  if (!plan) frame.hidden = true;
+});

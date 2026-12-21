@@ -2,3 +2,6 @@
 #inpaint-live { position: fixed; pointer-events: none; z-index: 2; }
 #inpaint-live[hidden] { display: none; }
 #inpaint-live img { width: 100%; height: 100%; object-fit: fill; display: block; }
+/* The area an inpaint run will redraw, shown only while the base settings panel is open. */
+#inpaint-frame { position: fixed; pointer-events: none; z-index: 2; border: 1px dashed #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / .6); }
+#inpaint-frame[hidden] { display: none; }
