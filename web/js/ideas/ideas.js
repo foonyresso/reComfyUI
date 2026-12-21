@@ -156,7 +156,7 @@ async function loadMore() {
       const lists = [];
       answers.forEach((answer, i) => {
         const id = asked[i].id;
-        if (answer.error) { cursors[id] = null; failed.set(asked[i].name, answer.error.message); return; }
+        if (answer.error) { cursors[id] = null; failed.set(asked[i].name, /429/.test(answer.error.message) ? t("просить почекати: забагато запитів") : answer.error.message); return; }
         cursors[id] = answer.next;
         message ||= answer.message ?? "";
         for (const item of answer.items) item.site ??= asked[i].name;
@@ -165,7 +165,9 @@ async function loadMore() {
       more = sites.some(s => cursors[s.id] !== null);
       found += grid.add(mix(lists));
     }
-    if (grid.items.length) status.textContent = more ? "" : t("Це все.");
+    // One site that does not answer does not stop the others: they go on, and its name is said.
+    const silent = failed.size ? t("Не відповіли: {0}.", [...failed].map(([name, why]) => `${name} (${why})`).join("; ")) : "";
+    if (grid.items.length) status.textContent = [more ? "" : t("Це все."), silent].filter(Boolean).join(" ");
     else if (failed.size && failed.size === sites.length) throw new Error([...failed].map(([name, why]) => `${name}: ${why}`).join("; "));
     else status.textContent = message || (floor ? t("Нічого не знайдено. Спробуй менше реакцій, інший тег або сайт.") : t("Нічого не знайдено. Спробуй інший тег або сайт."));
   } catch (error) {
