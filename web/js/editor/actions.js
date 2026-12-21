@@ -1,7 +1,8 @@
 // What can be done to layers: the panel's buttons and the shortcuts both call these.
-import { doc, activeLayer, insert, newLayer, newId, nextName, record, changed, makeCanvas, copyCanvas, writable, cover, indexOf } from "./doc.js";
+import { doc, activeLayer, pickedLayers, insert, newLayer, newId, nextName, record, changed, makeCanvas, copyCanvas, writable, cover, indexOf } from "./doc.js";
 import { flatten } from "./render.js";
 import { kinds } from "./adjust.js";
+import { opaqueBounds } from "./pixels.js";
 import { t } from "../lang/index.js";
 
 const filled = (color = "#fff") => {
@@ -50,21 +51,6 @@ export function selectedPixels(layer = activeLayer(), merged = false) {
   return { canvas, x: bounds.x, y: bounds.y };
 }
 
-function opaqueBounds(canvas) {
-  const { width, height } = canvas;
-  const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, width, height).data;
-  let x1 = width, y1 = height, x2 = -1, y2 = -1;
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (data[(y * width + x) * 4 + 3]) {
-        if (x < x1) x1 = x;
-        if (x > x2) x2 = x;
-        if (y < y1) y1 = y;
-        y2 = y;
-      }
-  return x2 < 0 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 };
-}
-
 // Clears the selected part of the active layer (or of its mask: hides it there).
 export function clearSelected() {
   const layer = activeLayer();
@@ -95,19 +81,31 @@ export function duplicate(cut = false) {
     addPicture(part.canvas, nextName(t("Шар")), part);
     return;
   }
+  // Every chosen layer gets its copy right above it; the copies stay chosen.
   record();
-  insert({ ...layer, id: newId(), name: `${layer.name} ${t("копія")}`,
-    canvas: copyCanvas(layer.canvas), mask: layer.mask && copyCanvas(layer.mask),
-    text: layer.text && { ...layer.text }, adjust: layer.adjust && { ...layer.adjust } });
+  const copies = [];
+  for (const source of pickedLayers()) {
+    const copy = { ...source, id: newId(), name: `${source.name} ${t("копія")}`,
+      canvas: copyCanvas(source.canvas), mask: source.mask && copyCanvas(source.mask),
+      text: source.text && { ...source.text }, adjust: source.adjust && { ...source.adjust } };
+    doc.layers.splice(indexOf(source) + 1, 0, copy);
+    copies.push(copy);
+  }
+  doc.active = copies.at(-1).id;
+  doc.picked = copies.slice(0, -1).map(copy => copy.id);
+  doc.editMask = false;
   changed("layers");
 }
 
-export function remove(layer = activeLayer()) {
-  if (!layer) return;
+// Deletes the chosen layers (or the given one).
+export function remove(layer = null) {
+  const gone = layer ? [layer] : pickedLayers();
+  if (!gone.length) return;
   record();
-  const at = indexOf(layer);
-  doc.layers.splice(at, 1);
+  const at = indexOf(gone[0]);
+  doc.layers = doc.layers.filter(l => !gone.includes(l));
   doc.active = (doc.layers[at - 1] ?? doc.layers[0])?.id ?? 0;
+  doc.picked = [];
   doc.editMask = false;
   changed("layers");
 }
@@ -133,8 +131,23 @@ export function moveTo(layer, to) {
   changed("layers");
 }
 
+// Ctrl/Cmd+E with several layers chosen: they become one, in the place of the top one, as they look together.
+function mergePicked() {
+  const chosen = pickedLayers();
+  record();
+  const result = newLayer({ name: chosen.at(-1).name, canvas: copyCanvas(flatten(chosen)) });
+  const at = indexOf(chosen.at(-1));
+  doc.layers.splice(at, 1, result);
+  doc.layers = doc.layers.filter(l => !chosen.includes(l));
+  doc.active = result.id;
+  doc.picked = [];
+  doc.editMask = false;
+  changed("layers");
+}
+
 // Ctrl/Cmd+E: the active layer is drawn into the one below, as it looks (mask, opacity, blend).
 export function mergeDown() {
+  if (pickedLayers().length > 1) return mergePicked();
   const layer = activeLayer();
   const at = indexOf(layer);
   const below = doc.layers[at - 1];

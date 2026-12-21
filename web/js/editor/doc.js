@@ -7,7 +7,8 @@
 //
 // Undo keeps whole copies of the layer list but shares canvases: a canvas is never drawn on after it was
 // recorded. writable() gives a fresh copy the first time something draws after record().
-export const doc = { width: 0, height: 0, layers: [], active: 0, selection: null, editMask: false, seen: [] };
+// `picked`: more layers chosen together with the active one (Ctrl/Shift+click in the panel).
+export const doc = { width: 0, height: 0, layers: [], active: 0, picked: [], selection: null, editMask: false, seen: [] };
 export const events = new EventTarget();
 export const changed = (what = "pixels") => events.dispatchEvent(new CustomEvent("change", { detail: what }));
 
@@ -40,6 +41,8 @@ export function newLayer(props = {}) {
 
 export const activeLayer = () => doc.layers.find(layer => layer.id === doc.active) ?? null;
 export const indexOf = layer => doc.layers.indexOf(layer);
+// The active layer and the other chosen ones, from the bottom up.
+export const pickedLayers = () => doc.layers.filter(layer => layer.id === doc.active || doc.picked.includes(layer.id));
 
 // A canvas of a layer that may be drawn on now (key: "canvas" or "mask").
 export function writable(layer, key = "canvas") {
@@ -49,10 +52,11 @@ export function writable(layer, key = "canvas") {
 
 const copyLayer = layer => ({ ...layer, text: layer.text && { ...layer.text }, adjust: layer.adjust && { ...layer.adjust } });
 const snapshot = () => ({ width: doc.width, height: doc.height, layers: doc.layers.map(copyLayer),
-  active: doc.active, selection: doc.selection, editMask: doc.editMask });
+  active: doc.active, picked: doc.picked, selection: doc.selection, editMask: doc.editMask });
 
 function restore(state) {
   Object.assign(doc, state, { layers: state.layers.map(copyLayer) });
+  doc.picked = (doc.picked ?? []).filter(id => doc.layers.some(layer => layer.id === id));
   fresh = new WeakSet();
   changed("all");
 }
@@ -91,7 +95,7 @@ export function forgetHistory() {
 
 // A whole new document, for instance from storage. Ids continue after the highest one.
 export function load(state) {
-  Object.assign(doc, { selection: null, editMask: false, seen: [] }, state);
+  Object.assign(doc, { selection: null, editMask: false, seen: [] }, state, { picked: [] });
   nextId = Math.max(0, ...doc.layers.map(layer => layer.id)) + 1;
   forgetHistory();
   changed("all");
@@ -99,6 +103,7 @@ export function load(state) {
 
 export function select(id, mask = false) {
   doc.active = id;
+  doc.picked = [];
   doc.editMask = mask && !!activeLayer()?.mask;
   changed("layers");
 }
@@ -116,6 +121,7 @@ export function insert(layer, above = activeLayer()) {
   const at = above ? indexOf(above) + 1 : doc.layers.length;
   doc.layers.splice(at, 0, layer);
   doc.active = layer.id;
+  doc.picked = [];
   doc.editMask = false;
 }
 

@@ -6,6 +6,7 @@ import { copy, cut } from "./clipboard.js";
 import { contentAwareFill } from "./repair.js";
 import { selectAll, deselect, invertSelection } from "./tools/select.js";
 import { nudge, commitTransform, cancelTransform, transforming } from "./tools/transform.js";
+import { cropping, applyCrop, resetCrop } from "./tools/crop.js";
 import { isTyping } from "./tools/text.js";
 import { prefs, savePrefs } from "./prefs.js";
 import { refreshOptions } from "./options.js";
@@ -17,7 +18,7 @@ const typing = "input, textarea, select, [contenteditable]";
 export const editorActive = () => document.body.dataset.mode === "i2i" && !generation.inert
   && !document.querySelector("dialog[open]") && !isTyping();
 
-const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyI: "picker", KeyW: "wand", KeyJ: "heal" };
+const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyI: "picker", KeyW: "wand", KeyJ: "heal", KeyC: "crop" };
 
 function withMod(code, shift) {
   switch (code) {
@@ -69,12 +70,13 @@ addEventListener("keydown", event => {
   if (done !== false) event.preventDefault();
 });
 
-// Enter keeps a transform and Escape takes it back, before the page's own Enter (Create) and Escape (Stop).
+// Enter keeps a transform or a crop and Escape takes it back, before the page's own Enter (Create) and Escape (Stop).
 addEventListener("keydown", event => {
-  if (!editorActive() || event.target.closest?.(typing) || !transforming()) return;
+  if (!editorActive() || event.target.closest?.(typing) || !(transforming() || cropping())) return;
   const enter = event.code === "Enter" || event.code === "NumpadEnter";
   if (!enter && event.code !== "Escape") return;
-  if (enter ? commitTransform() : cancelTransform()) {
+  const done = transforming() ? (enter ? commitTransform() : cancelTransform()) : (enter ? applyCrop() : resetCrop());
+  if (done) {
     event.preventDefault();
     event.stopImmediatePropagation();
   }

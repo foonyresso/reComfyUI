@@ -225,6 +225,7 @@
 
   <!-- The layer editor, only in i2i (js/editor/). Its canvas lies over the picture. -->
   <div id="editor" hidden>
+    <div class="backdrop"></div>
     <canvas class="view"></canvas>
     <canvas class="marks"></canvas>
     <textarea class="type" hidden spellcheck="false" aria-label="Текст"></textarea>
@@ -264,7 +265,7 @@
     <hr>
     <button type="button" data-tool="hand" title="Рука (H): тягни картинку, колесо миші — масштаб" aria-label="Рука"><svg class="icon" aria-hidden="true"><use href="#i-hand"/></svg></button>
     <button type="button" data-edit data-tool="transform" title="Трансформація (Ctrl+T або V)" aria-label="Трансформація"><svg class="icon" aria-hidden="true"><use href="#i-transform"/></svg></button>
-    <button type="button" data-edit data-tool="crop" title="Обрізка (ще не працює)" aria-label="Обрізка"><svg class="icon" aria-hidden="true"><use href="#i-crop"/></svg></button>
+    <button type="button" data-edit data-tool="crop" title="Кадрування (C)" aria-label="Обрізка"><svg class="icon" aria-hidden="true"><use href="#i-crop"/></svg></button>
     <button type="button" data-edit data-tool="brush" title="Пензель (B)" aria-label="Пензель"><svg class="icon" aria-hidden="true"><use href="#i-brush"/></svg></button>
     <button type="button" data-edit data-tool="heal" title="Відновлювальний пензель (J): прибирає цятки" aria-label="Відновлювальний пензель"><svg class="icon" aria-hidden="true"><use href="#i-heal"/></svg></button>
     <button type="button" data-edit data-tool="eraser" title="Гумка (E)" aria-label="Гумка"><svg class="icon" aria-hidden="true"><use href="#i-eraser"/></svg></button>

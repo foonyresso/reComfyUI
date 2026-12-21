@@ -1,50 +1,44 @@
-// Free transform (Ctrl/Cmd+T or V): a box with handles around the active layer's pixels.
+// Free transform (Ctrl/Cmd+T or V): a box with handles around the chosen layers' pixels (one or several).
 // Inside the box drags it, a corner scales (keeping the proportions; Shift frees them), a side scales one way,
-// outside the box rotates (Shift: steps of 15°). Every change is drawn again from the layer as it was when the
-// box appeared, so several drags lose no quality. Enter or another tool keeps it, Escape takes it back.
-import { doc, activeLayer, record, changed, makeCanvas, stepBack } from "../doc.js";
+// outside the box rotates (Shift: steps of 15°). Edges and middles stick to the picture's edges and middle and
+// to the other layers (Ctrl/Cmd held: no sticking). The box shows a rule-of-thirds grid.
+// Every change is drawn again from the layers as they were when the box appeared, so several drags lose no
+// quality. Enter or another tool keeps it, Escape takes it back.
+import { doc, pickedLayers, record, changed, makeCanvas, stepBack } from "../doc.js";
 import { toScreen, scale } from "../view.js";
+import { opaqueBounds } from "../pixels.js";
+import { collectLines, snapAxis, clearGuides, drawGuides, drawThirds } from "../snap.js";
 
-let session = null; // { layer, orig: {canvas, x, y, kind}, made, frame: {cx, cy, w, h, angle}, recorded }
+// { parts: [{ layer, canvas, x, y, kind, place, made }], start: {cx, cy, w, h}, frame: {cx, cy, w, h, angle}, recorded }
+let session = null;
 let drag = null;
 
 const rot = (x, y, a) => [x * Math.cos(a) - y * Math.sin(a), x * Math.sin(a) + y * Math.cos(a)];
 
-// The part of the canvas that has pixels.
-function opaque(canvas) {
-  const { width, height } = canvas;
-  const data = canvas.getContext("2d", { willReadFrequently: true }).getImageData(0, 0, width, height).data;
-  let x1 = width, y1 = height, x2 = -1, y2 = -1;
-  for (let y = 0; y < height; y++)
-    for (let x = 0; x < width; x++)
-      if (data[(y * width + x) * 4 + 3]) {
-        if (x < x1) x1 = x;
-        if (x > x2) x2 = x;
-        if (y < y1) y1 = y;
-        y2 = y;
-      }
-  return x2 < 0 ? null : { x: x1, y: y1, w: x2 - x1 + 1, h: y2 - y1 + 1 };
-}
-
 function begin() {
-  const layer = activeLayer();
   session = null;
-  if (!layer || layer.kind === "adjust") return;
-  const bounds = opaque(layer.canvas);
-  if (!bounds) return;
-  const canvas = makeCanvas(bounds.w, bounds.h);
-  canvas.getContext("2d").drawImage(layer.canvas, -bounds.x, -bounds.y);
-  session = {
-    layer, made: layer.canvas, recorded: false,
-    orig: { canvas, x: layer.x + bounds.x, y: layer.y + bounds.y, kind: layer.kind, place: { x: layer.x, y: layer.y } },
-    frame: { cx: layer.x + bounds.x + bounds.w / 2, cy: layer.y + bounds.y + bounds.h / 2, w: bounds.w, h: bounds.h, angle: 0 },
-  };
+  const parts = [];
+  for (const layer of pickedLayers()) {
+    if (layer.kind === "adjust") continue;
+    const b = opaqueBounds(layer.canvas);
+    if (!b) continue;
+    const canvas = makeCanvas(b.w, b.h);
+    canvas.getContext("2d").drawImage(layer.canvas, -b.x, -b.y);
+    parts.push({ layer, canvas, x: layer.x + b.x, y: layer.y + b.y, kind: layer.kind, place: { x: layer.x, y: layer.y }, made: layer.canvas });
+  }
+  if (!parts.length) return;
+  const left = Math.min(...parts.map(p => p.x)), top = Math.min(...parts.map(p => p.y));
+  const right = Math.max(...parts.map(p => p.x + p.canvas.width)), bottom = Math.max(...parts.map(p => p.y + p.canvas.height));
+  const start = { cx: (left + right) / 2, cy: (top + bottom) / 2, w: right - left, h: bottom - top };
+  session = { parts, start, frame: { ...start, angle: 0 }, recorded: false };
 }
 
-// The box is for the active layer as it is now; after undo or another layer it starts again.
+// The box is for the chosen layers as they are now; after undo or another choice it starts again.
 function current() {
-  const layer = activeLayer();
-  if (!session || session.layer !== layer || layer.canvas !== session.made || !doc.layers.includes(layer)) begin();
+  const chosen = pickedLayers().filter(layer => layer.kind !== "adjust");
+  const same = session && chosen.length === session.parts.length
+    && session.parts.every(p => chosen.includes(p.layer) && p.layer.canvas === p.made);
+  if (!same) begin();
   return session;
 }
 
@@ -53,32 +47,41 @@ const corners = f => [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([sx, sy]) => {
   return [f.cx + x, f.cy + y];
 });
 
-// Draws the original pixels through the frame into the layer.
+// Draws each layer's original pixels through the frame.
 function apply() {
-  const s = session;
-  const { orig, frame: f, layer } = s;
-  if (!s.recorded) { record(); s.recorded = true; }
-  const plain = f.angle === 0 && f.w === orig.canvas.width && f.h === orig.canvas.height;
-  if (plain && orig.kind === "text") {
-    // Only moved: a text stays a text.
-    layer.x = Math.round(orig.place.x + f.cx - (orig.x + f.w / 2));
-    layer.y = Math.round(orig.place.y + f.cy - (orig.y + f.h / 2));
-    s.made = layer.canvas;
-    return changed();
+  const { parts, start, frame: f } = session;
+  if (!session.recorded) { record(); session.recorded = true; }
+  const kx = f.w / start.w, ky = f.h / start.h;
+  const plain = f.angle === 0 && Math.abs(kx - 1) < 1e-9 && Math.abs(ky - 1) < 1e-9;
+  for (const part of parts) {
+    const { layer } = part;
+    const dx = f.cx - start.cx, dy = f.cy - start.cy;
+    if (plain) {
+      // Only moved: the pixels stay as they are, and a text stays a text.
+      layer.x = Math.round(part.place.x + dx);
+      layer.y = Math.round(part.place.y + dy);
+      if (layer.kind === "text" || layer.canvas === part.made) { part.made = layer.canvas; continue; }
+    }
+    // The part's corners through the frame: around the start centre, scaled, rotated, moved to the frame centre.
+    const map = (x, y) => {
+      const [rx, ry] = rot((x - start.cx) * kx, (y - start.cy) * ky, f.angle);
+      return [f.cx + rx, f.cy + ry];
+    };
+    const w = part.canvas.width, h = part.canvas.height;
+    const points = [map(part.x, part.y), map(part.x + w, part.y), map(part.x + w, part.y + h), map(part.x, part.y + h)];
+    const left = Math.floor(Math.min(...points.map(p => p[0]))), top = Math.floor(Math.min(...points.map(p => p[1])));
+    const right = Math.ceil(Math.max(...points.map(p => p[0]))), bottom = Math.ceil(Math.max(...points.map(p => p[1])));
+    const canvas = makeCanvas(right - left, bottom - top);
+    const ctx = canvas.getContext("2d");
+    ctx.imageSmoothingQuality = "high";
+    ctx.translate(f.cx - left, f.cy - top);
+    ctx.rotate(f.angle);
+    ctx.scale(kx, ky);
+    ctx.drawImage(part.canvas, part.x - start.cx, part.y - start.cy);
+    if (layer.kind === "text") { layer.kind = "pixel"; delete layer.text; }
+    Object.assign(layer, { canvas, x: left, y: top });
+    part.made = canvas;
   }
-  const points = corners(f);
-  const left = Math.floor(Math.min(...points.map(p => p[0]))), top = Math.floor(Math.min(...points.map(p => p[1])));
-  const right = Math.ceil(Math.max(...points.map(p => p[0]))), bottom = Math.ceil(Math.max(...points.map(p => p[1])));
-  const canvas = makeCanvas(right - left, bottom - top);
-  const ctx = canvas.getContext("2d");
-  ctx.imageSmoothingQuality = "high";
-  ctx.translate(f.cx - left, f.cy - top);
-  ctx.rotate(f.angle);
-  ctx.scale(f.w / orig.canvas.width, f.h / orig.canvas.height);
-  ctx.drawImage(orig.canvas, -orig.canvas.width / 2, -orig.canvas.height / 2);
-  if (layer.kind === "text") { layer.kind = "pixel"; delete layer.text; }
-  Object.assign(layer, { canvas, x: left, y: top });
-  s.made = canvas;
   changed();
 }
 
@@ -106,15 +109,17 @@ export function commitTransform() {
   const had = !!session?.recorded;
   session = null;
   drag = null;
+  clearGuides();
   if (had) changed("layers");
   return had;
 }
 
-// Escape: the layer goes back to how it was when the box appeared.
+// Escape: the layers go back to how they were when the box appeared.
 export function cancelTransform() {
   if (!session?.recorded) return false;
   session = null;
   drag = null;
+  clearGuides();
   stepBack();
   return true;
 }
@@ -128,20 +133,33 @@ export const transform = {
   down(p) {
     if (!current()) return;
     drag = { what: hit(p), from: p, frame: { ...session.frame } };
+    collectLines(session.parts.map(part => part.layer));
   },
   move(p, event) {
     if (!drag || !session) return;
+    const free = event.ctrlKey || event.metaKey;
     const f0 = drag.frame, f = session.frame;
     if (drag.what === "move") {
-      f.cx = f0.cx + Math.round(p.x - drag.from.x);
-      f.cy = f0.cy + Math.round(p.y - drag.from.y);
+      let cx = f0.cx + Math.round(p.x - drag.from.x), cy = f0.cy + Math.round(p.y - drag.from.y);
+      // The box's edges and middle stick (the bounds of a turned box).
+      const xs = corners({ ...f0, cx, cy }).map(c => c[0]), ys = corners({ ...f0, cx, cy }).map(c => c[1]);
+      const [l, r, t, b] = [Math.min(...xs), Math.max(...xs), Math.min(...ys), Math.max(...ys)];
+      cx += snapAxis("x", [l, (l + r) / 2, r], free);
+      cy += snapAxis("y", [t, (t + b) / 2, b], free);
+      Object.assign(f, { cx, cy });
     } else if (drag.what === "rotate") {
+      clearGuides();
       let a = f0.angle + Math.atan2(p.y - f0.cy, p.x - f0.cx) - Math.atan2(drag.from.y - f0.cy, drag.from.x - f0.cx);
       if (event.shiftKey) a = Math.round(a / (Math.PI / 12)) * (Math.PI / 12);
       f.angle = a;
     } else {
       const [hx, hy] = drag.what;
-      const [u, v] = rot(p.x - f0.cx, p.y - f0.cy, -f0.angle);
+      let [u, v] = rot(p.x - f0.cx, p.y - f0.cy, -f0.angle);
+      // An unturned box: the edge being dragged sticks.
+      if (f0.angle === 0) {
+        if (hx) u += snapAxis("x", [f0.cx + u], free); else snapAxis("x", [], true);
+        if (hy) v += snapAxis("y", [f0.cy + v], free); else snapAxis("y", [], true);
+      }
       const ax = -hx * f0.w / 2, ay = -hy * f0.h / 2; // the opposite side stays where it is
       let w = hx ? Math.max(1, (u - ax) * hx) : f0.w;
       let h = hy ? Math.max(1, (v - ay) * hy) : f0.h;
@@ -155,7 +173,7 @@ export const transform = {
     }
     apply();
   },
-  up() { drag = null; },
+  up() { drag = null; clearGuides(); },
   leave: commitTransform,
   cursor(p) {
     if (!current()) return "default";
@@ -165,6 +183,7 @@ export const transform = {
   marks(ctx) {
     if (!current()) return;
     const points = corners(session.frame).map(([x, y]) => toScreen(x, y));
+    drawThirds(ctx, points);
     ctx.lineWidth = devicePixelRatio;
     ctx.strokeStyle = "#fff";
     ctx.beginPath();
@@ -179,5 +198,6 @@ export const transform = {
       ctx.strokeStyle = "#000";
       ctx.strokeRect(x - r, y - r, r * 2, r * 2);
     }
+    drawGuides(ctx);
   },
 };

@@ -39,6 +39,7 @@ function row(layer) {
   item.dataset.id = layer.id;
   item.draggable = true;
   item.classList.toggle("active", layer.id === doc.active);
+  item.classList.toggle("picked", doc.picked.includes(layer.id));
   item.classList.toggle("hidden-layer", !layer.visible);
   const eye = document.createElement("button");
   eye.type = "button";
@@ -99,7 +100,7 @@ function row(layer) {
   name.title = t("Двічі клацни, щоб перейменувати");
   name.addEventListener("dblclick", () => rename(layer, name));
   item.append(name);
-  item.addEventListener("click", () => select(layer.id, false));
+  item.addEventListener("click", event => pick(layer, event));
   item.addEventListener("dragstart", event => {
     event.dataTransfer.setData("text/x-recomfy-layer", String(layer.id));
     event.dataTransfer.effectAllowed = "move";
@@ -130,6 +131,34 @@ function selectFrom(layer, fromMask, event) {
   if (!source) return;
   const [x, y] = fromMask || layer.kind === "adjust" ? [0, 0] : [layer.x, layer.y];
   selectPixels(source, x, y, mode);
+}
+
+// A click on a row: alone it chooses that layer; Ctrl/Cmd adds or takes it away from the chosen ones;
+// Shift chooses everything between the active layer and this one, as in a file manager.
+function pick(layer, event) {
+  if (event.shiftKey && doc.active) {
+    const from = doc.layers.findIndex(l => l.id === doc.active), to = doc.layers.indexOf(layer);
+    const [a, b] = from < to ? [from, to] : [to, from];
+    doc.picked = doc.layers.slice(a, b + 1).map(l => l.id).filter(id => id !== layer.id);
+    doc.active = layer.id;
+    doc.editMask = false;
+    return changed("layers");
+  }
+  if (event.ctrlKey || event.metaKey) {
+    if (layer.id === doc.active) {
+      // The active layer leaves the choice; the last other chosen one takes its place.
+      if (!doc.picked.length) return;
+      doc.active = doc.picked.at(-1);
+      doc.picked = doc.picked.slice(0, -1);
+    } else if (doc.picked.includes(layer.id)) doc.picked = doc.picked.filter(id => id !== layer.id);
+    else {
+      doc.picked = [...doc.picked, doc.active].filter(Boolean);
+      doc.active = layer.id;
+    }
+    doc.editMask = false;
+    return changed("layers");
+  }
+  select(layer.id, false);
 }
 
 function rename(layer, name) {
@@ -165,7 +194,8 @@ function showActive() {
   opacity.value = Math.round((layer?.opacity ?? 1) * 100);
   opacityValue.textContent = `${opacity.value}%`;
   for (const button of panel.querySelectorAll("[data-needs-layer]")) button.disabled = !layer;
-  panel.querySelector("[data-act=merge]").disabled = !layer || doc.layers[doc.layers.indexOf(layer) - 1]?.kind !== "pixel" && doc.layers[doc.layers.indexOf(layer) - 1]?.kind !== "text";
+  const below = doc.layers[doc.layers.indexOf(layer) - 1];
+  panel.querySelector("[data-act=merge]").disabled = !layer || !doc.picked.length && below?.kind !== "pixel" && below?.kind !== "text";
   panel.querySelector("[data-act=mask]").title = t(layer?.mask ? "Прибрати маску шару" : "Додати маску шару (з виділення, якщо воно є)");
 }
 

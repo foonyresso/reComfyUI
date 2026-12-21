@@ -8,6 +8,9 @@ import { tools } from "./tools/index.js";
 const root = document.getElementById("editor");
 const view = root.querySelector(".view");
 const marks = root.querySelector(".marks");
+const backdrop = root.querySelector(".backdrop");
+let cover = null; // the image's box, hidden under the backdrop
+let lastCover = "";
 const image = document.getElementById("image");
 const stage = document.getElementById("stage");
 const viewCtx = view.getContext("2d");
@@ -47,8 +50,11 @@ function measure() {
     const r = image.getBoundingClientRect();
     const [w] = image.dataset.size ? image.dataset.size.split("x").map(Number) : [image.naturalWidth];
     const k = r.width / w;
-    rect = { width: doc.width * k, height: doc.height * k, cx: r.left + r.width / 2, top: r.top };
+    // A picture cropped or grown in the editor stays centred where the image is; the image itself is covered.
+    rect = { width: doc.width * k, height: doc.height * k, cx: r.left + r.width / 2, top: r.top + (r.height - doc.height * k) / 2 };
+    cover = r;
   } else {
+    cover = null;
     const r = stage.getBoundingClientRect();
     const k = Math.min(1 / devicePixelRatio, r.width / doc.width, r.height / doc.height);
     rect = { width: doc.width * k, height: doc.height * k, cx: r.left + r.width / 2, top: r.top };
@@ -58,9 +64,14 @@ function measure() {
 
 function place() {
   const next = measure();
-  if (["left", "top", "width", "height"].every(k => Math.abs(next[k] - box[k]) < .01)) return;
+  const coverKey = cover ? `${cover.left},${cover.top},${cover.width},${cover.height}` : "";
+  if (["left", "top", "width", "height"].every(k => Math.abs(next[k] - box[k]) < .01) && coverKey === lastCover) return;
+  lastCover = coverKey;
   Object.assign(box, next);
   Object.assign(root.style, { left: `${box.left}px`, top: `${box.top}px`, width: `${box.width}px`, height: `${box.height}px` });
+  backdrop.hidden = !cover;
+  if (cover) Object.assign(backdrop.style, { left: `${cover.left - box.left}px`, top: `${cover.top - box.top}px`,
+    width: `${cover.width}px`, height: `${cover.height}px` });
   marks.width = Math.max(1, Math.round(box.width * devicePixelRatio));
   marks.height = Math.max(1, Math.round(box.height * devicePixelRatio));
   edgeKey = "";
