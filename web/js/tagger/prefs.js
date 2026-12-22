@@ -1,9 +1,9 @@
 // What the Tagger tab remembers. Each model has its own threshold, because their numbers mean different things.
 const KEY = "recomfyTagger";
 export const MODELS = [
-  { id: "wd-eva02-large-v3", name: "WD EVA02 Large v3", about: "Найточніша, але найповільніша", threshold: 0.35, files: ["tagger-wd-eva02", "tagger-wd-tags"] },
-  { id: "wd-swinv2-v3", name: "WD SwinV2 v3", about: "Швидша, трохи менш точна", threshold: 0.35, files: ["tagger-wd-swinv2", "tagger-wd-tags"] },
-  { id: "ml-danbooru-tresnet-d", name: "ML-Danbooru TResNet-D", about: "Легка, інший набір тегів", threshold: 0.7, files: ["tagger-ml-danbooru", "tagger-ml-tags"] },
+  { id: "wd-eva02-large-v3", name: "WD EVA02 Large v3", about: "Найточніша", threshold: 0.35, files: ["tagger-wd-eva02", "tagger-wd-tags"] },
+  { id: "wd-swinv2-v3", name: "WD SwinV2 v3", about: "Найшвидша, трохи менш точна", threshold: 0.35, files: ["tagger-wd-swinv2", "tagger-wd-tags"] },
+  { id: "ml-danbooru-tresnet-d", name: "ML-Danbooru TResNet-D", about: "Найповільніша, інший набір тегів", threshold: 0.7, files: ["tagger-ml-danbooru", "tagger-ml-tags"] },
 ];
 
 export const prefs = { model: MODELS[0].id, thresholds: {}, sort: "score", weights: false, boost: false, bannedOpen: false,
