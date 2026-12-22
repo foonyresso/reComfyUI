@@ -178,7 +178,7 @@ export const transform = {
   cursor(p) {
     if (!current()) return "default";
     const what = hit(p);
-    return what === "move" ? "move" : what === "rotate" ? "alias" : cursors[what.join()];
+    return what === "move" ? "move" : what === "rotate" ? 'url("img/cursors/rotate.svg") 16 16, alias' : cursors[what.join()];
   },
   marks(ctx) {
     if (!current()) return;

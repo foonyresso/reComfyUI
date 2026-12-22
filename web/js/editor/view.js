@@ -6,6 +6,7 @@ import { compose } from "./render.js";
 import { inpaintMode } from "./maskLayer.js";
 import { tools } from "./tools/index.js";
 import { pick } from "./tools/picker.js";
+import { holding } from "./hold.js";
 
 const root = document.getElementById("editor");
 const view = root.querySelector(".view");
@@ -20,7 +21,8 @@ const marksCtx = marks.getContext("2d");
 
 export const box = { left: 0, top: 0, width: 0, height: 0 };
 let tool = null;
-let picking = false; // Alt held with the brush or the text tool: the eyedropper for this drag
+let picking = false; // Alt held: the eyedropper for this drag
+let dragging = false; // a drag keeps its pointer whatever is pressed meanwhile
 let dirty = true;
 let running = false;
 let pointer = null;   // the last pointer position over the canvas, in picture pixels
@@ -137,7 +139,8 @@ function drawMarks(time) {
     a.fillRect(0, 0, ants.width, ants.height);
     marksCtx.drawImage(ants, 0, 0);
   }
-  tool?.marks?.(marksCtx, pointer);
+  // No brush circle under the eyedropper or the hand.
+  tool?.marks?.(marksCtx, root.dataset.hold && !dragging ? null : pointer);
 }
 
 function frame(time) {
@@ -162,15 +165,30 @@ export function useTool(name) {
   tool?.leave?.();
   tool = tools[name] ?? null;
   root.dataset.tool = name;
+  showCursor();
 }
 export const currentTool = () => tool;
 
+// The held key's pointer (css/editor/cursors.css), else the one the tool wants for this place.
+function showCursor() {
+  if (dragging) return;
+  const hold = holding();
+  root.dataset.hold = hold;
+  view.style.cursor = !hold && pointer && doc.width ? tool?.cursor?.(pointer) ?? "" : "";
+}
+addEventListener("recomfy:hold", showCursor);
+
 view.addEventListener("pointerdown", event => {
-  if (!tool || event.button !== 0 || !doc.width) return;
+  if (event.button !== 0 || !doc.width) return;
+  const hold = holding(event.altKey);
+  if (hold === "hand" || (!tool && hold !== "pick")) return; // canvas.js moves the picture
   event.preventDefault();
   view.setPointerCapture(event.pointerId);
   pointer = toDoc(event);
-  if (event.altKey && (tool === tools.brush || tool === tools.text)) {
+  root.dataset.hold = hold;
+  view.style.cursor = hold ? "" : view.style.cursor;
+  dragging = true;
+  if (hold === "pick") {
     picking = true;
     return pick(pointer);
   }
@@ -179,13 +197,15 @@ view.addEventListener("pointerdown", event => {
 view.addEventListener("pointermove", event => {
   pointer = toDoc(event);
   if (view.hasPointerCapture(event.pointerId)) picking ? pick(pointer) : tool?.move?.(pointer, event);
-  else if (doc.width) view.style.cursor = tool?.cursor?.(pointer) ?? "";
+  else showCursor();
 });
 const finish = event => {
   if (!view.hasPointerCapture(event.pointerId)) return;
   view.releasePointerCapture(event.pointerId);
-  if (picking) return void (picking = false);
-  tool?.up?.(toDoc(event), event);
+  dragging = false;
+  if (picking) picking = false;
+  else tool?.up?.(toDoc(event), event);
+  showCursor();
 };
 view.addEventListener("pointerup", finish);
 view.addEventListener("pointercancel", finish);

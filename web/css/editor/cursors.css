@@ -1,0 +1,13 @@
+/* The pointer over the editor's canvas, one for each tool and held key. Tools with handles (transform, crop)
+   set their own on the element (js/editor/view.js). Brush-like tools draw their circle instead of a pointer. */
+#editor[data-tool="hand"] .view { cursor: grab; }
+#editor:is([data-tool="brush"], [data-tool="eraser"], [data-tool="heal"], [data-tool="stamp"]) .view { cursor: none; }
+#editor:is([data-tool="marquee"], [data-tool="crop"]) .view { cursor: crosshair; }
+#editor[data-tool="lasso"] .view { cursor: url("../../img/cursors/lasso.svg") 3 28, crosshair; }
+#editor[data-tool="wand"] .view { cursor: url("../../img/cursors/wand.svg") 8 8, crosshair; }
+#editor[data-tool="text"] .view { cursor: text; }
+/* Held keys (js/editor/hold.js) win over the tool. */
+#editor[data-tool][data-hold="hand"] .view { cursor: grab; }
+#editor[data-tool][data-hold="pick"] .view { cursor: url("../../img/cursors/picker.svg") 3 29, crosshair; }
+#editor[data-tool][data-hold="source"] .view { cursor: url("../../img/cursors/source.svg") 16 16, crosshair; }
+body.panning #editor[data-tool] .view { cursor: grabbing; }

@@ -36,7 +36,8 @@ function setLevel(next) {
   fit();
 }
 
-// The point under the mouse stays under it while the picture grows or shrinks.
+// The point under the mouse stays under it while the picture grows or shrinks. A picture that fits whole
+// goes to the middle instead.
 function zoomAt(x, y, factor) {
   const [w, h] = size();
   if (image.hidden || !w) return;
@@ -45,6 +46,7 @@ function zoomAt(x, y, factor) {
   const [fx, fy] = [(x - box.left) / box.width, (y - box.top) / box.height];
   pan = { x: 0, y: 0 };
   setLevel(Math.min(MAX, Math.max(MIN, (level ?? fitScale(w, h)) * factor)));
+  if (w * level <= stage.clientWidth + 1 && h * level <= stage.clientHeight + 1) return;
   const now = image.getBoundingClientRect();
   pan = { x: x - fx * now.width - now.left, y: y - fy * now.height - now.top };
   fit();
@@ -65,11 +67,13 @@ generation.addEventListener("wheel", event => {
   zoomAt(event.clientX, event.clientY, Math.exp(-event.deltaY * lines * (event.ctrlKey ? 0.01 : 0.0015)));
 }, { passive: false });
 
-// The hand: drag with the left button when it is the chosen tool, or any time with the middle button.
+// The hand: drag with the left button when it is the chosen tool or Space is held (editor/hold.js), or any time
+// with the middle button.
 let drag = null;
 generation.addEventListener("pointerdown", event => {
   if (event.target.closest("footer, #dock, #toolbar, .panel, dialog")) return;
-  const hand = event.button === 0 && (localStorage.recomfyTool ?? "hand") === "hand";
+  const hand = event.button === 0
+    && (document.body.dataset.hold === "hand" || (localStorage.recomfyTool ?? "hand") === "hand");
   if (!hand && event.button !== 1) return;
   event.preventDefault();
   drag = { id: event.pointerId, x: event.clientX - pan.x, y: event.clientY - pan.y };
