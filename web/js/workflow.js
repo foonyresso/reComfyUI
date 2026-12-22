@@ -4,7 +4,7 @@ import { activeSet } from "./models/store.js";
 import { takeLoraTags, mergeLoras } from "./prompt/loras.js";
 import { addHires } from "./hires/graph.js";
 import { addAdetailer } from "./adetailer/graph.js";
-import { addSource } from "./img2img/graph.js";
+import { addSource } from "./i2i/graph.js";
 
 export const SIZE = 1024;
 
@@ -108,7 +108,7 @@ export async function buildWorkflow(prompt, own = {}) {
   }
   graph.positive = { class_type: "CLIPTextEncode", inputs: { clip, text: prompt } };
   graph.negative = { class_type: "CLIPTextEncode", inputs: { clip, text: negative.text } };
-  // i2i (`own.i2i`, made by img2img/prepare.js) starts from the source picture, t2i from an empty latent.
+  // i2i (`own.i2i`, made by i2i/prepare.js) starts from the source picture, t2i from an empty latent.
   let start = { latent: ["latent", 0], denoise: 1 };
   const size = own.i2i ? { width: own.i2i.width, height: own.i2i.height } : { width: number("width", SIZE), height: number("height", SIZE) };
   if (own.i2i) start = addSource(graph, own.i2i, vae);

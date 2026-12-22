@@ -10,7 +10,7 @@ import { takeInpaintPreview, stopInpaint } from "./inpaint/live.js";
 import { nodeText, stepText, adetailerText } from "./stages.js";
 import { finalSize } from "./hires/graph.js";
 import { activeScript } from "./scripts.js";
-import { prepareI2i } from "./img2img/prepare.js";
+import { prepareI2i } from "./i2i/prepare.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, go, image, empty] = ["form", "editors", "go", "image", "empty"].map($);

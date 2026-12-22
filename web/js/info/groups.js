@@ -7,7 +7,7 @@ import { passesFrom } from "../adetailer/a1111.js";
 const LABELS = {
   model: "Модель", loras: "LoRA", sampler: "Семплер", scheduler: "Розклад (scheduler)", steps: "Кроки",
   cfg: "CFG", seed: "Seed", size: "Розмір", modelHash: "Хеш моделі", vae: "VAE", vaeHash: "Хеш VAE",
-  denoise: "Denoise (Hires / img2img)", clipSkip: "Clip skip", time: "Час генерації", author: "Автор", created: "Створено",
+  denoise: "Denoise (Hires / i2i)", clipSkip: "Clip skip", time: "Час генерації", author: "Автор", created: "Створено",
   interface: "Інтерфейс",
 };
 const MAIN = ["sampler", "scheduler", "steps", "cfg", "seed", "size", "denoise", "clipSkip"];

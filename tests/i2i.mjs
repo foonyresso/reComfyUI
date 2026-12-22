@@ -1,6 +1,6 @@
-// node tests/img2img.mjs: the sizes of an i2i run.
+// node tests/i2i.mjs: the sizes of an i2i run.
 import assert from "node:assert/strict";
-import { plan, round64, ceil64 } from "../web/js/img2img/plan.js";
+import { plan, round64, ceil64 } from "../web/js/i2i/plan.js";
 
 const src = { width: 1000, height: 600 };
 // Resize to: the nearest multiples of 64.
@@ -27,4 +27,4 @@ assert.equal(plan({ width: 1024, height: 1024 }, { width: 1024, height: 1024, fi
 const by = plan({ width: 1000, height: 600 }, { by: true, scale: 1, fill: true });
 assert.equal(by.width, ceil64(1000));
 assert.equal(by.pad.left + by.inner.width + by.pad.right, by.width);
-console.log("img2img: ok");
+console.log("i2i: ok");

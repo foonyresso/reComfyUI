@@ -18,7 +18,7 @@ jobs:
       - run: node tests/info.mjs
       - run: node tests/batch.mjs
       - run: node tests/xyz.mjs
-      - run: node tests/img2img.mjs
+      - run: node tests/i2i.mjs
       - run: node tests/inpaint.mjs
 
   window:

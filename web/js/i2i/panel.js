@@ -1,5 +1,5 @@
 // The i2i block of the base settings: Resize to / by, the factor with the size it gives, denoise, what to do with the edges.
-// It shows only in i2i (css/img2img.css). The fields are remembered by options.js; this file only draws the choices.
+// It shows only in i2i (css/i2i.css). The fields are remembered by options.js; this file only draws the choices.
 import { clamp, plan } from "./plan.js";
 import { settings } from "../options.js";
 

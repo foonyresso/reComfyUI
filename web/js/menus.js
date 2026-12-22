@@ -23,7 +23,7 @@ export function show(name, pin = false) {
 
 for (const icon of icons) {
   const name = icon.dataset.panel;
-  icon.addEventListener("pointerenter", event => { if (event.pointerType === "mouse" && !pinned) show(name); });
+  icon.addEventListener("pointerenter", event => { if (event.pointerType === "mouse" && !pinned && !icon.disabled) show(name); });
   icon.addEventListener("click", () => show(pinned && current === name ? null : name, true));
 }
 dock.addEventListener("pointerenter", () => clearTimeout(timer));

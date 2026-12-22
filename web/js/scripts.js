@@ -17,4 +17,5 @@ show();
 // Scripts that run on their own (batch) have their own button and do not register.
 const scripts = new Map();
 export const register = script => scripts.set(script.id, script);
-export const activeScript = () => scripts.get(pick.value) ?? null;
+// Scripts work only in t2i (see unavailable.js): elsewhere Create makes one picture.
+export const activeScript = () => document.body.dataset.mode === "t2i" ? scripts.get(pick.value) ?? null : null;

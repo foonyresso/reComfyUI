@@ -1,7 +1,7 @@
 // The layer editor of i2i mode: layers like Photoshop's over the picture on screen, with brush, eraser,
 // selection, text, layer masks and adjustment layers. In t2i it is hidden and the picture is shown as usual.
 //
-// For i2i (js/img2img/source.js): editorSource() gives the flattened layers and the selection as a mask.
+// For i2i (js/i2i/source.js): editorSource() gives the flattened layers and the selection as a mask.
 // Every finished picture shown in #image while in i2i (a result, a dropped or pasted file) becomes a new layer.
 import { doc, events, changed, load, record, forgetHistory, newLayer, nextName, makeCanvas, canUndo, canRedo } from "./doc.js";
 import { addPicture } from "./actions.js";

@@ -1,5 +1,5 @@
 // i2i as ComfyUI nodes: the source picture is resized (or its missing edges are filled), encoded, and sampled with a denoise.
-// Returns the latent that the sampler starts from. `run` is the plan of js/img2img/prepare.js.
+// Returns the latent that the sampler starts from. `run` is the plan of js/i2i/prepare.js.
 
 export function addSource(graph, run, vae) {
   graph.source = { class_type: "LoadImage", inputs: { image: run.file } };

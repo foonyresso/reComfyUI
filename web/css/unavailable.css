@@ -1,0 +1,3 @@
+/* A tool that cannot be used now (js/unavailable.js): grey, and the pointer gets no answer from it. */
+:is(#rail, #toolbar) button[data-panel]:disabled, #toolbar button[data-tool]:disabled { opacity: 1; cursor: default; }
+:is(#rail button[data-panel], #toolbar button[data-tool]):disabled svg { opacity: .3; filter: grayscale(1); }
