@@ -1,6 +1,7 @@
-/* The Saving tab: the folder row. */
-#save-folder-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
-#save-folder { flex: 1; min-width: 180px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
-#save-folder-row button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
-#save-folder-row :disabled { opacity: .5; cursor: default; }
-#save-usual, #save-state { overflow-wrap: anywhere; }
+/* The Saving tab: a switch and a folder row for each kind of generation. */
+.save-kind { padding: 6px 0 10px; border-top: 1px solid var(--line); }
+.save-folder { display: flex; flex-wrap: wrap; gap: 8px; }
+.save-folder input { flex: 1; min-width: 180px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+.save-folder button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+.save-folder :disabled { opacity: .5; cursor: default; }
+#save-state { overflow-wrap: anywhere; }

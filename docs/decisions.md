@@ -76,8 +76,8 @@ computer. The sites are Civitai, Danbooru, Safebooru, Konachan and yande.re: the
 now need one, so they are left out. Pictures without tags are never shown.
 
 ## Where pictures are saved
-Asked for by the user: separate txt2img and img2img folders by default, or one folder of their own, a switch per
-kind, "Save" without a question and "Save as" opening at the same place. The folder is kept on the server, so a
+Asked for by the user: txt2img, i2i and inpaint each have a switch and a folder of their own (one shared folder was
+tried first and was not what was meant); empty means the usual txt2img or img2img folder. "Save" without a question and "Save as" opening at the same place. The folder is kept on the server, so a
 workflow sent over the network cannot write elsewhere. ComfyUI's `/view` only reaches its own folders, hence our
 `/recomfy/api/save/view`. The window for choosing is tkinter in a separate process: a web page cannot open the
 system's window at a given folder.

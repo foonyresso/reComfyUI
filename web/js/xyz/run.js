@@ -9,14 +9,14 @@ const pad = n => String(n).padStart(2, "0");
 const MIME = { webp: "image/webp", jpeg: "image/jpeg", png: "image/png" };
 
 // The grid goes to ComfyUI's output folder, beside the pictures, in a folder of its own for each day; with a folder
-// of the user's own, into that one. With txt2img saving switched off it only waits in ComfyUI's temporary folder.
+// of the user's own for txt2img, into that one. With txt2img saving switched off it only waits in ComfyUI's temporary folder.
 async function save(blob, suffix, keep) {
   const now = new Date();
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const name = `${day}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}${suffix}.${blob.type.split("/")[1].replace("jpeg", "jpg")}`;
   const headers = { "X-reComfyUI": "1" };
   // Only answered on the computer where ComfyUI runs; elsewhere the output folder is used.
-  const own = keep && (await fetch("api/save/folder", { headers }).then(r => r.ok ? r.json() : {}).catch(() => ({}))).folder;
+  const own = keep && (await fetch("api/save/folder", { headers }).then(r => r.ok ? r.json() : {}).catch(() => ({}))).folders?.txt2img;
   const type = keep && !own ? "output" : "temp";
   const form = new FormData();
   form.append("image", blob, name);

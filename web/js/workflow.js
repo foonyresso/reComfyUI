@@ -62,11 +62,11 @@ async function knowsInput(node, input) {
 
 // Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
 // it does not know the node yet, and then the plain PNG saving is used.
-// Where the picture goes and whether it is saved by itself (the Saving tab). Inpaint is img2img with its own switch.
+// Which folder the picture goes to and whether it is saved by itself (the Saving tab).
 function keeping(own) {
   if (!own.i2i) return { kind: "txt2img", keep: own.saveT2i ?? true };
-  const inpaint = document.body.dataset.mode === "inpaint";
-  return { kind: "img2img", keep: (inpaint ? own.saveInpaint : own.saveI2i) ?? true };
+  if (document.body.dataset.mode === "inpaint") return { kind: "inpaint", keep: own.saveInpaint ?? true };
+  return { kind: "img2img", keep: own.saveI2i ?? true };
 }
 
 async function saveNode(own, images) {

@@ -1,6 +1,6 @@
 // The addresses of finished pictures. ComfyUI serves its own folders at /view; a picture our save node put
-// elsewhere (the chosen folder, or img2img beside the output folder) comes as `recomfy_images` with a `place`.
-// `kind` (txt2img or img2img) rides along in the address, so Save knows which folder the picture belongs to.
+// elsewhere (a chosen folder, or img2img beside the output folder) comes as `recomfy_images` with a `place`.
+// `kind` (txt2img, img2img or inpaint) rides along in the address, so Save knows which folder the picture belongs to.
 export function pictureUrl(file) {
   const query = new URLSearchParams({ filename: file.filename, subfolder: file.subfolder,
     ...(file.place ? { place: file.place } : { type: file.type }), ...(file.kind && { kind: file.kind }) });

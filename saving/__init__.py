@@ -1,4 +1,4 @@
-"""The Save and "Save as" buttons, the folder setting, and serving pictures kept outside ComfyUI's folders."""
+"""The Save and "Save as" buttons, the folder settings, and serving pictures kept outside ComfyUI's folders."""
 import asyncio
 import filecmp
 import json
@@ -46,7 +46,8 @@ def copy_in(path, folder):
 
 
 def folders():
-    return {"folder": places.chosen(), "usual": {kind: places.usual(kind) for kind in places.KINDS}}
+    return {"folders": {kind: places.chosen(kind) for kind in places.KINDS},
+            "usual": {kind: places.usual(kind) for kind in places.KINDS}}
 
 
 def setup(routes, require_own_page):
@@ -65,11 +66,15 @@ def setup(routes, require_own_page):
 
     @routes.post("/recomfy/api/save/folder")
     async def folder_write(request):
-        """{"choose": title} opens the system's window; {"folder": path} sets it, "" goes back to the usual ones."""
+        """{"kind", "choose": title} opens the system's window; {"kind", "folder": path} sets it, "" goes back to the
+        usual one."""
         require_own_page(request)
         data = await request.json()
+        kind = data.get("kind")
+        if kind not in places.KINDS:
+            raise web.HTTPBadRequest()
         if "choose" in data:
-            start = places.chosen() or places.usual("txt2img")
+            start = places.folder_of(kind)
             os.makedirs(start, exist_ok=True)
             folder = await ask("folder", start, str(data["choose"]))
             if not folder:
@@ -84,7 +89,7 @@ def setup(routes, require_own_page):
                 os.makedirs(folder, exist_ok=True)
             except OSError:
                 raise web.HTTPBadRequest()
-        places.choose(folder)
+        places.choose(kind, folder)
         return web.json_response(folders())
 
     @routes.post("/recomfy/api/save/file")

@@ -217,7 +217,7 @@ def target(prefix, kind, keep):
             raise ValueError("The folder must be inside ComfyUI's output folder")
         os.makedirs(folder, exist_ok=True)
         return folder, os.path.join(prefix, day), {"type": "output"}
-    base, place = places.folder_of(kind), "custom" if places.chosen() else kind
+    base, place = places.folder_of(kind), places.place_of(kind)
     try:
         os.makedirs(os.path.join(base, day), exist_ok=True)
     except OSError as error:  # such as a drive that is not plugged in: the picture must not be lost
@@ -246,7 +246,7 @@ class ReComfySave:
                 "quality": ("INT", {"default": 100, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
             },
-            # `kind` (txt2img, img2img): the picture goes to the folder of its kind or the user's own one;
+            # `kind` (txt2img, img2img, inpaint): the picture goes to the folder of its kind;
             # `keep` off: only into ComfyUI's temporary folder, ready for the Save button.
             "optional": {"author": ("STRING", {"default": ""}), "kind": ("STRING", {"default": ""}),
                          "keep": ("BOOLEAN", {"default": True})},

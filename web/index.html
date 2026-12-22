@@ -261,14 +261,20 @@
       <label class="toggle">Звук, коли готово <span class="soon">скоро</span><input type="checkbox" role="switch" disabled></label>
     </div>
     <div class="pane" data-pane="save" hidden>
-      <h3>Зберігати самому</h3>
-      <label class="toggle">txt2img<input type="checkbox" role="switch" data-key="saveT2i" checked></label>
-      <label class="toggle">img2img<input type="checkbox" role="switch" data-key="saveI2i" checked></label>
-      <label class="toggle">Inpaint<input type="checkbox" role="switch" data-key="saveInpaint" checked></label>
-      <p class="note">Коли вимкнено, картинку збереже лише кнопка «Зберегти».</p>
-      <h3>Папка</h3>
-      <div id="save-folder-row"><input type="text" id="save-folder" placeholder="Типові папки" autocomplete="off" spellcheck="false" aria-label="Папка для картинок"><button type="button" id="save-choose">Обрати…</button><button type="button" id="save-reset">Типові</button></div>
-      <p id="save-usual" class="note"></p>
+      <p class="note">Перемикач: зберігати самому. Коли вимкнено, картинку збереже лише кнопка «Зберегти».</p>
+      <p class="note">Порожнє поле означає типову папку (вона показана сірим). Усередині папки за датами.</p>
+      <div class="save-kind" data-kind="txt2img">
+        <label class="toggle">txt2img<input type="checkbox" role="switch" data-key="saveT2i" checked></label>
+        <div class="save-folder"><input type="text" autocomplete="off" spellcheck="false" aria-label="Папка для txt2img"><button type="button" data-choose>Обрати…</button><button type="button" data-reset>Типова</button></div>
+      </div>
+      <div class="save-kind" data-kind="img2img">
+        <label class="toggle">i2i<input type="checkbox" role="switch" data-key="saveI2i" checked></label>
+        <div class="save-folder"><input type="text" autocomplete="off" spellcheck="false" aria-label="Папка для i2i"><button type="button" data-choose>Обрати…</button><button type="button" data-reset>Типова</button></div>
+      </div>
+      <div class="save-kind" data-kind="inpaint">
+        <label class="toggle">Inpaint<input type="checkbox" role="switch" data-key="saveInpaint" checked></label>
+        <div class="save-folder"><input type="text" autocomplete="off" spellcheck="false" aria-label="Папка для Inpaint"><button type="button" data-choose>Обрати…</button><button type="button" data-reset>Типова</button></div>
+      </div>
       <p id="save-state" class="note"></p>
     </div>
     <div class="pane" data-pane="interface" hidden>

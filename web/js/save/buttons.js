@@ -14,7 +14,8 @@ function download(url) {
 async function keep(url, ask) {
   const file = fileOf(url);
   if (!file) return download(url);
-  const kind = file.kind ?? (document.body.dataset.mode === "t2i" ? "txt2img" : "img2img");
+  const mode = document.body.dataset.mode;
+  const kind = file.kind ?? (mode === "t2i" ? "txt2img" : mode === "inpaint" ? "inpaint" : "img2img");
   try {
     const response = await fetch("api/save/file", { method: "POST", headers: { "X-reComfyUI": "1" },
       body: JSON.stringify({ file, kind, ask: ask ? t("Зберегти як") : "" }) });

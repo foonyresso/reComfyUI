@@ -1,6 +1,6 @@
-"""Where pictures are kept: a folder the user chose, or the usual txt2img / img2img folders.
+"""Where pictures are kept: for each kind of generation a folder the user chose, or the usual txt2img / img2img one.
 
-The chosen folder is stored by ComfyUI (reComfyUI/save.json in its user folder) and never comes with a workflow,
+The chosen folders are stored by ComfyUI (reComfyUI/save.json in its user folder) and never come with a workflow,
 so only somebody at this computer can point the saving somewhere else.
 """
 import json
@@ -8,43 +8,54 @@ import os
 
 import folder_paths
 
-KINDS = ("txt2img", "img2img")  # inpaint counts as img2img
-NAMES = {"txt2img": ("txt2img", "text2img"), "img2img": ("img2img",)}
+KINDS = ("txt2img", "img2img", "inpaint")
+# The names the usual folder of a kind can have. Inpaint's usual folder is img2img's.
+NAMES = {"txt2img": ("txt2img", "text2img"), "img2img": ("img2img",), "inpaint": ("img2img",)}
 PICTURES = (".png", ".jpg", ".jpeg", ".webp")
 CONFIG = os.path.join(folder_paths.get_user_directory(), "reComfyUI", "save.json")
 
 
-def chosen():
-    """The user's own folder, or "" for the usual ones."""
+def chosen(kind):
+    """The user's own folder for this kind, or "" for the usual one."""
     try:
         with open(CONFIG, encoding="utf-8") as f:
-            return str(json.load(f)["folder"])
-    except (OSError, ValueError, KeyError, TypeError):
+            saved = json.load(f)
+        # "folder": the one folder for everything that an earlier version had.
+        return str(saved["folders"].get(kind, "") if "folders" in saved else saved["folder"])
+    except (OSError, ValueError, KeyError, TypeError, AttributeError):
         return ""
 
 
-def choose(folder):
+def choose(kind, folder):
+    folders = {other: chosen(other) for other in KINDS}
+    folders[kind] = folder
     os.makedirs(os.path.dirname(CONFIG), exist_ok=True)
     with open(CONFIG, "w", encoding="utf-8") as f:
-        json.dump({"folder": folder}, f)
+        json.dump({"folders": folders}, f)
 
 
 def usual(kind):
-    """"txt2img" and "img2img" inside ComfyUI's output folder. When the output folder is itself one of the two (some
+    """"txt2img" or "img2img" inside ComfyUI's output folder. When the output folder is itself one of the two (some
     launchers point it at "Text2Img", with "Img2Img" beside it), the folders beside it are used."""
     root = os.path.realpath(folder_paths.get_output_directory())
-    if os.path.basename(root).lower() in NAMES["txt2img"] + NAMES["img2img"]:
-        if os.path.basename(root).lower() in NAMES[kind]:
+    name = os.path.basename(root).lower()
+    if name in NAMES["txt2img"] + NAMES["img2img"]:
+        if name in NAMES[kind]:
             return root
         parent = os.path.dirname(root)
-        for name in os.listdir(parent):
-            if name.lower() in NAMES[kind] and os.path.isdir(os.path.join(parent, name)):
-                return os.path.join(parent, name)
-    return os.path.join(root, kind)
+        for other in os.listdir(parent):
+            if other.lower() in NAMES[kind] and os.path.isdir(os.path.join(parent, other)):
+                return os.path.join(parent, other)
+    return os.path.join(root, NAMES[kind][0])
 
 
 def folder_of(kind):
-    return chosen() or usual(kind)
+    return chosen(kind) or usual(kind)
+
+
+def place_of(kind):
+    """How an address names the folder: "inpaint" for the usual one, "own-inpaint" for the user's."""
+    return f"own-{kind}" if chosen(kind) else kind
 
 
 def inside(root, *parts):
@@ -58,7 +69,8 @@ def locate(data):
     """The file behind a picture's address: ComfyUI's (type, subfolder, filename), or ours (place, subfolder, filename)."""
     place = data.get("place")
     if place:
-        root = chosen() if place == "custom" else usual(place) if place in KINDS else ""
+        kind = place.removeprefix("own-")
+        root = (chosen if place != kind else usual)(kind) if kind in KINDS else ""
     else:
         root = folder_paths.get_directory_by_type(str(data.get("type", "output")))
     if not root or not data.get("filename"):
