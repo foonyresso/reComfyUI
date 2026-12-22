@@ -1,0 +1,4 @@
+/* The "For a friend" tab of the settings window. */
+#guest-state { overflow-wrap: anywhere; }
+#guest-note:empty { display: none; }
+#settings [data-pane="guest"] .row button { flex: none; }

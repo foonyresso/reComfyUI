@@ -16,6 +16,7 @@ async function look() {
       }
     }
   } catch { /* ComfyUI is restarting */ }
-  setTimeout(look, document.hidden ? 5000 : 700);
+  // The friend's program (guest/) looks rarely: every look goes over the internet.
+  setTimeout(look, "guest" in document.documentElement.dataset ? 30000 : document.hidden ? 5000 : 700);
 }
 look();

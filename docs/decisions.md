@@ -87,3 +87,17 @@ The three models the user asked for are published as ONNX files, and plain torch
 one package ComfyUI does not bring itself. It is not in a `requirements.txt`, because installing it blindly can break a
 GPU build of it that another node uses; when it is missing the Tagger tab says so and everything else works.
 The model's weights are its confidence, 0.35 to 1, and the boost doubles the written number (asked for by the user).
+
+## The friend's program goes through a door of its own
+Asked for by the user: a friend generates on this computer over the internet, with a program sent as an archive, no
+installer and no password. ComfyUI has no login and other extensions add addresses to it, so it is never opened with
+`--listen`; `guest/door.py` listens on another port and only the addresses listed there exist. Hiding a button in the
+page is not protection: what the friend may not do is refused by the door. The key lies in the archive; "Change the key"
+makes old archives useless. The certificate is self-made and the program trusts only that one, so no domain is needed.
+The page comes from this computer, so the friend's program never has to be updated for a new version of the interface.
+
+The user's choices: no updates, Civitai browser, model deletion, Files tab or unbuilt tabs; covers, missing files
+(`downloads/catalog.json` only), Free RAM/VRAM and the PC load stay, and so does a restart of ComfyUI for when it hangs.
+The tagger's models (over a gigabyte) are not downloaded for the friend. Pictures of the friend stay only in ComfyUI's
+temporary folder here; their program saves them. The restart cannot help when the whole process is frozen or gone:
+that would need a separate watcher process.

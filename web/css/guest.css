@@ -1,0 +1,5 @@
+/* The friend's program (guest/): the page comes with <html data-guest>. What the friend does not have is marked
+   data-owner in index.html or made by scripts and listed here; the server refuses it as well (guest/door.py).
+   data-friend: what only the friend has. */
+:root[data-guest] :is([data-owner], #model-card .remove, .tagger-model button, .missing-files .find, #window) { display: none !important; }
+:root:not([data-guest]) [data-friend] { display: none !important; }

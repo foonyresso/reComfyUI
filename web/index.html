@@ -6,6 +6,7 @@
   <title>reComfyUI</title>
   <link rel="icon" href="img/icon.svg">
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/guest.css">
   <link rel="stylesheet" href="css/noise.css">
   <link rel="stylesheet" href="css/status.css">
   <link rel="stylesheet" href="css/controls.css">
@@ -66,6 +67,7 @@
   <link rel="stylesheet" href="css/models/image.css">
   <link rel="stylesheet" href="css/settings/civitai.css">
   <link rel="stylesheet" href="css/settings/tags.css">
+  <link rel="stylesheet" href="css/settings/guest.css">
   <link rel="stylesheet" href="css/theme.css">
   <script src="js/state.js"></script>
   <script src="js/theme.js"></script>
@@ -162,11 +164,11 @@
     <button type="button" role="tab" data-view="models" aria-selected="false">Моделі</button>
     <button type="button" role="tab" data-view="pnginfo" aria-selected="false">Метадані</button>
     <button type="button" role="tab" data-view="tagger" aria-selected="false">Tagger</button>
-    <button type="button" role="tab" data-view="merger" aria-selected="false">Model Merger</button>
-    <button type="button" role="tab" data-view="3d" aria-selected="false">3D</button>
-    <button type="button" role="tab" data-view="video" aria-selected="false">Відео</button>
-    <button type="button" role="tab" data-view="history" aria-selected="false">Історія</button>
-    <button type="button" role="tab" data-view="gallery" aria-selected="false">Галерея</button>
+    <button type="button" role="tab" data-view="merger" aria-selected="false" data-owner>Model Merger</button>
+    <button type="button" role="tab" data-view="3d" aria-selected="false" data-owner>3D</button>
+    <button type="button" role="tab" data-view="video" aria-selected="false" data-owner>Відео</button>
+    <button type="button" role="tab" data-view="history" aria-selected="false" data-owner>Історія</button>
+    <button type="button" role="tab" data-view="gallery" aria-selected="false" data-owner>Галерея</button>
     <button type="button" role="tab" data-view="ideas" aria-selected="false">Ідеї</button>
   </nav>
   <section id="page" role="tabpanel" hidden>
@@ -178,7 +180,7 @@
     <aside class="set" aria-label="Активний набір"></aside>
     <section class="library" aria-label="Бібліотека моделей">
       <div class="bar">
-        <button type="button" class="civitai-open" data-browse title="Шукати нові моделі на Civitai і завантажувати їх">Civitai</button>
+        <button type="button" class="civitai-open" data-browse data-owner title="Шукати нові моделі на Civitai і завантажувати їх">Civitai</button>
         <div class="kinds" role="group" aria-label="Тип моделей"></div>
         <div class="covers">
           <button type="button" title="Дістати з Civitai обкладинки моделей, у яких їх немає">Оновити відсутні</button>
@@ -282,21 +284,23 @@
       <button type="button" role="tab" data-tab="save">Збереження</button>
       <button type="button" role="tab" data-tab="interface">Інтерфейс</button>
       <button type="button" role="tab" data-tab="lists">Семплери</button>
-      <button type="button" role="tab" data-tab="files">Файли</button>
-      <button type="button" role="tab" data-tab="civitai">Civitai</button>
+      <button type="button" role="tab" data-tab="files" data-owner>Файли</button>
+      <button type="button" role="tab" data-tab="civitai" data-owner>Civitai</button>
       <button type="button" role="tab" data-tab="tags">Теги</button>
+      <button type="button" role="tab" data-tab="guest" data-owner>Для друга</button>
     </div>
     <div class="pane" data-pane="general">
-      <label class="toggle">Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
+      <label class="toggle" data-owner>Відкривати вікно разом із ComfyUI<input type="checkbox" role="switch" id="autostart" disabled checked></label>
       <label class="toggle">Показувати, як малюється<input type="checkbox" role="switch" data-key="preview" checked></label>
       <label class="toggle">Анімації<input type="checkbox" role="switch" data-key="animations" checked></label>
-      <label class="toggle">Перевіряти оновлення<input type="checkbox" role="switch" data-key="updateCheck" checked></label>
-      <div class="row"><span id="update-line"></span><button type="button" id="update-now">Перевірити зараз</button></div>
-      <div class="row" id="update-skipped" hidden><span></span><button type="button" id="update-forget">Показувати знову</button></div>
+      <label class="toggle" data-owner>Перевіряти оновлення<input type="checkbox" role="switch" data-key="updateCheck" checked></label>
+      <div class="row" data-owner><span id="update-line"></span><button type="button" id="update-now">Перевірити зараз</button></div>
+      <div class="row" id="update-skipped" data-owner hidden><span></span><button type="button" id="update-forget">Показувати знову</button></div>
       <label class="row">Формат збереження<select data-key="format"><option value="">WebP</option><option value="jpeg">JPEG</option><option value="png">PNG</option></select></label>
       <label class="row">Якість, % (WebP, JPEG)<input type="number" data-key="quality" placeholder="100" min="1" max="100"></label>
       <label class="row">Автор (нікнейм у файлі)<input type="text" data-key="author" placeholder="Не вказано" maxlength="60"></label>
       <label class="toggle">Метадані у файлі<input type="checkbox" role="switch" data-key="metadata" checked></label>
+      <div class="row" data-friend><span id="comfy-restart-state">Якщо генерація зависла</span><button type="button" id="comfy-restart">Перезапустити ComfyUI</button></div>
       <label class="toggle">Звук, коли готово <span class="soon">скоро</span><input type="checkbox" role="switch" disabled></label>
     </div>
     <div class="pane" data-pane="save" hidden>
@@ -336,6 +340,17 @@
       <p class="note">Ці теги не копіюються і не надсилаються далі, коли береш теги з картинки на вкладці «Ідеї». Один тег на рядок або через кому. Зірочка замінює будь-який текст: «*patreon*» прибирає «patreon logo», «patreon username» та схожі.</p>
       <textarea id="tags-banned" rows="8" spellcheck="false" autocomplete="off" aria-label="Теги, які не копіюються"></textarea>
       <div class="row"><button type="button" id="tags-reset">Типовий список</button></div>
+    </div>
+    <div class="pane" data-pane="guest" hidden>
+      <p class="note">Друг отримує архів із програмою, розпаковує його і генерує на твоєму ПК у цьому ж інтерфейсі. Видаляти моделі, качати їх, бачити твої картинки чи міняти твої налаштування він не може. Його картинки зберігаються в нього.</p>
+      <label class="toggle">Пускати друга<input type="checkbox" role="switch" id="guest-enabled" disabled></label>
+      <p id="guest-state" class="note" role="status"></p>
+      <label class="row">Порт на цьому ПК<input type="number" id="guest-port" min="1024" max="65535" disabled></label>
+      <label class="row">Адреса для друга<input type="text" id="guest-address" placeholder="203.0.113.5:8443" spellcheck="false" autocomplete="off" disabled></label>
+      <p class="note">Адреса — це зовнішня IP-адреса твого роутера і порт, який на ньому відкрито.</p>
+      <div class="row"><span>Архів для друга (Windows)</span><button type="button" id="guest-archive" disabled>Створити архів</button></div>
+      <div class="row"><span>Старі архіви перестануть працювати</span><button type="button" id="guest-key" disabled>Змінити ключ</button></div>
+      <p id="guest-note" class="note" role="status"></p>
     </div>
     <div class="pane" data-pane="files" hidden>
       <p id="files-off" class="note" hidden>Список файлів доступний на комп'ютері з ComfyUI після його перезапуску.</p>
@@ -661,6 +676,8 @@
   <script type="module" src="js/settings/updates.js"></script>
   <script type="module" src="js/settings/civitai.js"></script>
   <script type="module" src="js/settings/tags.js"></script>
+  <script type="module" src="js/settings/guest.js"></script>
+  <script type="module" src="js/settings/comfyrestart.js"></script>
   <script type="module" src="js/downloads/notice.js"></script>
   <script type="module" src="js/updates/notice.js"></script>
   <script type="module" src="js/sysstats.js"></script>

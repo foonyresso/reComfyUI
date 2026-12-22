@@ -46,11 +46,12 @@ def unpack(archive, folder):
                 os.chmod(path, mode)
 
 
-def install():
-    """Returns the path of the Electron program, downloading it when it is not there yet."""
-    name = target()
+def install(name=None):
+    """Returns the path of the Electron program, downloading it when it is not there yet. `name`: for another system
+    than this one (guest/archive.py packs the Windows one)."""
+    name = name or target()
     folder = os.path.join(RUNTIME, f"{VERSION}-{name}")
-    program = os.path.join(folder, *PROGRAM[sys.platform].split("/"))
+    program = os.path.join(folder, *PROGRAM[name.split("-")[0]].split("/"))
     if os.path.isfile(program):
         return program
     url = f"https://github.com/electron/electron/releases/download/v{VERSION}/electron-v{VERSION}-{name}.zip"

@@ -16,7 +16,7 @@ import folder_paths
 from comfy.cli_args import args
 from server import PromptServer
 
-from . import civitai, downloads, ideas, metadata, reveal, saving, sysstats, tagger, updates
+from . import civitai, downloads, guest, ideas, metadata, reveal, saving, sysstats, tagger, updates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
@@ -199,10 +199,19 @@ tagger.setup(routes, require_own_page)
 updates.setup(routes, require_own_page)
 
 
+def page_file(name):
+    """The path of a file of the page, or None when there is none or the name leads out of web/."""
+    path = os.path.realpath(os.path.join(WEB, name or "index.html"))
+    return path if path.startswith(WEB + os.sep) and os.path.isfile(path) else None
+
+
+guest.setup(routes, require_own_page, page_file)
+
+
 @routes.get("/recomfy/{path:.*}")
 async def static(request):
-    path = os.path.realpath(os.path.join(WEB, request.match_info["path"] or "index.html"))
-    if not path.startswith(WEB + os.sep) or not os.path.isfile(path):
+    path = page_file(request.match_info["path"])
+    if not path:
         raise web.HTTPNotFound()
     return web.FileResponse(path, headers=NO_CACHE)
 
