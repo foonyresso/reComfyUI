@@ -106,7 +106,8 @@ that would need a separate watcher process.
 Asked for by the user: the settings of their latest picture (euler, simple, 8 steps, CFG 1, 896x1536, Hires fix 1.5 with
 8 steps at 0.35) are the defaults, with a random seed. They suit fast (distilled) models; an ordinary checkpoint needs more
 steps and CFG, and an emptied field is still automatic. Only a new install is filled with them: mixing them into settings
-somebody already has would spoil their pictures. Every block of settings has its own Reset button (also asked for)
+somebody already has would spoil their pictures. "Auto" takes the model of that picture when the computer has it, because
+the steps and CFG suit that model; a model somebody chose is kept. Every block of settings has its own Reset button (also asked for)
 instead of one for everything.
 
 ## "Surprise me" is word banks and rules, not a language model

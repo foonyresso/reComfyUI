@@ -5,11 +5,14 @@ import { takeLoraTags, mergeLoras } from "./prompt/loras.js";
 import { addHires } from "./hires/graph.js";
 import { addAdetailer } from "./adetailer/graph.js";
 import { addSource, addPaste } from "./i2i/graph.js";
+import { BASE, MODEL } from "./reset/values.js";
 
 export const SIZE = 1024;
 
-// Model files that come without a text encoder and VAE. First match wins.
+// Model files that come without a text encoder and VAE. First match wins, so the first one is the default model.
 const FAMILIES = [
+  { match: MODEL, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
+    steps: Number(BASE.steps), cfg: Number(BASE.cfg), sampler: BASE.sampler, scheduler: BASE.scheduler },
   { match: /anima.*turbo/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,
     steps: 8, cfg: 1.4, sampler: "euler_ancestral", scheduler: "beta" },
   { match: /anima/i, clip: /qwen_3_06b/i, clipType: "stable_diffusion", vae: /qwen_image_vae/i,

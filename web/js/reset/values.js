@@ -1,6 +1,8 @@
 // The default generation settings: a new install starts with them and the Reset buttons bring them back.
 // Taken from a picture the user made (see docs/decisions.md). An empty value means automatic. Pure.
 export const BASE = { sampler: "euler", scheduler: "simple", steps: "8", cfg: "1", seed: "" };
+// The model of that picture: these steps and CFG suit it, not every model.
+export const MODEL = /(^|[\\/])BONYE_LUST_sem-real_0\.1\.6\.7\.safetensors$/i;
 export const SIZE = { width: "896", height: "1536" };
 export const RATIO = "16:9"; // the ratio button that belongs to SIZE
 export const I2I = { i2iResize: "", i2iScale: "1", i2iFill: "", i2iFeather: "", i2iDenoise: "0.6" };
