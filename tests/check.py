@@ -38,7 +38,7 @@ def launcher():
             self.send_header("Content-Type", "text/html")
             self.end_headers()
             self.wfile.write(b"<title>stub</title>")
-            if "Electron" in self.headers.get("User-Agent", ""):
+            if "reComfyUIWindow" in self.headers.get("User-Agent", ""):
                 opened.set()
 
         def log_message(self, *args):

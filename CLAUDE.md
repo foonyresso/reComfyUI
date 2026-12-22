@@ -107,7 +107,7 @@ The user's design references: [docs/design/](docs/design/README.md).
 | `web/js/state.js` | Copies every `localStorage` key starting with `recomfy` to `reComfyUI-state.json` in ComfyUI's user folder and back |
 | `web/js/desktop.js` | The "open in a window" button, shown only in a browser on the same computer |
 | `desktop/launch.py` | Downloads Electron once (fixed version, checked sum) into `desktop/runtime/`, starts the window |
-| `desktop/app/` | The Electron window (opens at 90% of the main screen): `main.js`, and `waiting.html` shown until ComfyUI answers |
+| `desktop/app/` | The Electron window (opens at 90% of the main screen): `main.js` (its user agent drops "Electron", which Danbooru refuses, and says `reComfyUIWindow/1` instead: that word is how the page, `downloads/` and `tests/check.py` know they are in the window), and `waiting.html` shown until ComfyUI answers |
 | `reComfyUI.bat`, `reComfyUI.sh` | What the user starts; they find ComfyUI's Python by relative paths |
 | `tests/prompt.mjs`, `tests/tags_sample.csv` | `node tests/prompt.mjs`: weights, tag search, colours |
 | `tests/info.mjs` | `node tests/info.mjs`: reading image metadata |

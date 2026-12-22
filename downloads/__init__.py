@@ -177,7 +177,7 @@ def setup(routes, require_own_page):
         key = (await request.json()).get("key")
         if key not in installed():
             raise web.HTTPNotFound()
-        if key.startswith("window/") and "Electron" in request.headers.get("User-Agent", ""):
+        if key.startswith("window/") and "reComfyUIWindow" in request.headers.get("User-Agent", ""):
             return web.json_response({"error": "in_use"}, status=409)
         try:
             delete(key)

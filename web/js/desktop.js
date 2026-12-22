@@ -4,7 +4,7 @@ import { t } from "./lang/index.js";
 const button = document.getElementById("window");
 const label = button.textContent;
 
-if (!navigator.userAgent.includes("Electron")) {
+if (!navigator.userAgent.includes("reComfyUIWindow")) {
   fetch("api/desktop").then(r => r.ok ? r.json() : {}).then(a => { button.hidden = !a.available; }).catch(() => {});
 }
 

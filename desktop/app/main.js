@@ -47,7 +47,8 @@ async function open() {
     x: area.x + Math.round((area.width - width) / 2), y: area.y + Math.round((area.height - height) / 2),
     backgroundColor: "#121419", title: "reComfyUI", icon });
   // Some sites (Danbooru's firewall) refuse a client that calls itself Electron; the window then asks them like Chrome.
-  window.webContents.setUserAgent(window.webContents.getUserAgent().replace(/ (Electron|reComfyUI)\/\S+/g, ""));
+  // The page and ComfyUI still need to know they are in the window, so it adds its own word, `reComfyUIWindow`.
+  window.webContents.setUserAgent(window.webContents.getUserAgent().replace(/ (Electron|reComfyUI)\/\S+/g, "") + " reComfyUIWindow/1");
   if (!await isReady()) {
     await window.loadFile(path.join(__dirname, "waiting.html"));
     while (!window.isDestroyed() && !await isReady()) await new Promise(r => setTimeout(r, 1000));
