@@ -767,7 +767,7 @@ export default {
   "Пускати друга": "Let the friend in",
   "Порт на цьому ПК": "Port on this PC",
   "Адреса для друга": "Address for the friend",
-  "Адреса — це зовнішня IP-адреса твого роутера і порт, який на ньому відкрито.": "The address is the outside IP address of your router and the port opened on it.",
+  "Адреса — це зовнішня IP-адреса твого роутера і порт, який на ньому відкрито. Перевірка: на телефоні вимкни Wi-Fi і відкрий у браузері https:// та цю адресу. Телефон попередить про сертифікат, погодься. Має з'явитися «Зв'язок працює».": "The address is the outside IP address of your router and the port opened on it. To check: turn off Wi-Fi on a phone and open https:// and this address in its browser. The phone warns about the certificate, go on. It should say \"Connection works\".",
   "Архів для друга (Windows)": "Archive for the friend (Windows)",
   "Створити архів": "Make the archive",
   "Старі архіви перестануть працювати": "Old archives will stop working",

@@ -1,6 +1,7 @@
 """The port the friend's program connects to. It is a small server beside ComfyUI's: encrypted, every request needs the
-key from the archive, and only the addresses listed in open() exist. What is not there (ComfyUI's other addresses, other
-extensions, deleting, the user's settings and key, updates) answers 404.
+key from the archive (but for the bare address, which only says that the connection works), and only the addresses
+listed in open() exist. What is not there (ComfyUI's other addresses, other extensions, deleting, the user's settings
+and key, updates) answers 404.
 
 It runs in a thread of its own, so it still answers, and can restart ComfyUI, when ComfyUI's own server is stuck.
 """
@@ -29,6 +30,12 @@ READ = {"files": (), "wildcards": (), "tags": (), "models": (), "models/preview"
         "civitai/gallery": ("version",), "stats": ()}
 
 
+# What a browser sees at the bare address: the user checks the router with a phone, and an empty answer looks broken.
+WORKS = """<!DOCTYPE html><html lang="uk"><meta charset="utf-8"><meta name="viewport" content="width=device-width">
+<title>OK</title><body style="font:20px system-ui;text-align:center;padding:20vh 1em"><h1>Зв'язок працює</h1>
+<p>Connection works</p></body></html>"""
+
+
 def comfy_address():
     host = args.listen.split(",")[0]
     host = "127.0.0.1" if host in ("0.0.0.0", "::", "") else f"[{host}]" if ":" in host else host
@@ -42,6 +49,8 @@ def error(message, status=400):
 
 @web.middleware
 async def only_with_key(request, handler):
+    if request.method == "GET" and request.path == "/":
+        return web.Response(text=WORKS, content_type="text/html", headers={"Cache-Control": "no-store"})
     given = request.headers.get("Authorization", "").encode("utf-8", "surrogateescape")
     right = f"Bearer {config.read()['key']}".encode()
     # Compared as digests: neither the length nor the time of the comparison says anything about the key.
