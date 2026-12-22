@@ -10,7 +10,8 @@ export async function prepareI2i(own = settings()) {
   // Inpaint: the editor crops a region around the painted area and says what size to work at (inpaint/region.js).
   const source = await getSource(inpaint ? { auto: own.inpaintAuto === "auto", width: own.inpaintWidth, height: own.inpaintHeight, feather: own.inpaintFeather === undefined || own.inpaintFeather === "" ? 32 : Number(own.inpaintFeather) } : null);
   const sent = await sendSource(source);
-  const run = inpaint ? { width: source.gen.width, height: source.gen.height, fill: false } : plan(source, {
+  const run = inpaint ? { width: source.gen.width, height: source.gen.height, fill: false,
+    paste: { file: sent.full, crop: source.crop } } : plan(source, {
     by: own.i2iResize === "by", scale: own.i2iScale || 1,
     width: Number(own.width), height: Number(own.height),
     fill: own.i2iFill === "fill", feather: own.i2iFeather ?? 40,

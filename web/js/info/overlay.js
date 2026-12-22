@@ -42,7 +42,7 @@ async function show() {
   const effect = animationsOn() ? scan(rect, undefined, image) : null;
   open = { effect, card: null, token };
   button.setAttribute("aria-pressed", true);
-  const [meta] = await Promise.all([metaOf(image.dataset.meta || image.currentSrc), effect?.done]);
+  const [meta] = await Promise.all([metaOf(image.currentSrc), effect?.done]);
   if (token.cancelled) return;
   const card = createPanel(meta, { onClose: closeInfo, onSend: (data, whole) => { const said = sendToGenerator(data); if (whole) closeInfo(); return said; } });
   card.classList.add("floating");

@@ -76,7 +76,6 @@ async function show(url, isPreview = false) {
   if (isPreview && (!job || turn !== shown)) return URL.revokeObjectURL(url);
   if (!isPreview) { stopLive(); stopInpaint(); } // the finished picture, or the last one again
   image.dataset.size = size;
-  delete image.dataset.meta; // a new picture has its own metadata
   image.src = url;
   image.hidden = false;
   link(isPreview ? null : url);

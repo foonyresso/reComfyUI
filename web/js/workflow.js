@@ -4,7 +4,7 @@ import { activeSet } from "./models/store.js";
 import { takeLoraTags, mergeLoras } from "./prompt/loras.js";
 import { addHires } from "./hires/graph.js";
 import { addAdetailer } from "./adetailer/graph.js";
-import { addSource } from "./i2i/graph.js";
+import { addSource, addPaste } from "./i2i/graph.js";
 
 export const SIZE = 1024;
 
@@ -120,7 +120,9 @@ export async function buildWorkflow(prompt, own = {}) {
   graph.decode = { class_type: "VAEDecode", inputs: { samples: await addHires(graph, own, { vae, ...size }), vae } };
   const image = await addAdetailer(graph, own, ["decode", 0], { model, clip, vae, sampler: graph.sampler.inputs,
     prompt, negative: graph.negative.inputs.text });
+  // Inpaint: only the region was redrawn; it goes back into the whole picture before saving.
+  const saved = own.i2i?.paste ? addPaste(graph, own.i2i, image) : image;
   // `noSave`: the picture is only shown (ComfyUI keeps it in its temporary folder), such as a cell of a plot.
-  graph.save = own.noSave ? { class_type: "PreviewImage", inputs: { images: image } } : await saveNode(own, image);
+  graph.save = own.noSave ? { class_type: "PreviewImage", inputs: { images: saved } } : await saveNode(own, saved);
   return graph;
 }

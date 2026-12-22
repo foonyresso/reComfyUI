@@ -37,5 +37,7 @@ async function upload(blob, name) {
 export async function sendSource(source) {
   const file = await upload(source.image, "recomfy-i2i-source.png");
   const mask = source.mask ? await upload(source.mask, "recomfy-i2i-mask.png") : null;
-  return { file, mask };
+  // Inpaint: the whole picture, for putting the redrawn region back into it.
+  const full = source.full ? await upload(source.full, "recomfy-i2i-full.png") : null;
+  return { file, mask, full };
 }

@@ -25,3 +25,14 @@ export function addSource(graph, run, vae) {
   graph.sourceNoise = { class_type: "SetLatentNoiseMask", inputs: { samples: ["sourceLatent", 0], mask: ["sourceMaskBack", 0] } };
   return { latent: ["sourceNoise", 0], denoise: run.denoise };
 }
+
+// Inpaint: the region that came out of the sampler is shrunk to its old size and put back into the whole picture,
+// through the soft mask, so what ComfyUI saves is the whole picture. `run.paste` is made by i2i/prepare.js.
+export function addPaste(graph, run, image) {
+  const { crop, file } = run.paste;
+  graph.pasteFull = { class_type: "LoadImage", inputs: { image: file } };
+  graph.pasteSize = { class_type: "ImageScale", inputs: { image, upscale_method: "lanczos", width: crop.w, height: crop.h, crop: "disabled" } };
+  graph.pasteComposite = { class_type: "ImageCompositeMasked", inputs: {
+    destination: ["pasteFull", 0], source: ["pasteSize", 0], x: crop.x, y: crop.y, resize_source: false, mask: ["sourceMask", 0] } };
+  return ["pasteComposite", 0];
+}

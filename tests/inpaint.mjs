@@ -35,3 +35,13 @@ assert.ok(r.width <= 2368 && r.height <= 2368 && r.width * r.height <= 2048 * 20
 r = region({ x: 10, y: 10, w: 50, h: 50 }, { width: 400, height: 300 }, { auto: true });
 assert.ok(r.crop.x >= 0 && r.crop.y >= 0 && r.crop.x + r.crop.w <= 400 && r.crop.y + r.crop.h <= 300);
 console.log("inpaint: ok");
+
+// The graph puts the redrawn region back into the whole picture before saving.
+import { addPaste } from "../web/js/i2i/graph.js";
+const graph = {};
+const out = addPaste(graph, { paste: { file: "reComfyUI/full.png", crop: { x: 10, y: 20, w: 300, h: 200 } } }, ["decode", 0]);
+assert.deepEqual(out, ["pasteComposite", 0]);
+assert.equal(graph.pasteComposite.class_type, "ImageCompositeMasked");
+assert.deepEqual([graph.pasteComposite.inputs.x, graph.pasteComposite.inputs.y], [10, 20]);
+assert.deepEqual([graph.pasteSize.inputs.width, graph.pasteSize.inputs.height], [300, 200]);
+console.log("inpaint graph: ok");

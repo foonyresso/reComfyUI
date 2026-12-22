@@ -49,9 +49,11 @@ export async function editorSource(inpaint = null) {
       cut.getContext("2d").drawImage(canvas, crop.x, crop.y, crop.w, crop.h, 0, 0, crop.w, crop.h);
       return cut;
     };
-    pendingMask = { canvas: painted.canvas, width: doc.width, height: doc.height, crop, gen: { width, height } };
+    pendingMask = { canvas: painted.canvas, width: doc.width, height: doc.height };
+    // `full` is the whole picture: the result is put back into it inside ComfyUI (i2i/graph.js), so that the file
+    // that ComfyUI saves is the whole picture, not the region.
     return { image: await toBlob(piece(flatten())), mask: await toBlob(piece(painted.white)), width: crop.w, height: crop.h,
-      gen: { width, height } };
+      gen: { width, height }, crop, full: await toBlob(flatten()) };
   } else if (doc.selection) {
     const canvas = makeCanvas();
     const ctx = canvas.getContext("2d");
@@ -105,23 +107,6 @@ async function takeScreen() {
   // A dropped or pasted file keeps its own size, in the middle; a result may change the size of the picture.
   if (src.startsWith("blob:")) return addPicture(canvas, nextName(t("Картинка")));
   record();
-  const run = pendingMask;
-  // An inpaint run came back as the region only: it goes on its place, shown through the painted mask.
-  if (run?.crop && run.width === doc.width && run.height === doc.height
-    && canvas.width === run.gen.width && canvas.height === run.gen.height) {
-    pendingMask = null;
-    lastResult = src;
-    const piece = makeCanvas(run.crop.w, run.crop.h);
-    const ctx = piece.getContext("2d");
-    ctx.imageSmoothingQuality = "high";
-    ctx.drawImage(canvas, 0, 0, piece.width, piece.height);
-    const layer = newLayer({ name: nextName(t("Генерація")), canvas: piece, x: run.crop.x, y: run.crop.y, mask: run.canvas });
-    doc.layers.push(layer);
-    doc.active = layer.id;
-    doc.editMask = false;
-    syncInpaint();
-    return showWhole();
-  }
   const mask = pendingMask && pendingMask.width === canvas.width && pendingMask.height === canvas.height ? pendingMask.canvas : null;
   pendingMask = null;
   if (canvas.width !== doc.width || canvas.height !== doc.height) resize(canvas.width, canvas.height);
@@ -131,22 +116,6 @@ async function takeScreen() {
   doc.active = layer.id;
   doc.editMask = false;
   syncInpaint();
-}
-
-// #image shows the whole picture (the layers put together), never only the region an inpaint run redrew:
-// the editor and the toolbar size themselves by it.
-let wholeUrl = null;
-let lastResult = null; // the file of the last generation, which carries its metadata
-async function showWhole() {
-  const blob = await toBlob(flatten());
-  const url = URL.createObjectURL(blob);
-  doc.seen = [...doc.seen.slice(-40), url];
-  image.dataset.size = "";
-  // The whole picture has no metadata of its own: the info card reads the last result's file.
-  image.dataset.meta = lastResult ?? "";
-  image.src = url;
-  if (wholeUrl) URL.revokeObjectURL(wholeUrl);
-  wholeUrl = url;
 }
 
 // While a picture is being made its previews show in #image, so the editor steps aside until it is done.
@@ -209,12 +178,5 @@ restore().catch(() => null).then(state => {
   forgetHistory();
   ready = true;
   syncInpaint();
-  // A reload may bring back a region only (the last result of an inpaint run) over the whole picture's layers.
-  const src = image.currentSrc || image.src;
-  if (inI2i() && doc.layers.length && !image.hidden && image.naturalWidth && !image.dataset.size && doc.seen.includes(src)
-    && (image.naturalWidth !== doc.width || image.naturalHeight !== doc.height)) {
-    lastResult = src;
-    showWhole();
-  }
   if (inI2i()) takeScreen();
 });
