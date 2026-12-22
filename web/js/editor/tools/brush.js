@@ -15,9 +15,9 @@ const isDark = hex => {
   return (0.299 * (n >> 16) + 0.587 * (n >> 8 & 255) + 0.114 * (n & 255)) < 128;
 };
 
-function stamp(x, y) {
+// One round print of the brush, with the size and hardness of the settings. The clone stamp uses it too.
+export function dab(ctx, x, y, color) {
   const r = Math.max(0.5, prefs.size / 2);
-  const color = stroke.onMask ? "#fff" : prefs.color;
   if (prefs.hardness >= 0.99) {
     ctx.fillStyle = color;
     ctx.beginPath();
@@ -38,7 +38,7 @@ function line(to) {
   const length = Math.hypot(to.x - from.x, to.y - from.y);
   for (let d = last ? step : 0; d <= length; d += step) {
     const k = length ? d / length : 0;
-    stamp(from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k);
+    dab(ctx, from.x + (to.x - from.x) * k, from.y + (to.y - from.y) * k, stroke.onMask ? "#fff" : prefs.color);
   }
   if (length >= step || !last) last = to;
   if (doc.selection) {

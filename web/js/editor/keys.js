@@ -19,7 +19,7 @@ const typing = "input, textarea, select, [contenteditable]";
 export const editorActive = () => document.body.dataset.mode !== "t2i" && !generation.inert
   && !document.querySelector("dialog[open]") && !isTyping();
 
-const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyW: "wand", KeyJ: "heal", KeyC: "crop" };
+const letters = { KeyV: "transform", KeyM: "marquee", KeyL: "lasso", KeyB: "brush", KeyE: "eraser", KeyT: "text", KeyH: "hand", KeyW: "wand", KeyJ: "heal", KeyS: "stamp", KeyC: "crop" };
 
 function withMod(code, shift) {
   switch (code) {

@@ -12,7 +12,7 @@ import { t } from "../lang/index.js";
 const box = document.getElementById("tool-options");
 
 const names = { hand: "Рука", transform: "Трансформація", marquee: "Прямокутне виділення", lasso: "Ласо",
-  brush: "Пензель", eraser: "Гумка", text: "Текст", wand: "Чарівна паличка", heal: "Відновлювальний пензель", crop: "Кадрування" };
+  brush: "Пензель", eraser: "Гумка", text: "Текст", wand: "Чарівна паличка", heal: "Відновлювальний пензель", stamp: "Клон-штамп", crop: "Кадрування" };
 const hints = {
   hand: "Тягни картинку. Колесо миші — масштаб. Середня кнопка тягне з будь-яким інструментом.",
   transform: "Тягни всередині рамки, щоб посунути. Кут масштабує (Shift — без пропорцій), бік — в один бік, поза рамкою — поворот. Краї й центр прилипають до країв картинки та інших шарів (Ctrl — ні). Enter — готово, Esc — скасувати. Стрілки посувають на 1 піксель, з Shift — на 10.",
@@ -21,6 +21,7 @@ const hints = {
   crop: "Тягни краї чи кути рамки, всередині — посунути, поза нею — нова рамка. Краї прилипають (Ctrl — ні). Enter — обрізати, Esc — скинути.",
   wand: "Клікни по кольору, щоб виділити схожі. Shift додає, Alt віднімає.",
   heal: "Проведи по цятці чи дефекту: відпусти, і місце заповниться тим, що навколо. Дивиться на всі видимі шари, пише в активний.",
+  stamp: "Alt+клік задає джерело, далі мазок копіює звідти. [ і ] міняють розмір. Бере з активного шару й тих, що під ним, пише в активний.",
   text: "Клікни, де почати текст, або на текст, щоб змінити його. Ctrl+Enter — готово.",
 };
 
@@ -86,6 +87,14 @@ export function showOptions(tool) {
     parts.push(row);
   } else if (tool === "heal") {
     parts.push(slider("Розмір", "size", 1, 500, 1, v => `${v} px`));
+  } else if (tool === "stamp") {
+    const aligned = document.createElement("label");
+    aligned.className = "toggle";
+    const check = Object.assign(document.createElement("input"), { type: "checkbox", role: "switch", checked: prefs.aligned });
+    check.addEventListener("change", () => { prefs.aligned = check.checked; savePrefs(); });
+    aligned.append(t("Вирівняний"), check);
+    parts.push(slider("Розмір", "size", 1, 500, 1, v => `${v} px`), slider("Жорсткість", "hardness", 0, 1, 0.01, percent),
+      slider("Непрозорість", "opacity", 0.01, 1, 0.01, percent), aligned);
   } else if (tool === "wand") {
     const contiguous = document.createElement("label");
     contiguous.className = "toggle";

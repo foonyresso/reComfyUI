@@ -23,6 +23,7 @@ watch.observe(stage);
 const tools = [...toolbar.querySelectorAll("[data-tool]")];
 
 export function choose(name) {
+  if (tools.some(tool => tool.dataset.tool === name && tool.disabled)) return; // greyed out (unavailable.js)
   if (!tools.some(tool => tool.dataset.tool === name)) name = "hand"; // a tool that is gone
   localStorage.recomfyTool = name;
   document.body.dataset.tool = name;
