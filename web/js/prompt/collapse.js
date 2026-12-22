@@ -4,7 +4,7 @@ import { positivePrompt, closeSettings } from "./editor.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors] = ["form", "editors"].map($);
-const isButton = element => element.closest?.("#tools, #box-gear");
+const isButton = element => element.closest?.("#tools, #box-gear, #surprise");
 
 function set(collapsed) {
   if (form.classList.contains("collapsed") === collapsed) return;

@@ -1,0 +1,15 @@
+/* "Surprise me" and its way back: at the bottom of the gear's column. The box grows upwards, so the button stays under
+   the pointer while it is pressed again and again. */
+#surprise { position: absolute; right: 9px; bottom: 9px; display: flex; flex-direction: column; gap: 2px; }
+#surprise button {
+  display: grid; place-items: center; width: 26px; height: 24px; padding: 0;
+  border: 0; border-radius: 8px; background: none; cursor: pointer; opacity: .85;
+}
+#surprise button:hover { background: var(--hover); opacity: 1; }
+#surprise #surprise-back.end { opacity: .3; }
+#surprise button:focus-visible { outline: 1px solid var(--accent); }
+#surprise svg { width: 19px; height: 19px; transition: rotate .35s ease, scale .15s ease; }
+#surprise #surprise-back svg { width: 16px; height: 16px; }
+#surprise #surprise-go:hover svg { scale: 1.12; }
+/* The folded box has room for the gear and one button. */
+#form.collapsed #surprise-back, #form.configuring #surprise { display: none; }

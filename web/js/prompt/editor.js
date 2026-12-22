@@ -178,6 +178,12 @@ export function setPrompt(text) {
   setMode(false);
 }
 
+// All fields of the positive prompt at once, for blocks that write into the box and can take it back.
+export const promptFields = () => [...segments];
+export function setPromptFields(list) {
+  animated(() => { segments = list.length ? [...list] : [""]; save(); setMode(false); });
+}
+
 negativeButton.addEventListener("click", () => animated(() => setMode(!negative)));
 splitButton.addEventListener("click", () => {
   configure(false);

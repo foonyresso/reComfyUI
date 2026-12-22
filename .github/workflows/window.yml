@@ -17,6 +17,7 @@ jobs:
       - run: python3 tests/guest.py
       - run: node tests/prompt.mjs
       - run: node tests/info.mjs
+      - run: node tests/surprise.mjs
       - run: node tests/batch.mjs
       - run: node tests/xyz.mjs
       - run: node tests/i2i.mjs

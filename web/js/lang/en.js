@@ -1,5 +1,9 @@
 // English. The key is the Ukrainian text exactly as it stands in the page or in a t() call.
 export default {
+  "Здивуй мене": "Surprise me",
+  "Здивуй мене: випадковий персонаж. Замінює останнє поле промпту": "Surprise me: a random character. Replaces the last prompt field",
+  "Повернути попередній промпт": "Bring back the previous prompt",
+  "Повернути попередній промпт. З Shift — наступний": "Bring back the previous prompt. With Shift, the next one",
   "Перемикач: зберігати самому. Коли вимкнено, картинку збереже лише кнопка «Зберегти».": "Switch: save automatically. When off, only the Save button keeps the picture.",
   "Порожнє поле означає типову папку (вона показана сірим). Усередині папки за датами.": "An empty field means the usual folder (shown in grey). Inside, a folder per day.",
   "Типова": "Usual",

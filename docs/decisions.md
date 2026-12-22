@@ -108,3 +108,10 @@ Asked for by the user: the settings of their latest picture (euler, simple, 8 st
 steps and CFG, and an emptied field is still automatic. Only a new install is filled with them: mixing them into settings
 somebody already has would spoil their pictures. Every block of settings has its own Reset button (also asked for)
 instead of one for everything.
+
+## "Surprise me" is word banks and rules, not a language model
+Asked for by the user after a chat model kept inventing the same character. Real chance plus a memory of the recent
+choices gives the variety; nothing to install and it works offline. The price: the user's own words cannot steer it.
+The form of the prompt (three short lines, an empty line, one paragraph) is the user's. So is the focus: alluring
+characters like in mobile games. They wear a top and a bottom or one piece, nothing see-through. The build line always
+describes a grown body; "adult" and "mature" are not written, because they push the models to people around forty.
