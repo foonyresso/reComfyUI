@@ -74,3 +74,10 @@ The browser cannot ask these sites directly (some send no CORS headers, some wan
 fetches an address the page builds, only for a fixed list of hosts, and only from the extension's own page on this
 computer. The sites are Civitai, Danbooru, Safebooru, Konachan and yande.re: they need no key. Gelbooru and Rule34
 now need one, so they are left out. Pictures without tags are never shown.
+
+## Where pictures are saved
+Asked for by the user: separate txt2img and img2img folders by default, or one folder of their own, a switch per
+kind, "Save" without a question and "Save as" opening at the same place. The folder is kept on the server, so a
+workflow sent over the network cannot write elsewhere. ComfyUI's `/view` only reaches its own folders, hence our
+`/recomfy/api/save/view`. The window for choosing is tkinter in a separate process: a web page cannot open the
+system's window at a given folder.

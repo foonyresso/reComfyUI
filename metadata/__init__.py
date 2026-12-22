@@ -7,8 +7,9 @@ import zlib
 from aiohttp import web
 from PIL import Image
 
-import folder_paths
 from server import PromptServer
+
+from ..saving.places import locate
 
 SIGNATURE = b"\x89PNG\r\n\x1a\n"
 TIME = b"recomfy_time"  # seconds the generation took, as text: "28.5"
@@ -107,14 +108,15 @@ def setup(routes, require_own_page):
         seconds = entry and seconds_of(entry)
         if seconds is None:
             raise web.HTTPNotFound()
-        root = os.path.realpath(folder_paths.get_output_directory())
         written = None
         text = f"{seconds:.1f}"
         for output in entry.get("outputs", {}).values():
-            for image in output.get("images", []):
-                path = os.path.realpath(os.path.join(root, image.get("subfolder", ""), image["filename"]))
-                kind = path.lower().rsplit(".", 1)[-1]
-                if image.get("type") != "output" or not path.startswith(root + os.sep) or kind not in ("png", "jpg", "webp"):
+            for image in output.get("images", []) + output.get("recomfy_images", []):
+                # temp: a picture that waits for the Save button (reComfyUI's own save node, saving switched off)
+                ours = image.get("type") == "output" or "place" in image or "kind" in image
+                path = ours and locate(image)
+                kind = path and path.lower().rsplit(".", 1)[-1]
+                if kind not in ("png", "jpg", "webp"):
                     continue
                 try:
                     if kind == "png":

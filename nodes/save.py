@@ -15,6 +15,7 @@ from PIL.PngImagePlugin import PngInfo
 
 import folder_paths
 
+from ..saving import places
 from ..updates import local_version
 
 FORMATS = ["webp", "jpeg", "png"]
@@ -200,6 +201,35 @@ def exif_of(text):
     return exif
 
 
+def target(prefix, kind, keep):
+    """Where a run's pictures go, a new folder for every day as in Forge: (folder, subfolder, how the page finds it)."""
+    day = time.strftime("%Y-%m-%d")
+    output = os.path.realpath(folder_paths.get_output_directory())
+    where = {"kind": kind} if kind else {}
+    if kind and not keep:
+        subfolder = os.path.join("reComfyUI", kind)
+        folder = os.path.join(folder_paths.get_temp_directory(), subfolder)
+        os.makedirs(folder, exist_ok=True)
+        return folder, subfolder, {**where, "type": "temp"}
+    if not kind:  # the node used by hand: inside the output folder only
+        folder = os.path.realpath(os.path.join(output, prefix, day))
+        if folder != output and not folder.startswith(output + os.sep):
+            raise ValueError("The folder must be inside ComfyUI's output folder")
+        os.makedirs(folder, exist_ok=True)
+        return folder, os.path.join(prefix, day), {"type": "output"}
+    base, place = places.folder_of(kind), "custom" if places.chosen() else kind
+    try:
+        os.makedirs(os.path.join(base, day), exist_ok=True)
+    except OSError as error:  # such as a drive that is not plugged in: the picture must not be lost
+        print(f"[reComfyUI] Cannot save to {base} ({error}), using the usual folder")
+        base, place = places.usual(kind), kind
+        os.makedirs(os.path.join(base, day), exist_ok=True)
+    folder = os.path.realpath(os.path.join(base, day))
+    if folder.startswith(output + os.sep):
+        return folder, os.path.relpath(folder, output), {**where, "type": "output"}
+    return folder, day, {**where, "place": place}
+
+
 class ReComfySave:
     CATEGORY = "reComfyUI"
     FUNCTION = "save"
@@ -216,18 +246,16 @@ class ReComfySave:
                 "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
             },
-            "optional": {"author": ("STRING", {"default": ""})},
+            # `kind` (txt2img, img2img): the picture goes to the folder of its kind or the user's own one;
+            # `keep` off: only into ComfyUI's temporary folder, ready for the Save button.
+            "optional": {"author": ("STRING", {"default": ""}), "kind": ("STRING", {"default": ""}),
+                         "keep": ("BOOLEAN", {"default": True})},
             "hidden": {"prompt": "PROMPT", "extra_pnginfo": "EXTRA_PNGINFO"},
         }
 
-    def save(self, images, filename_prefix, format, quality, metadata, author="", prompt=None, extra_pnginfo=None):
-        # A new folder for every day, as in Forge. The files are named by the time the generation finished.
-        output = os.path.realpath(folder_paths.get_output_directory())
-        subfolder = os.path.join(filename_prefix, time.strftime("%Y-%m-%d"))
-        folder = os.path.realpath(os.path.join(output, subfolder))
-        if folder != output and not folder.startswith(output + os.sep):
-            raise ValueError("The folder must be inside ComfyUI's output folder")
-        os.makedirs(folder, exist_ok=True)
+    def save(self, images, filename_prefix, format, quality, metadata, author="", kind="", keep=True,
+             prompt=None, extra_pnginfo=None):
+        folder, subfolder, where = target(filename_prefix, kind if kind in places.KINDS else "", keep)
         text = parameters(prompt, author) if metadata else ""
         results = []
         for tensor in images:
@@ -247,5 +275,6 @@ class ReComfySave:
                 image.save(path, pnginfo=info, compress_level=4)
             else:
                 image.save(path, format.upper(), quality=quality, exif=exif_of(text))  # JPEG has no alpha, the image has none either
-            results.append({"filename": file, "subfolder": subfolder.replace(os.sep, "/"), "type": "output"})
-        return {"ui": {"images": results}}
+            results.append({"filename": file, "subfolder": subfolder.replace(os.sep, "/"), **where})
+        # ComfyUI only knows its own folders, so pictures outside them go under a name of our own.
+        return {"ui": {"recomfy_images" if "place" in where else "images": results}}

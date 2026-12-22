@@ -6,6 +6,7 @@ import { expand, loadWildcards } from "../dynamic.js";
 import { prefs } from "../prompt/editor.js";
 import { settings } from "../options.js";
 import { t } from "../lang/index.js";
+import { pictureUrl, firstPicture } from "../save/urls.js";
 
 const KEY = "recomfyBatch";
 const listeners = new Set();
@@ -100,10 +101,10 @@ async function look() {
     for (const id of state.ids.filter(id => !state.seen.includes(id) && !alive.has(id))) {
       const entry = (await (await fetch(`/history/${id}`)).json())[id];
       state.seen.push(id);
-      const file = Object.values(entry?.outputs ?? {}).flatMap(o => o.images ?? [])[0];
+      const file = firstPicture(entry);
       if (file) {
         state.ok++;
-        localStorage.recomfyLast = `/view?${new URLSearchParams({ filename: file.filename, subfolder: file.subfolder, type: file.type })}`;
+        localStorage.recomfyLast = pictureUrl(file);
         dispatchEvent(new Event("recomfy:last"));
       } else if (entry?.status?.messages?.some(m => m[0] === "execution_error")) state.failed++;
     }

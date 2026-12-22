@@ -62,6 +62,13 @@ async function knowsInput(node, input) {
 
 // Our own node saves WebP/JPEG/PNG with a quality and the metadata. Until ComfyUI is restarted
 // it does not know the node yet, and then the plain PNG saving is used.
+// Where the picture goes and whether it is saved by itself (the Saving tab). Inpaint is img2img with its own switch.
+function keeping(own) {
+  if (!own.i2i) return { kind: "txt2img", keep: own.saveT2i ?? true };
+  const inpaint = document.body.dataset.mode === "inpaint";
+  return { kind: "img2img", keep: (inpaint ? own.saveInpaint : own.saveI2i) ?? true };
+}
+
 async function saveNode(own, images) {
   const prefix = "";
   if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: "reComfyUI/img" } };
@@ -69,6 +76,7 @@ async function saveNode(own, images) {
   const inputs = { images, filename_prefix: prefix, format: own.format || "webp", quality, metadata: own.metadata ?? true };
   // The author is only sent when the running node knows it (ComfyUI has not been restarted since the update otherwise).
   if (own.author?.trim() && await knowsInput("ReComfySave", "author")) inputs.author = own.author.trim();
+  if (await knowsInput("ReComfySave", "kind")) Object.assign(inputs, keeping(own));
   return { class_type: "ReComfySave", inputs };
 }
 

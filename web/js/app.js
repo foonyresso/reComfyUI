@@ -11,6 +11,7 @@ import { nodeText, stepText, adetailerText } from "./stages.js";
 import { finalSize } from "./hires/graph.js";
 import { activeScript } from "./scripts.js";
 import { prepareI2i } from "./i2i/prepare.js";
+import { pictureUrl, firstPicture } from "./save/urls.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, go, image, empty] = ["form", "editors", "go", "image", "empty"].map($);
@@ -44,7 +45,7 @@ function setJob(id) {
   refreshButton();
 }
 
-// The toolbar's "save" and "open" links.
+// The toolbar's links to the shown picture: save, copy, show in the folder.
 function link(url) {
   for (const a of document.querySelectorAll("[data-image]")) {
     if (url) a.href = url;
@@ -132,8 +133,6 @@ async function send(prompt, own) {
   }
   return answer.prompt_id;
 }
-
-const viewUrl = file => `/view?${new URLSearchParams({ filename: file.filename, subfolder: file.subfolder, type: file.type })}`;
 
 async function start() {
   const prompt = positivePrompt().trim();
@@ -249,12 +248,12 @@ async function check() {
     const entry = (await (await fetch(`/history/${id}`)).json())[id];
     if (id !== job) return;
     if (entry) {
-      const file = Object.values(entry.outputs ?? {}).flatMap(o => o.images ?? [])[0];
+      const file = firstPicture(entry);
       const messages = entry.status?.messages ?? [];
       const error = messages.find(m => m[0] === "execution_error");
       if (file) {
-        if (release({ url: viewUrl(file) })) return;
-        localStorage.recomfyLast = viewUrl(file);
+        if (release({ url: pictureUrl(file) })) return;
+        localStorage.recomfyLast = pictureUrl(file);
         setJob(null);
         showLast();
         status(t("Готово"));

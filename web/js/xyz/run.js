@@ -3,23 +3,34 @@ import { t } from "../lang/index.js";
 import { axisById } from "./axes.js";
 import { makePlan, labels, cellSettings } from "./plan.js";
 import { drawPlot, toBlob } from "./grid.js";
+import { pictureUrl } from "../save/urls.js";
 
 const pad = n => String(n).padStart(2, "0");
 const MIME = { webp: "image/webp", jpeg: "image/jpeg", png: "image/png" };
 
-// The grid goes to ComfyUI's output folder, beside the pictures, in a folder of its own for each day.
-async function save(blob, suffix) {
+// The grid goes to ComfyUI's output folder, beside the pictures, in a folder of its own for each day; with a folder
+// of the user's own, into that one. With txt2img saving switched off it only waits in ComfyUI's temporary folder.
+async function save(blob, suffix, keep) {
   const now = new Date();
   const day = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
   const name = `${day}_${pad(now.getHours())}-${pad(now.getMinutes())}-${pad(now.getSeconds())}${suffix}.${blob.type.split("/")[1].replace("jpeg", "jpg")}`;
+  const headers = { "X-reComfyUI": "1" };
+  // Only answered on the computer where ComfyUI runs; elsewhere the output folder is used.
+  const own = keep && (await fetch("api/save/folder", { headers }).then(r => r.ok ? r.json() : {}).catch(() => ({}))).folder;
+  const type = keep && !own ? "output" : "temp";
   const form = new FormData();
   form.append("image", blob, name);
-  form.append("type", "output");
-  form.append("subfolder", `reComfyUI/xyz-plots/${day}`);
+  form.append("type", type);
+  form.append("subfolder", type === "output" ? `reComfyUI/xyz-plots/${day}` : "reComfyUI/txt2img");
   const response = await fetch("/upload/image", { method: "POST", body: form });
   if (!response.ok) throw new Error(response.status);
-  const file = await response.json();
-  return `/view?${new URLSearchParams({ filename: file.name, subfolder: file.subfolder, type: "output" })}`;
+  const answer = await response.json();
+  const file = { filename: answer.name, subfolder: answer.subfolder, type };
+  if (own) {
+    const copied = await fetch("api/save/file", { method: "POST", headers, body: JSON.stringify({ file, kind: "txt2img" }) });
+    if (!copied.ok) throw new Error(copied.status);
+  }
+  return pictureUrl({ ...file, kind: "txt2img" });
 }
 
 // Words of the prompt that a Prompt S/R or Prompt order axis needs must be in it, or every picture would be the same.
@@ -68,7 +79,7 @@ export async function runPlot(api, config) {
 
   let saved = true;
   const keep = async (blob, suffix) => {
-    try { return await save(blob, suffix); } catch { saved = false; return URL.createObjectURL(blob); }
+    try { return await save(blob, suffix, api.own.saveT2i ?? true); } catch { saved = false; return URL.createObjectURL(blob); }
   };
   if (config.subGrids && nz > 1)
     for (let z = 0; z < nz; z++) await keep(await grid([sheets[z]], { x: names.x, y: names.y, z: [names.z[z]] }), `_${z + 1}`);

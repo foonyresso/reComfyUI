@@ -1,0 +1,6 @@
+/* The Saving tab: the folder row. */
+#save-folder-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+#save-folder { flex: 1; min-width: 180px; padding: 6px 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 13px; }
+#save-folder-row button { padding: 5px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--text); font: inherit; font-size: 12px; cursor: pointer; }
+#save-folder-row :disabled { opacity: .5; cursor: default; }
+#save-usual, #save-state { overflow-wrap: anywhere; }
