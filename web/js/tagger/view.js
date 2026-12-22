@@ -5,7 +5,7 @@ import { setPrompt } from "../prompt/editor.js";
 import { copyText } from "../ideas/copy.js";
 import { t } from "../lang/index.js";
 import { prefs, setPrefs, model, threshold, setThreshold } from "./prefs.js";
-import { mountModels, ready, known } from "./models.js";
+import { mountModels, lookForModels, stopLooking, ready, known } from "./models.js";
 import { mountBanned, bannedTags } from "./banned.js";
 import { allowed, format } from "./format.js";
 import { keep, kept } from "./keep.js";
@@ -34,10 +34,12 @@ let busy = false;
 let problem = "";
 
 const ERRORS = {
-  model: "Спершу скачай цю модель.",
+  model: "Спершу скачай цю модель: кнопка «Скачати» біля її назви.",
   runtime: "У Python, з яким працює ComfyUI, немає пакета onnxruntime. Без нього тагер не працює.",
   picture: "Не вдалося прочитати цю картинку.",
   failed: "Не вдалося розпізнати картинку. Подробиці в консолі ComfyUI.",
+  empty: "Спершу закинь картинку.",
+  unreadable: "Тут не картинка або її не можна забрати. Збережи її у файл і закинь файл.",
   offline: "ComfyUI не відповідає.",
   old: "Перезапусти ComfyUI, щоб тагер запрацював.",
 };
@@ -51,12 +53,12 @@ function draw() {
   const tags = format(clean, { threshold: threshold(), sort: prefs.sort, weights: prefs.weights, boost: prefs.boost, spaces, escape });
   result.value = tags.join(", ");
   copy.disabled = send.disabled = !tags.length;
-  run.disabled = busy || !blob || !ready();
+  run.disabled = busy; // otherwise it always answers, if only with what is missing
   const over = answer ? answer.tags.filter(([, score]) => score >= threshold()).length : 0;
-  status.classList.toggle("error", !!problem && !busy);
+  status.classList.toggle("error", !busy && (!!problem || !ready())); // what the user has to do must be seen
   status.textContent = busy ? t("Розпізнаю…")
-    : problem ? t(ERRORS[problem])
-      : !known() ? t(ERRORS.old)
+    : !known() ? t(ERRORS.old)
+      : problem ? t(ERRORS[problem])
         : !ready() ? t(ERRORS.model)
           : answer ? t("Тегів: {0}, прибрано заборонених: {1}", tags.length, over - tags.length) : "";
 }
@@ -67,11 +69,11 @@ function refilter() {
 }
 
 async function recognise() {
+  problem = blob ? "" : "empty";
   if (!blob || !ready()) return draw();
   const mine = ++token;
   const id = model().id;
   busy = true;
-  problem = "";
   answer = null;
   refilter();
   let tags = null;
@@ -112,15 +114,19 @@ function load(next) {
 const target = {
   image: load,
   text() {},
-  error(message) { status.classList.add("error"); status.textContent = message; },
+  error() { problem = "unreadable"; draw(); },
 };
 
 export function openTagger() {
   layer.hidden = false;
   setTarget(target);
+  lookForModels();
 }
 // The section that opens next sets its own target.
-export function closeTagger() { layer.hidden = true; }
+export function closeTagger() {
+  layer.hidden = true;
+  stopLooking();
+}
 
 const pick = () => picker.click();
 zone.addEventListener("click", event => { if (event.target !== picker) pick(); });

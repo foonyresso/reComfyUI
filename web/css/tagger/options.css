@@ -1,4 +1,4 @@
-/* The threshold, the order, the weights and the button that starts the tagger. */
+/* The threshold, the order, the weights, the button that starts the tagger and the line under it that answers. */
 .tagger-options { display: grid; gap: 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; font-size: 13px; }
 .tagger-options label { display: grid; gap: 5px; }
 .tagger-options .threshold span, .tagger-options .line { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
@@ -8,3 +8,5 @@
 .tagger-run { padding: 11px; border: 0; border-radius: 10px; background: var(--accent); color: #17131f; font: inherit; font-weight: 600; cursor: pointer; }
 .tagger-run:disabled { opacity: .45; cursor: default; }
 :root[data-theme="light"] .tagger-run { color: #fff; }
+.tagger-status { min-height: 1.45em; margin: 0; color: var(--muted); font-size: 13px; text-align: center; }
+.tagger-status.error { color: var(--error); }

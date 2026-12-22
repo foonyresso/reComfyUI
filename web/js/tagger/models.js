@@ -1,5 +1,5 @@
 // The choice of the model at the side, each with its download button while its files are not on the disk.
-import { watch, download } from "../downloads/store.js";
+import { watch, download, refresh } from "../downloads/store.js";
 import { size, element, progress } from "../downloads/parts.js";
 import { t } from "../lang/index.js";
 import { MODELS, model, setPrefs } from "./prefs.js";
@@ -10,6 +10,17 @@ const items = one => one.files.map(id => state && state.catalog.find(item => ite
 export const ready = (one = model()) => items(one).every(item => item?.present);
 // This ComfyUI does not know the tagger yet: it was not restarted after the update.
 export const known = () => state === null || items(model()).every(Boolean);
+
+// Asks again each time the tab opens, and while it is open until ComfyUI knows the tagger: the page may be older than
+// the last restart of ComfyUI, and would go on asking for a restart that has been done.
+let timer = 0;
+export async function lookForModels() {
+  stopLooking();
+  const mine = timer = setTimeout(() => {}, 0);
+  await refresh();
+  if (mine === timer && !known()) timer = setTimeout(lookForModels, 3000);
+}
+export function stopLooking() { clearTimeout(timer); timer = 0; }
 
 function row(one, choose) {
   const input = element("input", { type: "radio", name: "tagger-model", checked: one === model() });

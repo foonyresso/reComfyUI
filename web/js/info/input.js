@@ -14,7 +14,10 @@ async function pick(transfer) {
   if (file) return file;
   const address = transfer.getData("text/uri-list").split("\n").find(line => line && !line.startsWith("#"))
     ?? transfer.getData("text/html").match(/<img[^>]+src=["']([^"']+)/i)?.[1];
-  if (!address) return null;
+  if (!address) {
+    target?.error?.(t("Це не картинка."));
+    return null;
+  }
   try {
     const response = await fetch(address);
     const blob = await response.blob();
