@@ -101,3 +101,10 @@ The user's choices: no updates, Civitai browser, model deletion, Files tab or un
 The tagger's models (over a gigabyte) are not downloaded for the friend. Pictures of the friend stay only in ComfyUI's
 temporary folder here; their program saves them. The restart cannot help when the whole process is frozen or gone:
 that would need a separate watcher process.
+
+## Default generation settings come from the user's own picture
+Asked for by the user: the settings of their latest picture (euler, simple, 8 steps, CFG 1, 896x1536, Hires fix 1.5 with
+8 steps at 0.35) are the defaults, with a random seed. They suit fast (distilled) models; an ordinary checkpoint needs more
+steps and CFG, and an emptied field is still automatic. Only a new install is filled with them: mixing them into settings
+somebody already has would spoil their pictures. Every block of settings has its own Reset button (also asked for)
+instead of one for everything.

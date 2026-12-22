@@ -1,6 +1,7 @@
 // The settings of the chosen tool, at the top of the editor's column: brush size, hardness, opacity, colour,
 // the font of the text, the selection commands. Kept in prefs.js.
-import { prefs, savePrefs } from "./prefs.js";
+import { prefs, savePrefs, defaults } from "./prefs.js";
+import { addReset } from "../reset/button.js";
 import { restyle } from "./tools/text.js";
 import { selectAll, invertSelection, deselect } from "./tools/select.js";
 import { fill } from "./actions.js";
@@ -24,6 +25,11 @@ const hints = {
   stamp: "Alt+клік задає джерело, далі мазок копіює звідти. [ і ] міняють розмір. Бере з активного шару й тих, що під ним, пише в активний.",
   text: "Клікни, де почати текст, або на текст, щоб змінити його. Ctrl+Enter — готово.",
 };
+
+// What the Reset button of a tool brings back. The colour stays: it is a choice for the picture, not a setting.
+const STROKE = ["size", "hardness", "opacity"];
+const OWN = { heal: ["size"], stamp: [...STROKE, "aligned"], wand: ["tolerance", "contiguous"], brush: STROKE, eraser: STROKE,
+  text: ["font", "fontSize", "bold"] };
 
 function slider(label, key, min, max, step, show = v => v) {
   const wrap = document.createElement("label");
@@ -79,6 +85,12 @@ export function showOptions(tool) {
   afterColour = null;
   const title = document.createElement("h2");
   title.textContent = t(names[tool] ?? "Інструмент");
+  if (OWN[tool]) addReset(title, "Повернути типові налаштування цього інструмента. Колір не змінюється.", () => {
+    for (const key of OWN[tool]) prefs[key] = defaults[key];
+    savePrefs();
+    showOptions(tool);
+    if (tool === "text") restyle();
+  });
   const parts = [title];
   if (tool === "crop") {
     const row = document.createElement("div");

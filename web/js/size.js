@@ -1,6 +1,7 @@
 // Size picker. A ratio chip sets the shape, a size chip sets the longer side.
 // Click the active ratio again to step the longer side up to the next size where the short side is within 2% of the ratio.
 import { t } from "./lang/index.js";
+import { RATIO } from "./reset/values.js";
 
 const RATIOS = [[1, 1], [4, 3], [3, 2], [8, 5], [16, 9], [21, 9]];
 const LONGS = [512, 768, 1024, 1152, 1280, 1344, 1536, 2048];
@@ -45,7 +46,11 @@ function apply(ratio, long) {
 }
 // The ratio the user chose stays active while the pair is within 4% of it (768x448 is still 16:9);
 // otherwise the closest ratio within 2%, if any.
-let chosen = RATIOS.find(r => r.join(":") === localStorage.recomfyRatio);
+let chosen = RATIOS.find(r => r.join(":") === (localStorage.recomfyRatio ?? RATIO));
+export function chooseRatio(name) {
+  chosen = RATIOS.find(r => r.join(":") === name);
+  localStorage.recomfyRatio = name;
+}
 const activeRatio = () => {
   const w = read(wField), h = read(hField), r = Math.max(w, h) / Math.min(w, h);
   const error = ([a, b]) => Math.abs(r - a / b) / (a / b);

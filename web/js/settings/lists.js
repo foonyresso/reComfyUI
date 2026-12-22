@@ -2,9 +2,11 @@
 import { options } from "../workflow.js";
 import { settings } from "../options.js";
 import { t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
 
 const hidden = JSON.parse(localStorage.recomfyHidden ?? "{}");
 const root = document.getElementById("lists");
+const switchAll = []; // one function for each list
 
 async function build(key, input, title) {
   const select = document.querySelector(`select[data-key="${key}"]`);
@@ -38,16 +40,19 @@ async function build(key, input, title) {
     return label;
   });
 
+  function all(on) {
+    off.clear();
+    if (!on) for (const name of names) off.add(name);
+    for (const label of switches) label.querySelector("input").checked = on;
+    store();
+  }
+  switchAll.push(all);
+
   const head = document.createElement("h3");
   head.append(title);
   for (const [text, on] of [[t("Усі"), true], [t("Жодного"), false]]) {
     const button = Object.assign(document.createElement("button"), { type: "button", textContent: text });
-    button.addEventListener("click", () => {
-      off.clear();
-      if (!on) for (const name of names) off.add(name);
-      for (const label of switches) label.querySelector("input").checked = on;
-      store();
-    });
+    button.addEventListener("click", () => all(on));
     head.append(button);
   }
 
@@ -58,5 +63,8 @@ async function build(key, input, title) {
 }
 
 Promise.all([build("sampler", "sampler_name", t("Семплери")), build("scheduler", "scheduler", t("Розклади (schedulers)"))])
-  .then(lists => root.replaceChildren(...lists))
+  .then(lists => {
+    root.replaceChildren(...lists);
+    addReset(root.parentElement, "Показувати всі семплери й розклади.", () => { for (const all of switchAll) all(true); });
+  })
   .catch(() => { root.textContent = t("ComfyUI не відповідає. Перевір, чи він запущений."); });

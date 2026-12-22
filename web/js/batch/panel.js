@@ -3,6 +3,8 @@ import { positivePrompt } from "../prompt/editor.js";
 import { copy } from "../info/clipboard.js";
 import { status } from "../status.js";
 import { t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
+import { setField } from "../reset/fields.js";
 import { parsePrompts } from "./parse.js";
 import { EXAMPLE, INSTRUCTION } from "./sample.js";
 import { current, running, start, stop, subscribe } from "./run.js";
@@ -94,6 +96,8 @@ ask.addEventListener("click", async () => {
   ask.textContent = t("Скопійовано. Встав у чат і допиши тему.");
   setTimeout(() => { ask.textContent = t("Скопіювати інструкцію для нейромережі"); }, 3000);
 });
+
+addReset(document.querySelector('#batch [data-pane="repeat"]'), "Повернути типову кількість картинок.", () => setField(count, count.defaultValue));
 
 text.value = localStorage.recomfyBatchText ?? "";
 count.value = localStorage.recomfyBatchCount ?? count.value;

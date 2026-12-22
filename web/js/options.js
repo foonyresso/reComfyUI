@@ -1,9 +1,13 @@
 // Every field with data-key is remembered in this browser. An empty field means "automatic".
 
+import { fillNew } from "./reset/values.js";
+
 const fields = [...document.querySelectorAll("[data-key]")];
 const saved = JSON.parse(localStorage.recomfySettings ?? "{}");
 
 export const settings = () => saved;
+
+if (fillNew(saved)) localStorage.recomfySettings = JSON.stringify(saved);
 
 // Once: an older version wrote the random seed of the last image into the settings, which locked the seed.
 if (!localStorage.recomfySeedFreed) {

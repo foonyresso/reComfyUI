@@ -7,6 +7,8 @@ import { setupColors } from "./colors.js";
 import { fixPrompt, setupAutofix, FIX_DEFAULTS } from "./autofix.js";
 import { loadWildcards } from "../dynamic.js";
 import { t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
+import { setField } from "../reset/fields.js";
 
 const $ = id => document.getElementById(id);
 const [form, editors, splitButton, negativeButton, gear] = ["form", "editors", "split", "negative", "box-gear"].map($);
@@ -16,8 +18,8 @@ const MAX = 4;
 const stored = JSON.parse(localStorage.recomfyBox ?? "{}");
 // Autocorrection became on by default: a copy saved while it was off by default is switched on once.
 if (!stored.fixDefault) Object.assign(stored, { autofix: true, fixDefault: true });
-export const prefs = { ...FIX_DEFAULTS, highlight: true, complete: true, spaces: true, escape: true, dynamic: true,
-  ...stored };
+const DEFAULTS = { ...FIX_DEFAULTS, highlight: true, complete: true, spaces: true, escape: true, dynamic: true };
+export const prefs = { ...DEFAULTS, ...stored };
 
 let segments = JSON.parse(localStorage.recomfySegments ?? "null") ?? [""];
 let negative = sessionStorage.recomfyNegative === "1";
@@ -250,6 +252,13 @@ for (const input of document.querySelectorAll("[data-pref]")) {
     editors.querySelectorAll("textarea").forEach(paint);
   });
 }
+
+// Each tab resets its own switches; the first one also has the colours.
+for (const pane of document.querySelectorAll("#box-settings .tab"))
+  addReset(pane, "Повернути типові налаштування цієї вкладки. Промпт, файли тегів і списки не змінюються.", () => {
+    for (const input of pane.querySelectorAll("[data-pref]")) setField(input, DEFAULTS[input.dataset.pref]);
+    if (pane.dataset.pane === "syntax") $("hl-reset").click();
+  });
 
 editors.addEventListener("focusin", event => { if (event.target instanceof HTMLTextAreaElement) lastBox = event.target; });
 

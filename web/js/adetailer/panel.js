@@ -4,6 +4,7 @@ import { t } from "../lang/index.js";
 import { download, need } from "../downloads/store.js";
 import { openPrompt } from "./prompt.js";
 import { match } from "./graph.js";
+import { addReset } from "../reset/button.js";
 import { state, save, watch, PASS, MAX_PASSES, findDetector } from "./state.js";
 
 const panel = document.getElementById("panel-face");
@@ -250,7 +251,14 @@ watch(() => { if (on.checked !== state.on) { on.checked = state.on; fields.disab
 addEventListener("recomfy-files", load); // a detector was downloaded
 addEventListener("recomfy:adetailer-sent", draw);
 
-panel.replaceChildren(el("h2", {}, "ADetailer"),
+const heading = el("h2", {}, "ADetailer");
+addReset(heading, "Вимкнути ADetailer і повернути типові налаштування проходів. Що шукати і промпти проходів не змінюються.", () => {
+  state.on = false;
+  state.passes = state.passes.map(({ model, prompt, negative }) => ({ ...PASS, model, prompt, negative }));
+  save();
+  draw();
+});
+panel.replaceChildren(heading,
   el("div", { className: "fields" }, el("label", { className: "toggle" }, t("Увімкнути"), on)), fields);
 draw();
 load();

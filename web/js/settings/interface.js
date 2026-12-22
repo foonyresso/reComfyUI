@@ -1,5 +1,7 @@
 // Language, theme, panels and accent colour.
 import { lang, setLang, t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
+import { setField } from "../reset/fields.js";
 
 const ACCENTS = ["", "#6fd3e0", "#ff9f7a", "#7fdc9b", "#ff85b3", "#7fa8ff", "#e8c15a"]; // "" is the theme's own
 const look = JSON.parse(localStorage.recomfyLook ?? "{}");
@@ -39,3 +41,8 @@ custom.value = look.accent || "#b9a4ff";
 custom.addEventListener("input", () => set("accent", custom.value));
 row.append(custom);
 mark();
+
+addReset(document.querySelector('#settings [data-pane="interface"]'), "Повернути типові тему, панелі й колір акценту. Мова не змінюється.", () => {
+  for (const select of document.querySelectorAll("[data-look]")) setField(select, "");
+  set("accent", "");
+});

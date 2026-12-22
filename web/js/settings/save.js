@@ -1,6 +1,8 @@
 // The Saving tab of the settings window: a folder for each kind of generation, kept by ComfyUI (see saving/places.py).
 // The switches of the tab are plain data-key fields (options.js).
 import { t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
+import { setKeys } from "../reset/fields.js";
 
 const rows = [...document.querySelectorAll(".save-kind")].map(row => ({
   kind: row.dataset.kind,
@@ -37,3 +39,6 @@ for (const { kind, input, choose, reset } of rows) {
   input.addEventListener("change", () => ask({ kind, folder: input.value }, "Не вдалося відкрити цю папку. Впиши повний шлях."));
 }
 document.getElementById("settings").addEventListener("opened", () => ask());
+
+addReset(document.querySelector('#settings [data-pane="save"]'), "Увімкнути автозбереження для всіх режимів. Папки не змінюються: у кожної є кнопка «Типова».",
+  () => setKeys({ saveT2i: true, saveI2i: true, saveInpaint: true }));

@@ -6,7 +6,8 @@ export const MODELS = [
   { id: "ml-danbooru-tresnet-d", name: "ML-Danbooru TResNet-D", about: "Найповільніша, інший набір тегів", threshold: 0.7, files: ["tagger-ml-danbooru", "tagger-ml-tags"] },
 ];
 
-export const prefs = { model: MODELS[0].id, thresholds: {}, sort: "score", weights: false, boost: false, bannedOpen: false,
+export const OPTIONS = { sort: "score", weights: false, boost: false };
+export const prefs = { model: MODELS[0].id, thresholds: {}, ...OPTIONS, bannedOpen: false,
   ...JSON.parse(localStorage[KEY] ?? "{}") };
 export function setPrefs(change) {
   Object.assign(prefs, change);

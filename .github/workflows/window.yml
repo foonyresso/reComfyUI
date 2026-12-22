@@ -21,6 +21,7 @@ jobs:
       - run: node tests/xyz.mjs
       - run: node tests/i2i.mjs
       - run: node tests/inpaint.mjs
+      - run: node tests/defaults.mjs
 
   window:
     strategy:

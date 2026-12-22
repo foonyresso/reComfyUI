@@ -4,7 +4,9 @@ import { setTarget } from "../info/input.js";
 import { setPrompt } from "../prompt/editor.js";
 import { copyText } from "../ideas/copy.js";
 import { t } from "../lang/index.js";
-import { prefs, setPrefs, model, threshold, setThreshold } from "./prefs.js";
+import { addReset } from "../reset/button.js";
+import { setField } from "../reset/fields.js";
+import { OPTIONS, prefs, setPrefs, model, threshold, setThreshold } from "./prefs.js";
 import { mountModels, lookForModels, stopLooking, ready, known } from "./models.js";
 import { mountBanned, bannedTags } from "./banned.js";
 import { allowed, format } from "./format.js";
@@ -145,6 +147,12 @@ weights.checked = prefs.weights;
 weights.addEventListener("change", () => { setPrefs({ weights: weights.checked }); draw(); });
 boost.checked = prefs.boost;
 boost.addEventListener("change", () => { setPrefs({ boost: boost.checked }); draw(); });
+addReset($(".tagger-options"), "Повернути типові поріг, сортування й силу тегів. Модель і заборонені теги не змінюються.", () => {
+  setField(slider, model().threshold);
+  setField(sort, OPTIONS.sort);
+  setField(weights, OPTIONS.weights);
+  setField(boost, OPTIONS.boost);
+});
 run.addEventListener("click", recognise);
 copy.addEventListener("click", () => copyText(result.value));
 send.addEventListener("click", () => {

@@ -1,5 +1,7 @@
 // The X/Y/Z plot in the Scripts panel: three axes, each with what it changes and its values, and the plot's options.
 import { t } from "../lang/index.js";
+import { addReset } from "../reset/button.js";
+import { setField } from "../reset/fields.js";
 import { register } from "../scripts.js";
 import { AXES, axisById } from "./axes.js";
 import { parseValues, splitList, joinList, MAX_VALUES } from "./values.js";
@@ -104,9 +106,11 @@ function axisBlock(index) {
   return block;
 }
 
+const usual = []; // [field, its default], for the Reset button
 const toggle = (label, key, index) => {
   const input = make("input", { type: "checkbox", role: "switch", checked: index === undefined ? state[key] : state[key][index] });
   input.addEventListener("input", () => { if (index === undefined) state[key] = input.checked; else state[key][index] = input.checked; store(); });
+  usual.push([input, index === undefined ? DEFAULTS[key] : false]);
   return make("label", { className: "toggle" }, label, input);
 };
 
@@ -122,6 +126,11 @@ pane.append(
   toggle(t("Інший seed по X"), "vary", 0), toggle(t("Інший seed по Y"), "vary", 1), toggle(t("Інший seed по Z"), "vary", 2),
   make("label", { className: "wide" }, t("Відступ між картинками, px"), margin),
   make("p", { className: "note wide" }, t("Тут усе малюється кнопкою «Створити», а не «Запустити»: кожна картинка окремо, потім збирається таблиця.")));
+
+addReset(pane, "Прибрати осі й повернути типові налаштування таблиці. Вписані значення осей не стираються.", () => {
+  for (const select of pane.querySelectorAll(".xyz-axis > label > select")) setField(select, "");
+  for (const [field, value] of [...usual, [margin, "0"]]) setField(field, value);
+});
 
 register({
   id: "xyz",
