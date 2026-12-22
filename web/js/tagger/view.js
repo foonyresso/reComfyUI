@@ -1,0 +1,169 @@
+// The Tagger tab: a picture in, tags out. tabs.js shows it with openTagger() / closeTagger().
+// The model's whole answer stays here, so the threshold, the order, the weights and the banned tags work at once.
+import { setTarget } from "../info/input.js";
+import { setPrompt } from "../prompt/editor.js";
+import { copyText } from "../ideas/copy.js";
+import { t } from "../lang/index.js";
+import { prefs, setPrefs, model, threshold, setThreshold } from "./prefs.js";
+import { mountModels, ready, known } from "./models.js";
+import { mountBanned, bannedTags } from "./banned.js";
+import { allowed, format } from "./format.js";
+import { keep, kept } from "./keep.js";
+
+const layer = document.getElementById("tagger");
+const $ = selector => layer.querySelector(selector);
+const zone = $(".tagger-zone");
+const picture = $(".tagger-zone img");
+const picker = $(".tagger-zone input");
+const slider = $(".threshold input");
+const shownThreshold = $(".threshold output");
+const sort = $(".tagger-options select");
+const weights = $("[name=weights]");
+const boost = $("[name=boost]");
+const run = $(".tagger-run");
+const status = $(".tagger-status");
+const result = $(".tagger-result textarea");
+const copy = $(".copy");
+const send = $(".send");
+
+let blob = null;
+let answer = null; // { model, tags: [[tag, confidence], ...] }
+let clean = []; // the answer without the banned tags
+let token = 0;
+let busy = false;
+let problem = "";
+
+const ERRORS = {
+  model: "Спершу скачай цю модель.",
+  runtime: "У Python, з яким працює ComfyUI, немає пакета onnxruntime. Без нього тагер не працює.",
+  picture: "Не вдалося прочитати цю картинку.",
+  failed: "Не вдалося розпізнати картинку. Подробиці в консолі ComfyUI.",
+  offline: "ComfyUI не відповідає.",
+  old: "Перезапусти ComfyUI, щоб тагер запрацював.",
+};
+
+// Only the text: called for every step of the slider.
+function draw() {
+  slider.value = threshold();
+  shownThreshold.textContent = threshold().toFixed(2);
+  boost.disabled = !prefs.weights;
+  const { spaces, escape } = JSON.parse(localStorage.recomfyBox ?? "{}"); // as the prompt box writes tags
+  const tags = format(clean, { threshold: threshold(), sort: prefs.sort, weights: prefs.weights, boost: prefs.boost, spaces, escape });
+  result.value = tags.join(", ");
+  copy.disabled = send.disabled = !tags.length;
+  run.disabled = busy || !blob || !ready();
+  const over = answer ? answer.tags.filter(([, score]) => score >= threshold()).length : 0;
+  status.classList.toggle("error", !!problem && !busy);
+  status.textContent = busy ? t("Розпізнаю…")
+    : problem ? t(ERRORS[problem])
+      : !known() ? t(ERRORS.old)
+        : !ready() ? t(ERRORS.model)
+          : answer ? t("Тегів: {0}, прибрано заборонених: {1}", tags.length, over - tags.length) : "";
+}
+
+function refilter() {
+  clean = answer ? allowed(answer.tags, bannedTags()) : [];
+  draw();
+}
+
+async function recognise() {
+  if (!blob || !ready()) return draw();
+  const mine = ++token;
+  const id = model().id;
+  busy = true;
+  problem = "";
+  answer = null;
+  refilter();
+  let tags = null;
+  let error = "";
+  try {
+    const response = await fetch(`api/tagger?model=${id}`, { method: "POST", headers: { "X-reComfyUI": "1" }, body: blob });
+    const said = await response.json().catch(() => ({}));
+    if (response.ok) tags = said.tags;
+    else error = said.error in ERRORS ? said.error : [404, 405].includes(response.status) ? "old" : "failed";
+  } catch { error = "offline"; }
+  if (mine !== token) return; // another picture or model was chosen meanwhile
+  busy = false;
+  problem = error;
+  answer = tags && { model: id, tags };
+  refilter();
+  keep({ blob, answer });
+}
+
+function show(next) {
+  blob = next;
+  if (picture.src) URL.revokeObjectURL(picture.src);
+  picture.src = URL.createObjectURL(blob);
+  picture.hidden = false;
+  zone.classList.add("filled");
+}
+
+function load(next) {
+  show(next);
+  token++; // an answer about the previous picture is not wanted any more
+  busy = false;
+  problem = "";
+  answer = null;
+  refilter();
+  keep({ blob, answer });
+  recognise();
+}
+
+const target = {
+  image: load,
+  text() {},
+  error(message) { status.classList.add("error"); status.textContent = message; },
+};
+
+export function openTagger() {
+  layer.hidden = false;
+  setTarget(target);
+}
+// The section that opens next sets its own target.
+export function closeTagger() { layer.hidden = true; }
+
+const pick = () => picker.click();
+zone.addEventListener("click", event => { if (event.target !== picker) pick(); });
+zone.addEventListener("keydown", event => {
+  if (event.code !== "Enter" && event.code !== "Space") return;
+  event.preventDefault();
+  event.stopPropagation(); // Enter on the page starts a generation
+  pick();
+});
+picker.addEventListener("change", () => { if (picker.files[0]) load(picker.files[0]); picker.value = ""; });
+
+slider.addEventListener("input", () => { setThreshold(+slider.value); draw(); });
+sort.value = prefs.sort;
+sort.addEventListener("change", () => { setPrefs({ sort: sort.value }); draw(); });
+weights.checked = prefs.weights;
+weights.addEventListener("change", () => { setPrefs({ weights: weights.checked }); draw(); });
+boost.checked = prefs.boost;
+boost.addEventListener("change", () => { setPrefs({ boost: boost.checked }); draw(); });
+run.addEventListener("click", recognise);
+copy.addEventListener("click", () => copyText(result.value));
+send.addEventListener("click", () => {
+  setPrompt(result.value);
+  dispatchEvent(new CustomEvent("recomfy:view", { detail: "generate" }));
+});
+
+mountBanned($(".tagger-banned"), refilter);
+mountModels($(".tagger-models"), chosen => {
+  if (chosen) {
+    problem = "";
+    if (blob && ready()) return recognise();
+    token++;
+    busy = false;
+    answer = null;
+    return refilter();
+  }
+  // The model has just been downloaded and a picture is waiting for it.
+  if (blob && !answer && !busy && !problem && ready()) return recognise();
+  draw();
+});
+
+kept().then(last => {
+  if (!last?.blob || blob) return;
+  show(last.blob);
+  if (last.answer?.model === model().id) answer = last.answer;
+  refilter();
+});

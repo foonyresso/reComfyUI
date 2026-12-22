@@ -1,0 +1,11 @@
+/* The choice of the tagger model. */
+.tagger-models { display: flex; flex-direction: column; gap: 6px; }
+.tagger-model { display: grid; gap: 6px; padding: 9px 12px; border: 1px solid var(--line); border-radius: 10px; }
+.tagger-model:has(input:checked) { border-color: var(--accent); background: var(--hover); }
+.tagger-model label { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; cursor: pointer; }
+.tagger-model input { margin: 0; accent-color: var(--accent); }
+.tagger-model b { font-weight: 600; }
+.tagger-model small { grid-column: 2; color: var(--muted); font-size: 12px; }
+.tagger-model small.error { color: var(--error); }
+.tagger-model button { padding: 6px 10px; border: 1px solid var(--accent); border-radius: 8px; background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.tagger-model button:disabled { opacity: .6; cursor: default; }

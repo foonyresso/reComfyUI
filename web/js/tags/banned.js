@@ -19,7 +19,8 @@ const patterns = list => list.map(entry => new RegExp(`^${entry.split("*").map(p
 // Is this tag one of the banned ones? Brackets and weights around it ("(watermark:1.2)") do not hide it.
 export function isBanned(tag, list = banned()) {
   const bare = norm(tag.replace(/^[\s([{<]+|[\s)\]}>]+$/g, "").replace(/:\s*-?[\d.]+$/, ""));
-  return !!bare && patterns(list).some(pattern => pattern.test(bare));
+  const whole = norm(tag); // the brackets of "painting (medium)" are a part of its name
+  return !!bare && patterns(list).some(pattern => pattern.test(bare) || pattern.test(whole));
 }
 
 export const keepTags = (names, list = banned()) => names.filter(name => !isBanned(name, list));

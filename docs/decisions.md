@@ -81,3 +81,9 @@ tried first and was not what was meant); empty means the usual txt2img or img2im
 workflow sent over the network cannot write elsewhere. ComfyUI's `/view` only reaches its own folders, hence our
 `/recomfy/api/save/view`. The window for choosing is tkinter in a separate process: a web page cannot open the
 system's window at a given folder.
+
+## The tagger uses onnxruntime
+The three models the user asked for are published as ONNX files, and plain torch cannot run them. `onnxruntime` is the
+one package ComfyUI does not bring itself. It is not in a `requirements.txt`, because installing it blindly can break a
+GPU build of it that another node uses; when it is missing the Tagger tab says so and everything else works.
+The model's weights are its confidence, 0.35 to 1, and the boost doubles the written number (asked for by the user).

@@ -16,7 +16,7 @@ import folder_paths
 from comfy.cli_args import args
 from server import PromptServer
 
-from . import civitai, downloads, ideas, metadata, reveal, saving, sysstats, updates
+from . import civitai, downloads, ideas, metadata, reveal, saving, sysstats, tagger, updates
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WEB = os.path.realpath(os.path.join(HERE, "web"))
@@ -195,6 +195,7 @@ metadata.setup(routes, require_own_page)
 reveal.setup(routes, require_own_page)
 saving.setup(routes, require_own_page)
 sysstats.setup(routes, require_own_page)
+tagger.setup(routes, require_own_page)
 updates.setup(routes, require_own_page)
 
 

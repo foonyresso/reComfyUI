@@ -1,0 +1,20 @@
+/* The Tagger tab: the picture at the left, the settings beside it, the tags and the banned tags below. */
+#tagger {
+  position: fixed; inset: calc(2 * var(--gap) + 40px) 0 0; z-index: 4; overflow-y: auto;
+  display: grid; grid-template-columns: minmax(0, 1fr) minmax(280px, 340px); grid-template-rows: minmax(min-content, 1fr) auto auto; gap: var(--gap);
+  /* The room at the bottom is for the line with the load of the computer. */
+  padding: 0 var(--gap) calc(2 * var(--gap) + 18px); background: var(--noise) var(--bg);
+}
+.tagger-zone {
+  position: relative; display: grid; place-items: center; min-height: 300px; overflow: hidden; cursor: pointer;
+  border: 2px dashed var(--line); border-radius: 12px; transition: border-color .15s, background .15s;
+}
+.tagger-zone:hover, .tagger-zone:focus-visible, body.dropping .tagger-zone { outline: 0; border-color: var(--accent); background: var(--hover); }
+.tagger-zone p { max-width: 24em; margin: 0; padding: 0 20px; color: var(--muted); text-align: center; }
+.tagger-zone.filled { border-style: solid; }
+.tagger-zone.filled p { display: none; }
+/* Out of the grid, so that a tall picture cannot stretch the zone. */
+.tagger-zone img { position: absolute; inset: 0; margin: auto; max-width: calc(100% - 2 * var(--gap)); max-height: calc(100% - 2 * var(--gap)); }
+.tagger-side { display: flex; flex-direction: column; gap: var(--gap); }
+.tagger-result, .tagger-banned { grid-column: 1 / -1; }
+@media (max-width: 800px) { #tagger { grid-template: auto auto auto auto / minmax(0, 1fr); } }

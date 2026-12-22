@@ -1,0 +1,8 @@
+/* The folding menu of banned tags. */
+.tagger-banned { border: 1px solid var(--line); border-radius: 10px; }
+.tagger-banned summary { padding: 9px 12px; cursor: pointer; }
+.tagger-banned summary span { color: var(--muted); font-size: 12px; }
+.tagger-banned textarea { display: block; width: calc(100% - 24px); margin: 0 12px; padding: 8px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; resize: vertical; }
+.tagger-banned textarea:focus-visible { outline: 1px solid var(--accent); }
+.tagger-banned .row { padding: 8px 12px 12px; }
+.tagger-banned button { padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: none; color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }

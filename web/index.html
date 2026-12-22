@@ -52,6 +52,11 @@
   <link rel="stylesheet" href="css/info/scan.css">
   <link rel="stylesheet" href="css/info/view.css">
   <link rel="stylesheet" href="css/info/missing.css">
+  <link rel="stylesheet" href="css/tagger/view.css">
+  <link rel="stylesheet" href="css/tagger/models.css">
+  <link rel="stylesheet" href="css/tagger/options.css">
+  <link rel="stylesheet" href="css/tagger/result.css">
+  <link rel="stylesheet" href="css/tagger/banned.css">
   <link rel="stylesheet" href="css/models/layout.css">
   <link rel="stylesheet" href="css/models/tiles.css">
   <link rel="stylesheet" href="css/models/card.css">
@@ -226,6 +231,40 @@
       <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
     </div>
     <div class="side"><p class="hint">Тут з'явиться все, з чим створена картинка</p></div>
+  </div>
+
+  <div id="tagger" hidden>
+    <div class="tagger-zone" role="button" tabindex="0" aria-label="Вибрати картинку">
+      <p>Перетягни сюди картинку, встав її (Ctrl/Cmd+V) або натисни, щоб вибрати файл</p>
+      <img alt="" hidden>
+      <input type="file" accept="image/png,image/jpeg,image/webp" hidden>
+    </div>
+    <div class="tagger-side">
+      <div class="tagger-models" role="radiogroup" aria-label="Модель"></div>
+      <div class="tagger-options">
+        <label class="threshold"><span>Поріг входу<output></output></span><input type="range" min="0.05" max="1" step="0.01"></label>
+        <label>Сортування тегів<select>
+          <option value="score">За впевненістю</option>
+          <option value="name">За абеткою</option>
+        </select></label>
+        <label class="line">Сила тегів<input type="checkbox" role="switch" name="weights"></label>
+        <label class="line">Посилення ваги ×2<input type="checkbox" role="switch" name="boost"></label>
+      </div>
+      <button type="button" class="tagger-run">Витягти теги</button>
+    </div>
+    <div class="tagger-result">
+      <p class="tagger-status" role="status"></p>
+      <textarea readonly rows="6" spellcheck="false" aria-label="Теги" placeholder="Тут з'являться теги"></textarea>
+      <div class="row">
+        <button type="button" class="copy">Копіювати</button>
+        <button type="button" class="send">Надіслати в промпт</button>
+      </div>
+    </div>
+    <details class="tagger-banned">
+      <summary>Заборонені теги <span></span></summary>
+      <textarea rows="6" spellcheck="false" autocomplete="off" aria-label="Заборонені теги"></textarea>
+      <div class="row"><button type="button">Типовий список</button></div>
+    </details>
   </div>
 
   <div id="corner">

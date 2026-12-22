@@ -1,0 +1,9 @@
+/* The tags the model found. */
+.tagger-result textarea { display: block; width: 100%; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel); color: var(--text); font: inherit; resize: vertical; }
+.tagger-result textarea:focus-visible { outline: 1px solid var(--accent); }
+.tagger-status { min-height: 1.45em; margin: 0 0 6px; color: var(--muted); font-size: 13px; }
+.tagger-status.error { color: var(--error); }
+.tagger-result .row { display: flex; gap: 8px; margin-top: 8px; }
+.tagger-result button { padding: 7px 14px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--text); font: inherit; font-size: 13px; cursor: pointer; }
+.tagger-result button:hover:enabled { border-color: var(--accent); }
+.tagger-result button:disabled { opacity: .45; cursor: default; }

@@ -1,8 +1,9 @@
-// The sections of the program. "generate", Models, PNG Info and Ideas exist; the others share one empty page.
+// The sections of the program. "generate", Models, PNG Info, Tagger and Ideas exist; the others share one empty page.
 // Any button with data-view opens its section; other blocks ask with a "recomfy:view" event.
 import { openPngInfo, closePngInfo } from "./info/view.js";
 import { openModels, closeModels } from "./models/view.js";
 import { openIdeas, closeIdeas } from "./ideas/ideas.js";
+import { openTagger, closeTagger } from "./tagger/view.js";
 import { closeInfo } from "./info/overlay.js";
 
 const tabs = document.getElementById("tabs");
@@ -14,7 +15,7 @@ function show(name) {
   for (const tab of tabs.children) tab.setAttribute("aria-selected", tab === chosen);
   localStorage.recomfyTab = chosen.dataset.view;
   const view = chosen.dataset.view;
-  page.hidden = ["generate", "pnginfo", "models", "ideas"].includes(view);
+  page.hidden = ["generate", "pnginfo", "models", "tagger", "ideas"].includes(view);
   generation.inert = view !== "generate"; // covered, so neither the keyboard nor the mouse reaches it
   if (view === "pnginfo") openPngInfo();
   else closePngInfo();
@@ -22,6 +23,8 @@ function show(name) {
   else closeModels();
   if (view === "ideas") openIdeas();
   else closeIdeas();
+  if (view === "tagger") openTagger(); // after closePngInfo(), which gives dropped pictures back to the generator
+  else closeTagger();
   if (view !== "generate") closeInfo();
   page.querySelector("h1").textContent = chosen.textContent;
 }
