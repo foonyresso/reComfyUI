@@ -243,7 +243,7 @@ class ReComfySave:
                 "images": ("IMAGE",),
                 "filename_prefix": ("STRING", {"default": ""}),
                 "format": (FORMATS, {"default": "webp"}),
-                "quality": ("INT", {"default": 80, "min": 1, "max": 100}),
+                "quality": ("INT", {"default": 100, "min": 1, "max": 100}),
                 "metadata": ("BOOLEAN", {"default": True}),
             },
             # `kind` (txt2img, img2img): the picture goes to the folder of its kind or the user's own one;

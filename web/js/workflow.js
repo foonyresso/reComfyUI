@@ -72,7 +72,7 @@ function keeping(own) {
 async function saveNode(own, images) {
   const prefix = "";
   if (!(await options("ReComfySave", "format")).length) return { class_type: "SaveImage", inputs: { images, filename_prefix: "reComfyUI/img" } };
-  const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 80)));
+  const quality = Math.min(100, Math.max(1, Math.round(Number(own.quality) || 100)));
   const inputs = { images, filename_prefix: prefix, format: own.format || "webp", quality, metadata: own.metadata ?? true };
   // The author is only sent when the running node knows it (ComfyUI has not been restarted since the update otherwise).
   if (own.author?.trim() && await knowsInput("ReComfySave", "author")) inputs.author = own.author.trim();

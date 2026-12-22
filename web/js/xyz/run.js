@@ -73,7 +73,7 @@ export async function runPlot(api, config) {
   const text = labels(plan, a => t(a.name));
   const names = { x: text[0], y: text[1], z: text[2] };
   const format = api.own.format in MIME ? api.own.format : "webp";
-  const quality = Math.min(100, Math.max(1, Number(api.own.quality) || 80)) / 100;
+  const quality = Math.min(100, Math.max(1, Number(api.own.quality) || 100)) / 100;
   const options = { legend: config.legend, margin: config.margin };
   const grid = async (picked, label) => toBlob(await drawPlot(picked, label, options), MIME[format], quality);
 
