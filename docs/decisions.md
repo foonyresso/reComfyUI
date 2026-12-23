@@ -113,7 +113,10 @@ instead of one for everything.
 ## "Surprise me" is word banks and rules, not a language model
 Asked for by the user after a chat model kept inventing the same character. Real chance plus a memory of the recent
 choices gives the variety; nothing to install and it works offline. The price: the user's own words cannot steer it.
-The form of the prompt (three short lines, an empty line, one paragraph) is the user's. So is the focus: alluring
+The structure of the prompt is the user's: a line for each group (look, clothes, accessories, pose, camera, place, light,
+a fixed closing line), taken from their tagging instructions but written in sentences, because they asked for no tags. It
+replaced their first form (three short lines and a paragraph), which made all results read alike. Poses always give the
+hands and the legs something to do: characters that merely walk or stand annoyed the user. So is the focus: alluring
 characters like in mobile games. They wear a top and a bottom or one piece, nothing see-through. The build line always
 describes a grown body; "adult" and "mature" are not written, because they push the models to people around forty.
 

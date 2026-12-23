@@ -9,7 +9,8 @@ import { GROWN } from "./grown.js";
 // Outside in open space everybody wears a suit.
 const VACUUM = { head: ["=clear bubble helmet"], outer: ["hooded emergency cape~v"], top: ["padded pressure suit top"],
   one: ["bulky pressure suit with stripes", "slim flight suit with patches"] };
-const COUNT = { f: "1girl", m: "1boy", x: "1other" };
+// Hands at work, unlike a gesture.
+const TOOL = /^(?!snapping|covering|hugging both|rubbing|counting|pointing|making|tucking)\w+ing\b/;
 // Hands that are already busy in the pose do not hold anything.
 const busy = pose => /arms|hands|chin|elbow|one arm/.test(pose.text);
 
@@ -59,7 +60,6 @@ export function anybody(kit) {
   const cut = covered === "hair" ? pick("hair-kind", ["long", "long ", "short", "short ", "none"]).trim() : "";
   const cover = !cut ? covered : cut === "none" ? pick("hair-none", body.HAIR.none) : `${pick("hair", body.HAIR.colour)} ${pick(`hair-${cut}`, body.HAIR[cut])}`;
 
-  const count = !sex ? "no humans, solo" : beast || being.sexes === "x" ? "no humans, solo" : COUNT[sex];
   const own = Boolean(being.marks?.length);
   const gaze = being.gaze ? pick("gaze-head", being.gaze) : beast ? pick("gaze-beast", body.FACE.beastGaze)
     : pick("gaze", body.FACE.gaze.filter(text => cut || !/one eye closed|cross-eyed|brows|tearful/.test(text)));
@@ -72,28 +72,29 @@ export function anybody(kit) {
   let { crop, view } = kit.camera(see, pose.moving);
   while (!beast && /low angle|ground-level|worm|upside-down/.test(view)) ({ view } = kit.camera(see, pose.moving));
   const bg = place.bg.filter(Boolean);
-  const line4 = (text, about, w) => ({ line: 4, text, about, w });
+  const part = (as, text, about, w) => ({ as, text, about, w });
+  const grown = sex && !GROWN.test(shape) ? `tall ${shape}` : shape;
   const parts = [
-    { line: 1, text: `${count}, ${name}` },
-    { line: 1, text: skin && `${skin}`, about: "body", w: 2.5 },
-    { line: 1, text: cover, about: "hair", w: 5 },
-    { line: 1, text: role?.id, about: "hands", w: 1 },
-    { line: 2, text: gaze, about: "face", w: 1.6 },
-    { line: 2, text: being.eyes ? pick("eyes", being.eyes) : kit.tell("eyes"), about: "face", w: 1.6 },
-    { line: 2, text: kit.soft(softened), about: "face", w: 1.6 },
-    { line: 2, text: own && pick("marks", being.marks), about: "face", w: 1.2 },
-    { line: 2, text: being.like && (sex === "m" && chance(.4) && being.id !== "dwarf" ? pick("beard", body.FACE.beard) : pick("face", body.FACE.marks)), about: "face", w: .7 },
-    { line: 3, text: sex && !GROWN.test(shape) ? `tall ${shape}` : shape },
-    { line: 3, text: pick("trait", being.trait ?? body.TRAITS), about: "body", w: 2.2 },
-    line4(crop, "camera", 2), line4(view, "camera", 2.5), { line: 4, text: pose.text }, line4(action, "hands", 2),
-    line4(pose.moving && !place.air && kit.tell("motion"), "motion", 1.4),
-    line4(pick("do", kit.visible(place.do, see)), "place", 1), line4(pick("friend", friends), "friend", .4),
-    ...[...worn.core.map(item => ({ ...item, line: 4 })), ...worn.extra.map(item => ({ ...item, line: 4, about: "clothes", w: .9 }))].sort((a, b) => a.order - b.order),
-    ...(being.plan === "biped" && cut ? kit.bareParts(worn, see) : []).map(text => line4(text, "bare", .5)),
-    line4(being.show && pick("show", being.show.filter(text => see !== "waist" || !/tail|hoo[fv]|paw|feet|toes|talon|leg/.test(text))), "body", .7),
-    line4(being.like && !worn.gloved && !being.show && pick("hands", body.HANDS), "body", .4),
-    line4(place.at, "place", 4), line4(bg.length && pick("bg", bg), "place", .9), line4(bg.length > 1 && pick("bg", bg), "place", .3),
-    line4(light(place), "light", 1.4), line4(effect(place), "effect", .9),
+    { as: "who", text: name },
+    { as: "skin", text: skin && `${skin}`, about: "body", w: 2.5 },
+    { as: "hair", text: cover },
+    { as: "role", text: role?.id, about: "hands", w: 1 },
+    { as: "gaze", text: gaze, about: "face", w: 1.6 },
+    { as: "eyes", text: being.eyes ? pick("eyes", being.eyes) : kit.tell("eyes"), about: "face", w: 1.6 },
+    { as: "face", text: kit.soft(softened), about: "face", w: 1.6 },
+    { as: "face", text: own && pick("marks", being.marks), about: "face", w: 1.2 },
+    { as: "face", text: being.like && (sex === "m" && chance(.4) && being.id !== "dwarf" ? pick("beard", body.FACE.beard) : pick("face", body.FACE.marks)), about: "face", w: .7 },
+    { as: "build", text: grown },
+    { as: "extra", text: pick("trait", being.trait ?? body.TRAITS), about: "body", w: 2.2 },
+    part("crop", crop), part("view", view), part("pose", pose.text), part(TOOL.test(action) ? "held" : "gesture", action),
+    part("motion", pose.moving && !place.air && kit.tell("motion"), "motion", 1.4),
+    part("near", pick("do", kit.visible(place.do, see)), "place", 1), part("friend", pick("friend", friends), "friend", .4),
+    ...[...worn.core.map(item => ({ ...item, as: "clothes" })), ...worn.extra.map(item => ({ as: beast ? "things" : "clothes", ...item, about: "clothes", w: .9 }))].sort((a, b) => a.order - b.order),
+    ...(being.plan === "biped" && cut ? kit.bareParts(worn, see) : []).map(text => part("bare", text, "bare", .5)),
+    part("extra", being.show && pick("show", being.show.filter(text => see !== "waist" || !/tail|hoo[fv]|paw|feet|toes|talon|leg/.test(text))), "body", .7),
+    part("extra", being.like && !worn.gloved && !being.show && pick("hands", body.HANDS), "body", .4),
+    part("place", place.at, "place", 4), part("place", bg.length && pick("bg", bg), "place", .9), part("place", bg.length > 1 && pick("bg", bg), "place", .3),
+    part("light", light(place), "light", 1.4), part("effect", effect(place), "effect", .9),
   ];
-  return { parts, plan: { mode: "random", being: being.id, sex, world: world.id, role: role?.id, place: place.at, pose: pose.text, view, wild: pose.moving, dressed: worn.dressed } };
+  return { parts, plan: { mode: "random", human: Boolean(being.like), body: [grown], being: being.id, sex, world: world.id, role: role?.id, place: place.at, pose: pose.text, view, wild: pose.moving, dressed: worn.dressed } };
 }

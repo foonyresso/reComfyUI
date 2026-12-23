@@ -1,8 +1,9 @@
 // "Surprise me": invents one character and writes the prompt. No language model: chance, word lists, rules that keep the
 // parts together and a memory of what came up lately. Pure: tests/surprise.mjs runs it with plain Node.
 //
-// The form is the user's: up to three short lines (who and the hair; the face from the gaze on, with one softened detail;
-// the build), an empty line, one paragraph (camera, pose, surroundings, clothes, bare parts, background, light).
+// The structure is the user's: one line for each group (look, clothes, accessories, pose, camera, place, light), written in
+// sentences by sentences.js. The camera, the hairstyle and what the body is busy with are always told; short prompts
+// leave other groups out.
 // What keeps the results apart (see docs/decisions.md): a length from a dozen words to two hundred, a focus that decides
 // what is told and what is left out, a motif of the character's own, phrases put together from small pieces, and several
 // variants at each press, of which the one least like the last results is taken.
@@ -27,7 +28,7 @@ export function surprise(memory = {}, rnd = Math.random) {
     const own = structuredClone(memory);
     const kit = makeKit(own, rnd, chosen);
     const { parts, plan } = (glamour ? star : anybody)(kit, chosen);
-    const text = kit.compose(parts);
+    const text = kit.compose(parts, plan);
     const mine = stems(text);
     // A word from the latest results weighs more than the same word long ago.
     const likeness = mine.reduce((sum, word) => sum + past.reduce((all, words, age) => all + (words.has(word) ? (age + 1) / past.length : 0), 0), 0) / mine.length;

@@ -3,6 +3,7 @@
 import { expand } from "../dynamic.js";
 import { picker, list } from "./pick.js";
 import { GRAMMAR } from "./banks/grammar.js";
+import { write } from "./sentences.js";
 import { MOTIFS } from "./banks/motifs.js";
 import * as looks from "./banks/looks.js";
 
@@ -10,7 +11,7 @@ const COLOURED = /\b(white|black|red|gold|golden|silver|grey|blue|green|pink|two
 // What cannot be seen when the picture ends at the knees or at the waist.
 const UNSEEN = { all: /^$/, knees: /feet|foot|ankle|toe|heel|shoe|step\b/, waist: /feet|foot|ankle|toe|heel|shoe|step\b|leg|knee|hip|floor|tail|thigh|ground/ };
 const last = text => text.replace(/ (with|on|at|worn|over|under|across|in|of|made|hanging|draped|slipping|pushed|tied) .*/, "").split(" ").pop();
-const article = text => text.replace(/\b([Aa]) (?=[aeiou])(?!one\b|uni|use)/g, "$1n ");
+const article = text => text.replace(/\b([Aa]) (?=\(?(?:[aeiou]|hourglass))(?!\(?(?:one\b|uni|use))/g, "$1n ");
 const words = text => text.split(/\s+/).filter(Boolean).length;
 
 // "f:=leather coat~v" -> what it is, who wears it, whether it brings its own colour, what it leaves bare.
@@ -20,7 +21,7 @@ function garment(text) {
 }
 
 // How long the description is. The names repeat, so the middle comes more often than the ends.
-const LENGTHS = { flash: [14, 26], short: [30, 52], medium: [58, 92], long: [100, 140], epic: [150, 200] };
+const LENGTHS = { flash: [14, 26], short: [30, 52], medium: [58, 92], long: [95, 125], epic: [130, 170] };
 const LENGTH_BAG = ["flash", "flash ", "short", "short ", "short  ", "medium", "medium ", "medium  ", "long", "long ", "epic"];
 // What the picture is about: these parts are told first, the others may be left out.
 const FOCUS = {
@@ -73,7 +74,7 @@ export function makeKit(memory, rnd, plan) {
       return !g.own && chance(detail) && !/ (with|over|under|worn|slipping|hanging|draped|open|tied|and|fixed|like) /.test(` ${g.name} `)
         ? `${text} ${trim()}` : text;
     };
-    const more = (slot, order) => { const g = take(slot); if (g) extra.push({ order, text: say(g) }); return g; };
+    const more = (slot, order) => { const g = take(slot); if (g) extra.push({ order, text: say(g), as: ["legs", "feet"].includes(slot) ? "clothes" : "things" }); return g; };
 
     if (mode === "bits") { // things without a need for clothes
       ["head", "neck", "waist", "back"].forEach((slot, i) => more(slot, i));
@@ -90,7 +91,7 @@ export function makeKit(memory, rnd, plan) {
     const bottom = one || hides ? null : take("bottom");
     // "top layer" and so on only now and then, when there really are layers.
     const layered = outer && bottom && !hides && chance(.3);
-    const layer = (g, detail, name) => { const text = say(g, detail); return layered ? `${text}${/top$/.test(text) ? " worn as the" : ""} ${name} layer` : text; };
+    const layer = (g, detail, name) => { const text = say(g, detail); return layered ? `${text} as the ${name} layer` : text; };
     if (outer) (hides || layered ? core : extra).push({ order: 1, text: layer(outer, .3, "top") });
     if (!hides && (one ?? top)) core.push({ order: 2, text: layer(one ?? top, .3, "middle") });
     more("neck", 3);
@@ -119,13 +120,14 @@ export function makeKit(memory, rnd, plan) {
   function camera(see, wild) {
     const crop = tell({ all: "cropAll", knees: "cropKnees", waist: "cropWaist" }[see]);
     const view = tell(chance(wild ? .75 : .2) ? "cameraWild" : "cameraCalm");
-    return { crop, view };
+    // Which side of the body is seen is always said.
+    return { crop, view: /side|profile|behind|front|angle|above|below|level|top-down|bird|corner of the room/.test(view) ? view : `${tell("orient")}, ${view}` };
   }
   const soft = text => `(${text}:${pick("weight", ["0.4", "0.5", "0.6", "0.7", "0.8"])})`;
 
-  // parts: { line: 1-4, text, about: a key of FOCUS, w: how much it asks to be told; no w: always told }.
+  // parts: { as: its place in sentences.js, text, about: a key of FOCUS, w: how much it asks to be told; no w: always }.
   // Takes the parts in a random order that follows the focus until the description is long enough.
-  function compose(parts) {
+  function compose(parts, who) {
     const [low, high] = LENGTHS[plan.length];
     const target = low + rnd() * (high - low);
     const focus = FOCUS[plan.focus];
@@ -141,11 +143,11 @@ export function makeKit(memory, rnd, plan) {
       size += words(part.text);
     }
     const seen = new Set();
-    const line = number => article(expand(real.filter(part => part.line === number && chosen.includes(part))
-      .map(part => paint(part.text).replace(/\s+/g, " ").trim()).join(", "), { seed: Math.floor(rnd() * 2 ** 32) }))
-      .split(", ").filter(text => text && !seen.has(text) && seen.add(text)).join(", ");
-    const [first, face, build, scene] = [1, 2, 3, 4].map(line);
-    return `${[first, face, build].filter(Boolean).join(".\n")}.${scene ? `\n\n${scene}` : ""}`;
+    const told = real.filter(part => chosen.includes(part)).map(part => {
+      const text = expand(paint(part.text).replace(/\s+/g, " ").trim(), { seed: Math.floor(rnd() * 2 ** 32) });
+      return { as: part.as, text: text.split(", ").filter(piece => piece && !seen.has(piece) && seen.add(piece)).join(", ") };
+    }).filter(part => part.text);
+    return article(write(told, who, { chance, pick }));
   }
 
   return { chance, any, pick, tell, list, paint, palette, motif, dress, bareParts, visible, camera, soft, compose };

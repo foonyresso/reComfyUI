@@ -23,12 +23,13 @@ export function star(kit, plan) {
   else if (odd === "halo") crown = tell("halo");
   else if (odd === "odd") crown = tell("odd");
 
-  // How lively it is decides the pose, the camera and the traces of movement.
+  // Everybody is busy with something: a pose with the legs in it and hands that act. Walking and plain standing are not in
+  // the lists. How lively it is decides the pose, the camera and the traces of movement.
   const wild = chance(plan.focus === "action" ? .95 : .5);
-  const see = pick("see", wild ? ["all", "all ", "all  ", "knees", "waist"] : ["all", "all ", "knees", "knees ", "waist", "waist "]).trim();
+  const see = pick("see", wild ? ["all", "all ", "all  ", "knees", "waist"] : ["all", "all ", "all  ", "knees", "knees ", "waist"]).trim();
   let { crop, view } = kit.camera(see, wild);
   const kindOfPose = wild ? "poseMove" : pick("rest", ["poseStand", "poseStand ", "poseLow"]).trim();
-  const pose = see === "waist" ? pick(`:${kindOfPose}`, visible(GRAMMAR[kindOfPose], see).filter(text => !/<|kick|handstand|cartwheel|running|sprint|crouch|staircase|motorbike|riding|skat/.test(text))) : tell(kindOfPose);
+  let pose = see === "waist" ? tell("poseClose") : tell(kindOfPose);
 
   // Clothes: a ready style, or a set put together from cuts, cloths and things to wear.
   const ready = chance(.3) ? pick("style", glam.ALL_STYLES) : null;
@@ -36,16 +37,19 @@ export function star(kit, plan) {
     neck: [tell("neckwear")], waist: [tell("waistwear")], thigh: [tell("thighwear")], legs: GRAMMAR.legwear, feet: GRAMMAR.footwear, hand: [tell("handwear")] },
   { sex, see, trim: () => tell("trim") });
 
-  // No looking up a skirt.
+  // No looking up a skirt, and nobody hangs upside down in one.
   const skirt = worn.core.some(item => /skirt|dress|gown|qipao|robe|shorts|playsuit|sarong|hot pants/.test(item.text));
   while (skirt && /low angle|ground-level|worm|upside-down/.test(view)) ({ view } = kit.camera(see, wild));
+  while (skirt && /upside down|handstand|cartwheel|backflip|head first|breakdancing/.test(pose)) pose = see === "waist" ? tell("poseClose") : tell(kindOfPose);
 
   const role = ready && pick("role", ready.roles);
-  const hands = role && (!wild || role.moving) && chance(.7) ? role.action
-    : tell(pick("hands-kind", wild ? ["arms", "arms ", "gesture"] : ["arms", "holding", "gesture", "gesture "]).trim());
+  const handsKind = pick("hands-kind", wild ? ["busyMove", "busyMove ", "busyMove  ", "arms", "gesture"] : ["busy", "busy ", "busy  ", "arms", "holding", "gesture"]).trim();
+  const trade = role && (!wild || role.moving) && chance(.7);
+  // Some poses need the hands themselves.
+  const hands = /hand|rope|climbing|cartwheel|backflip|vaulting|lamp post/.test(pose) ? null : trade ? role.action : tell(handsKind);
 
   let place, near, far, light = tell("light");
-  const where = pick("where", ["spot", "spot ", "spot  ", "backdrop", "backdrop ", "world", "splash"]).trim();
+  const where = pick("where", ["spot", "spot ", "spot  ", "spot   ", "backdrop", "world", "world ", "splash"]).trim();
   if (where === "spot") place = tell("spot");
   else if (where === "backdrop") place = tell("backdrop");
   else {
@@ -53,36 +57,40 @@ export function star(kit, plan) {
     [place, near, far] = [scene.at, pick("do", visible(scene.do, see)), scene.bg[0] && pick("bg", scene.bg)];
   }
 
-  const hair = tell(`hair${F}`);
+  const [size, shape, soft] = [tell("size"), tell(`shape${F}`), tell("soft")];
+  let gaze = tell("gaze");
+  while (/profile|behind/.test(view) && /viewer/.test(gaze)) gaze = tell("gaze");
   const parts = [
-    { line: 1, text: `${sex === "f" ? "1girl" : "1boy"}${kind ? `, ${kind}${noun}` : ""}` },
-    { line: 1, text: `${tell("skin")} skin`, about: "body", w: .5 },
-    { line: 1, text: hair },
-    { line: 1, text: crown, about: "motif", w: 2 },
-    { line: 2, text: tell("gaze"), about: "face", w: 2 },
-    { line: 2, text: tell("eyes"), about: "face", w: 1.8 },
-    { line: 2, text: kit.soft(tell("soft")), about: "face", w: 1.6 },
-    { line: 2, text: tell(`face${F}`), about: "face", w: .9 },
-    { line: 2, text: tell(`face${F}`), about: "face", w: .4 },
-    { line: 3, text: kind ? `${tell("size")} ${tell(`shape${F}`)}` : `${tell("size")} ${noun}, ${tell(`shape${F}`)}` },
-    { line: 3, text: tail, about: "body", w: 2 },
-    { line: 3, text: tell("mark"), about: "body", w: .7 },
-    { line: 4, text: crop, about: "camera", w: 2 },
-    { line: 4, text: view, about: "camera", w: 3 },
-    { line: 4, text: pose },
-    { line: 4, text: hands, about: "hands", w: 2 },
-    { line: 4, text: wild && tell("motion"), about: "motion", w: 1.8 },
-    { line: 4, text: near, about: "place", w: .7 },
-    { line: 4, text: tell("powerWay"), about: "power", w: .8 },
-    { line: 4, text: tell("friend"), about: "friend", w: .35 },
-    ...[...worn.core.map(item => ({ ...item, line: 4 })), ...worn.extra.map(item => ({ ...item, line: 4, about: "clothes", w: .8 }))].sort((a, b) => a.order - b.order),
-    ...kit.bareParts(worn, see).map(text => ({ line: 4, text, about: "bare", w: .6 })),
-    { line: 4, text: place, about: "place", w: 3 },
-    { line: 4, text: far, about: "place", w: .6 },
-    { line: 4, text: light, about: "light", w: 1.4 },
-    { line: 4, text: tell("effect"), about: "effect", w: .9 },
-    { line: 4, text: tell("effect"), about: "effect", w: .3 },
-    { line: 4, text: `${kit.palette.id === "black" || kit.palette.id === "white" ? "%a" : "%a and %b"} colour scheme`, about: "light", w: .12 },
+    { as: "who", text: `${size} ${kind}${noun}` },
+    { as: "build", text: shape },
+    { as: "hair", text: tell(`hair${F}`) },
+    { as: "skin", text: `${tell("skin")} skin`, about: "body", w: .5 },
+    { as: "extra", text: crown, about: "motif", w: 2 },
+    { as: "extra", text: tail, about: "body", w: 2 },
+    { as: "extra", text: tell("mark"), about: "body", w: .7 },
+    { as: "eyes", text: tell("eyes"), about: "face", w: 1.8 },
+    { as: /^blowing/.test(soft) ? "kiss" : "face", text: kit.soft(soft), about: "face", w: 1.6 },
+    { as: "face", text: tell(`face${F}`), about: "face", w: .9 },
+    { as: "face", text: tell(`face${F}`), about: "face", w: .4 },
+    { as: "pose", text: pose },
+    { as: trade || handsKind !== "gesture" ? "held" : "gesture", text: hands },
+    { as: "gesture", text: hands && !trade && !/both|bouquet/.test(hands) && /^(arms|holding)$/.test(handsKind) && kindOfPose === "poseStand" && tell("otherHand"), about: "hands", w: .9 },
+    { as: "legs", text: kindOfPose === "poseStand" && see !== "waist" && !/leg|foot|feet|tiptoe|knee|heel|ankle|boot|hip/.test(pose) && tell("legs"), about: "pose", w: .9 },
+    { as: "motion", text: wild && tell("motion"), about: "motion", w: 1.8 },
+    { as: "gaze", text: gaze, about: "face", w: 2 },
+    { as: "crop", text: crop },
+    { as: "view", text: view },
+    { as: "near", text: near, about: "place", w: .7 },
+    { as: "power", text: tell("powerWay"), about: "power", w: .8 },
+    { as: "friend", text: tell("friend"), about: "friend", w: .35 },
+    ...[...worn.core.map(item => ({ ...item, as: "clothes" })), ...worn.extra.map(item => ({ as: "clothes", ...item, about: "clothes", w: .8 }))].sort((a, b) => a.order - b.order),
+    ...kit.bareParts(worn, see).map(text => ({ as: "bare", text, about: "bare", w: .6 })),
+    { as: "place", text: place, about: "place", w: 3 },
+    { as: "place", text: far, about: "place", w: .6 },
+    { as: "light", text: light, about: "light", w: 1.4 },
+    { as: "effect", text: tell("effect"), about: "effect", w: .9 },
+    { as: "effect", text: tell("effect"), about: "effect", w: .3 },
+    { as: "scheme", text: `${kit.palette.id === "black" || kit.palette.id === "white" ? "%a" : "%a and %b"} colour scheme`, about: "light", w: .12 },
   ];
-  return { parts, plan: { mode: "glamour", being: odd, sex, world: where, style: ready?.id ?? "own", place, pose, view, wild, dressed: worn.dressed } };
+  return { parts, plan: { mode: "glamour", human: true, body: [size, shape], being: odd, sex, world: where, style: ready?.id ?? "own", place, pose, view, wild, dressed: worn.dressed } };
 }
