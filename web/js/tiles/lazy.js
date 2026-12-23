@@ -3,6 +3,8 @@
 // A picture fades in when it has loaded; the tile shows a shimmer until then (web/css/tiles.css).
 export function lazyTiles(scroller, margin = 1200) {
   const seen = new IntersectionObserver(entries => {
+    // A tab that is hidden shows nothing, so every tile looks far away: they keep their pictures until it comes back.
+    if (!scroller.getClientRects().length) return;
     for (const { target, isIntersecting } of entries) (isIntersecting ? wake : sleep)(target);
   }, { root: scroller, rootMargin: `${margin}px 0px` });
 

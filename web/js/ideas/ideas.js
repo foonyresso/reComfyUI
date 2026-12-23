@@ -196,8 +196,10 @@ applyColumns();
 
 // Opening the tab for the first time takes a random tag and shows its pictures.
 let started = false;
+let scrolled = 0;
 export async function openIdeas() {
   view.hidden = false;
+  scroller.scrollTop = scrolled; // a hidden box forgets where it was scrolled
   if (started) return;
   started = true;
   drawSites();
@@ -206,4 +208,7 @@ export async function openIdeas() {
   drawExamples();
   run(pick(1)[0]);
 }
-export function closeIdeas() { view.hidden = true; }
+export function closeIdeas() {
+  if (!view.hidden) scrolled = scroller.scrollTop;
+  view.hidden = true;
+}
