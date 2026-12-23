@@ -1,56 +1,9 @@
-// The main direction: striking, alluring characters in the manner of mobile game splash art.
+// Ready outfits and backgrounds for the main direction: striking, alluring characters in the manner of mobile game
+// splash art. About a third of them dress from here, the others from grammar.js.
 // Limits that hold for every combination: always clothed (a top and a bottom, or one piece), nothing see-through on the
 // body, no framing on intimate parts, and a clearly grown body in the build line. No names of games or characters.
 // Same marks as in worlds.js, plus f: / m: for things only one sex gets here, and the slot "thigh".
 import { list } from "../pick.js";
-
-export const TYPES = [
-  ["human", ""], ["human2", ""],
-  ["fox", "tall fluffy fox ears", "thick fox tail swaying behind"], ["cat", "black cat ears with a small gold ring", "slender cat tail"],
-  ["wolf", "grey wolf ears, one notched", "bushy wolf tail"], ["tiger", "rounded white tiger ears", "striped tail"],
-  ["rabbit", "long lop rabbit ears"], ["ram", "curled ram horns with gold caps"], ["deer", "slender branching antlers"],
-  ["dragon", "swept-back crystal dragon horns", "scaled dragon tail", "dragon-blooded"], ["demon", "polished black horns", "thin spaded tail", "demon"],
-  ["oni", "single red horn on the brow", "", "oni"], ["elf", "long pointed ears with dangling earrings", "", "elf"], ["darkelf", "long pointed ears with silver cuffs", "", "dark elf"],
-  ["angel", "broken glowing halo above the head", "pair of white wings folded behind", "fallen angel"], ["raven", "black feathers growing among the hair", "raven wings spread behind", "raven-winged"],
-  ["android", "slim glowing antenna pieces beside the ears", "glowing seam lines along the arms", "android"], ["vampire", "", "small bat wings at the lower back", "vampire"],
-  ["merblood", "translucent fin-shaped ears", "shimmering scales along the shoulders", "sea-blooded"], ["phoenix", "crest of burning feathers", "tail of long fiery plumes", "phoenix-blooded"],
-  ["shark", "fin-like ears", "heavy shark tail", "shark-tailed"], ["celestial", "thin floating ring of light behind the head", "", "celestial"], ["snake", "small jade scales along the temples", "long white snake coiled around the shoulders", "snake-blooded"],
-  ["butterfly", "thin curling antennae", "luminous butterfly wings", "butterfly-winged"],
-].map(([id, crown, trait = "", kind = ""]) => ({ id: `g-${id}`, crown, trait, kind: kind || (id.startsWith("human") ? "" : `${id}-eared`.replace("ram-eared", "ram-horned").replace("deer-eared", "antlered")) }));
-
-export const SKIN = list("fair skin; warm tan skin; dark brown skin; pale porcelain skin; golden skin; deep ebony skin; light olive skin; bronze skin; cool ivory skin; soft beige skin; ash grey skin; pale blue skin");
-
-export const HAIR = {
-  colour: list("crimson; rose pink; silver; platinum blonde; jet black; midnight blue; teal; emerald; lavender; white; honey blonde; copper; black with red inner layer; white fading into pink; blue fading into silver; black with a white streak; violet; ash grey; golden orange; wine red; mint; dark brown with gold tips; half black and half white"),
-  f: list("very long hair flowing in the wind; high ponytail reaching the hips; low braided bun with loose side locks; long hime cut with straight bangs; asymmetrical bob with one long side lock; thick side braid over one shoulder; long wavy hair swept over one eye; half-up hair tied with a long ribbon; wolf cut with long feathered ends; loose curls falling down the back; short layered hair with a crossed fringe; long hair with thin braids and metal clasps; elegant updo pierced with long hairpins; long drill curls over the shoulders; ponytail with a shaved side; sleek chin-length cut tucked behind one ear"),
-  m: list("messy medium hair falling over one eye; long straight hair loose down the back; high warrior ponytail with a ribbon; slicked-back hair with one loose strand; short layered hair with a windswept fringe; half-tied hair with long side locks; undercut with a long top; shoulder-length wolf cut; low ponytail over one shoulder; spiky hair swept backwards; wavy hair parted in the middle; long braid with metal rings"),
-};
-
-export const GAZE = list("alluring look straight at the viewer; confident look down at the viewer; sidelong glance over one shoulder; teasing wink with one eye closed; sultry look from under long lashes; piercing cold stare; playful look with a tilted head; challenging look with a raised chin; calm look past the viewer; inviting smile directed at the viewer; intense look through falling hair; amused look over the rim of tinted glasses; dangerous glint in the eyes; dreamy distant look");
-export const EYES = list("glowing red eyes; bright golden eyes; ice blue eyes; emerald eyes with slit pupils; violet eyes with star-shaped highlights; heterochromia with one blue and one amber eye; pink eyes with a light ring; silver eyes; deep teal eyes; orange gradient eyes; magenta eyes with cross-shaped pupils; dark eyes with a red gleam; turquoise eyes with gold flecks; pale lilac eyes");
-export const SOFT = list("half-closed eyes; light blush; faint smirk; parted lips; soft smile; raised eyebrow; small fang; hint of fangs; lowered lashes; playful grin; shiny lips; slight pout; confident grin; cool frown");
-export const FACE = {
-  f: list("glossy red lips; sharp winged eyeliner; long dark lashes; beauty mark under the eye; beauty mark beside the lips; shimmering eyeshadow; dark plum lipstick; red eyeliner at the outer corners; long tassel earrings; thin gold face chain; crescent mark on the forehead; asymmetrical earrings; white lashes and brows; gradient coral lips; small gem under one eye; defined cheekbones"),
-  m: list("sharp jawline; thin scar across the cheek; red eyeliner at the outer corners; neat short beard; rimless glasses; single long earring; beauty mark under the eye; strong brow line; light stubble; small tattoo beside the eye; high cheekbones; silver lip ring; scar through one eyebrow; row of ear cuffs; monocle on a chain"),
-};
-export const BUILD = {
-  f: list("tall hourglass figure; tall curvy figure with a narrow waist; long-legged athletic figure; statuesque figure with a full bust; toned muscular figure with strong shoulders; voluptuous full-hipped figure; tall slender figure with long legs; strong broad-shouldered figure; curvy figure with thick toned thighs; graceful long-limbed dancer's figure; tall powerful warrior's figure; full-figured body with soft curves"),
-  m: list("tall broad-shouldered build; lean muscular build with a narrow waist; tall long-legged build; powerful heavy-muscled build; athletic swimmer's build; tall slender build with wide shoulders; toned fighter's build; massive chest and strong arms; long-limbed elegant build; sturdy build with thick forearms"),
-};
-export const TRAIT = {
-  f: list("defined abs; long graceful neck; glowing tattoo down one arm; elegant collarbones; mechanical right arm; dragon tattoo across the shoulder; long toned legs; strong shoulders; scar across the waist; golden cracks along one arm; floral tattoo on the thigh; crystal shards on one shoulder"),
-  m: list("defined abs; veined forearms; glowing tattoo across the chest; mechanical left arm; dragon tattoo over one shoulder; scarred chest; strong neck; golden cracks along one arm; large elegant hands; old claw scars on the ribs; crystal shards on one shoulder; tattooed throat"),
-};
-
-// f/m: only for women / men. "at" needs something to sit or lean on.
-export const POSES = {
-  stand: list("standing with one hand on the hip; standing in a dynamic contrapposto pose; standing with crossed legs and shoulders turned; standing with one hand brushing back the hair; standing sideways and looking back; standing tall with arms open; standing with one shoulder turned to the viewer; one arm stretched toward the viewer; standing with one hand at the collar; arms crossed with a relaxed lean of the hips; stretching with one arm above the head; touching the lips with one finger"),
-  sit: list("sitting %at with crossed legs; lounging %at like on a throne; sitting sideways %at with one knee raised; perched %at with the chin on one hand; reclining %at on one elbow"),
-  lean: list("leaning %at with crossed ankles; leaning back %at with one knee bent; leaning one shoulder %at with folded arms"),
-  move: list("leaping through the air with hair and fabric trailing; spinning with the outfit flaring out; landing on one knee with one hand on the ground; striding forward like on a catwalk; mid-kick with one leg extended; dashing low toward the viewer; floating weightless with ribbons circling; dancing with a raised arm; sliding sideways in a combat stance; twisting in mid-air above the ground"),
-};
-
-export const POWER = list("%a flames coiling around one arm; shards of ice orbiting the body; arcs of violet lightning jumping between the fingers; ribbon of water spiralling around the figure; storm of glowing petals; %b ink swirls forming a dragon behind; golden clockwork rings turning in the air; swarm of glowing butterflies; floating tarot cards; broken glass suspended in the air; phantom blades fanned out behind the back; %c feathers scattering in all directions; holographic panels around the hands; constellation lines connecting around the body; black smoke shaped like wolves; crystal flowers blooming underfoot; musical notes made of light; chains of light wrapped around the forearm; sand spiralling upward; glowing sigil rotating under the feet; %a silk ribbons whipping through the air; sparks bursting from every step; spectral tiger prowling behind; floating magic books with turning pages; giant spectral hand reaching out behind; neon koi swimming through the air");
 
 const STYLES = {
   techwear: {
@@ -176,5 +129,3 @@ export const SPLASH = [
   { at: "waterfall of light and floating %c lanterns", do: "lanterns drifting past the shoulders" },
   { at: "layered paper-cut clouds in %a and %c", do: "cloud layers curling around the figure" },
 ].map(scene => ({ ...scene, id: scene.at, l: "splash", sit: "on a floating throne; on a broken pillar; on a huge weapon stuck in the ground; on a stack of cases", lean: "against a giant sword; against a tall column", do: list(scene.do), bg: [""] }));
-
-export const LIGHT = list("polished rim light in two colours; dramatic backlight with a glowing outline; soft key light with sparkling highlights; cinematic side light with deep shadows; warm golden glow from behind; cool moonlit rim light; bright high-contrast light with crisp highlights; coloured light from the glowing effects; glossy light with soft bloom; low light with a strong %c accent");

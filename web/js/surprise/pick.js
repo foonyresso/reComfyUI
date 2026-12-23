@@ -28,5 +28,9 @@ export function picker(memory, rnd) {
     memory[category] = [...used.filter(old => old !== key), key].slice(-KEEP);
     return chosen;
   }
-  return { chance, any, pick };
+  // "<shine> <eyeColour> eyes": every <name> is picked from its own list, each with its own memory.
+  function tell(grammar, name) {
+    return pick(`:${name}`, grammar[name]).replace(/<(\w+)>/g, (_, part) => tell(grammar, part));
+  }
+  return { chance, any, pick, tell };
 }

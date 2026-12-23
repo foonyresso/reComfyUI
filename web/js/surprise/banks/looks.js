@@ -1,4 +1,4 @@
-// Colours, finishing touches, framing, light and effects.
+// Colours, finishing touches, light and effects.
 import { list } from "../pick.js";
 
 // [id: the hue that leads, then sets of three colours: main / second / accent]
@@ -18,13 +18,6 @@ export const PALETTES = Object.entries({
 }).map(([id, sets]) => ({ id, sets: list(sets).map(set => set.split(",").map(c => c.trim())) }));
 
 export const DETAILS = list("with frayed hems; with dense floral embroidery; with contrast piping; patched at the elbows; with oversized buttons; with a checkerboard pattern; with tiny mirrors sewn on; with hand-painted waves; with wide vertical stripes; with quilted seams; with burnt edges; with geometric appliqué; with long fringe; with a faded print; with polka dots; with visible white stitching; with metal studs; with scalloped edges; with a paisley pattern; splashed with paint; with zigzag trim; with pleated panels; dusted with snow-like lint; with moon and star motifs; with one loose button; with dip-dyed ends");
-
-// see: how much of the body is in the picture. Things that are not in it are not described.
-export const FRAMES = [
-  ...list("full body; full body from a low angle; full body from high above; wide shot with a distant figure in a huge space; full body in side view; full body from a tilted camera; full body seen through a doorway; full body with strong foreshortening; full body seen from slightly behind; extreme wide-angle view from the ground; symmetrical centred full body; full body framed by out-of-focus foreground objects").map(id => ({ id, see: "all" })),
-  ...list("shot from the knees up; three-quarter shot from a low angle; three-quarter shot off-centre to the left; three-quarter shot from slightly above").map(id => ({ id, see: "knees" })),
-  ...list("waist-up portrait; upper body in close three-quarter view; upper body from a low angle; upper body placed at the edge of the frame").map(id => ({ id, see: "waist" })),
-];
 
 export const LIGHT = {
   day: list("hard midday sun with short crisp shadows; cool overcast light without shadows; bright morning light from the left; dappled sunlight through moving shade; hazy white daylight; sun breaking through storm clouds in thick beams; clear light after rain with wet reflections; high-key daylight with washed-out highlights; pale winter light; sun flare from behind the figure"),

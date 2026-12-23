@@ -116,3 +116,9 @@ choices gives the variety; nothing to install and it works offline. The price: t
 The form of the prompt (three short lines, an empty line, one paragraph) is the user's. So is the focus: alluring
 characters like in mobile games. They wear a top and a bottom or one piece, nothing see-through. The build line always
 describes a grown body; "adult" and "mature" are not written, because they push the models to people around forty.
+
+The first version filled the same 24 places in every prompt (100 to 140 words), mostly with ready phrases, and after some
+dozens of presses the user saw the same characters and camera angles again. So now a prompt has a random length and focus,
+parts are left out, phrases are built from small pieces, each character has a motif of its own, half of them move and get
+wilder cameras, and of six variants the least familiar one is shown. Longer lists alone would not have helped: the
+sameness came from the fixed set of places.
