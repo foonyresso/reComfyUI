@@ -1,0 +1,10 @@
+/* The round "open in the Tagger" button, beside the copy button of a picture. */
+.to-tagger { position: absolute; display: grid; place-items: center; padding: 0; cursor: pointer; }
+/* Double names: a tile and the viewer give all their buttons a look of their own. */
+#ideas .ideas-tile .to-tagger, #model-viewer .to-tagger { border: 0; border-radius: 50%; background: rgb(0 0 0 / .55); color: #fff; transition: background .12s; }
+#ideas .ideas-tile .to-tagger:is(:hover, :focus-visible), #model-viewer .to-tagger:is(:hover, :focus-visible) { background: var(--accent); color: var(--on-accent); }
+/* On a tile above the copy button: a narrow tile has no room at the side. */
+.ideas-tile .to-tagger { right: 8px; bottom: 46px; width: 32px; height: 32px; }
+.ideas-tile .to-tagger svg { width: 17px; height: 17px; }
+#model-viewer .to-tagger { right: 60px; bottom: 14px; width: 38px; height: 38px; }
+#model-viewer .to-tagger svg { width: 20px; height: 20px; }

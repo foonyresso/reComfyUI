@@ -28,7 +28,21 @@ HEADERS = {
 
 
 # Danbooru's picture server turns away browsers the same way, so its pictures come through here too.
-PICTURE_HOSTS = {"cdn.donmai.us": CURL, "cdn.aibooru.download": CURL, "static1.e621.net": E621}
+# The others are shown straight from the site; they are here for the Tagger, which needs the file itself: a page may show
+# a picture of another site but not read it.
+PICTURE = {**HEADERS, "Accept": "image/webp,image/png,image/jpeg,*/*;q=0.5"}
+PICTURE_HOSTS = {"cdn.donmai.us": CURL, "cdn.aibooru.download": CURL, "static1.e621.net": E621,
+                 **dict.fromkeys(("image.civitai.com", "safebooru.org", "tbib.org", "konachan.net", "konachan.com",
+                                  "files.yande.re", "assets.yande.re", "w.wallhaven.cc", "th.wallhaven.cc"), PICTURE),
+                 **dict.fromkeys(("api.openverse.org", "upload.wikimedia.org"), E621)}
+
+
+def picture_headers(host):
+    if host and host.startswith("images-wixmp-") and host.endswith(".wixmp.com"):  # DeviantArt's pictures
+        return PICTURE
+    return PICTURE_HOSTS.get(host)
+
+
 KINDS = ("image/jpeg", "image/png", "image/webp", "image/gif", "image/avif")
 
 
@@ -41,11 +55,12 @@ def setup(routes, require_own_page, key, on_this_computer):
             raise web.HTTPForbidden()
         url = request.query.get("url", "")
         parts = urlsplit(url)
-        if parts.scheme != "https" or parts.hostname not in PICTURE_HOSTS:
+        headers = picture_headers(parts.hostname)
+        if parts.scheme != "https" or not headers:
             raise web.HTTPBadRequest()
         try:
             async with aiohttp.ClientSession() as session:
-                async with session.get(url, headers=PICTURE_HOSTS[parts.hostname], timeout=aiohttp.ClientTimeout(total=40)) as response:
+                async with session.get(url, headers=headers, timeout=aiohttp.ClientTimeout(total=40)) as response:
                     body = await response.read()
                     kind = response.content_type
         except (aiohttp.ClientError, TimeoutError):

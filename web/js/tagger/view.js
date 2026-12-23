@@ -11,6 +11,7 @@ import { mountModels, lookForModels, stopLooking, ready, known } from "./models.
 import { mountBanned, bannedTags } from "./banned.js";
 import { allowed, format } from "./format.js";
 import { keep, kept } from "./keep.js";
+import { grab } from "./grab.js";
 
 const layer = document.getElementById("tagger");
 const $ = selector => layer.querySelector(selector);
@@ -33,6 +34,7 @@ let answer = null; // { model, tags: [[tag, confidence], ...] }
 let clean = []; // the answer without the banned tags
 let token = 0;
 let busy = false;
+let taking = false; // a picture of a site is on its way
 let problem = "";
 
 const ERRORS = {
@@ -42,6 +44,7 @@ const ERRORS = {
   failed: "Не вдалося розпізнати картинку. Подробиці в консолі ComfyUI.",
   empty: "Спершу закинь картинку.",
   unreadable: "Тут не картинка або її не можна забрати. Збережи її у файл і закинь файл.",
+  site: "Не вдалося забрати картинку з сайту. Перезапусти ComfyUI або збережи її у файл і закинь сюди.",
   offline: "ComfyUI не відповідає.",
   old: "Перезапусти ComfyUI, щоб тагер запрацював.",
 };
@@ -55,10 +58,10 @@ function draw() {
   const tags = format(clean, { threshold: threshold(), sort: prefs.sort, weights: prefs.weights, boost: prefs.boost, spaces, escape });
   result.value = tags.join(", ");
   copy.disabled = send.disabled = !tags.length;
-  run.disabled = busy; // otherwise it always answers, if only with what is missing
+  run.disabled = busy || taking; // otherwise it always answers, if only with what is missing
   const over = answer ? answer.tags.filter(([, score]) => score >= threshold()).length : 0;
-  status.classList.toggle("error", !busy && (!!problem || !ready())); // what the user has to do must be seen
-  status.textContent = busy ? t("Розпізнаю…")
+  status.classList.toggle("error", !busy && !taking && (!!problem || !ready())); // what the user has to do must be seen
+  status.textContent = taking ? t("Забираю картинку…") : busy ? t("Розпізнаю…")
     : !known() ? t(ERRORS.old)
       : problem ? t(ERRORS[problem])
         : !ready() ? t(ERRORS.model)
@@ -105,13 +108,32 @@ function show(next) {
 function load(next) {
   show(next);
   token++; // an answer about the previous picture is not wanted any more
-  busy = false;
+  busy = taking = false;
   problem = "";
   answer = null;
   refilter();
   keep({ blob, answer });
   recognise();
 }
+
+// Another block sends a picture: "recomfy:tag" with its addresses, the best one first.
+addEventListener("recomfy:tag", async event => {
+  const mine = ++token;
+  busy = false;
+  taking = true;
+  problem = "";
+  blob = answer = null;
+  picture.hidden = true;
+  zone.classList.remove("filled");
+  refilter();
+  dispatchEvent(new CustomEvent("recomfy:view", { detail: "tagger" }));
+  const found = await grab(event.detail);
+  if (mine !== token) return; // another picture came meanwhile
+  if (found) return load(found);
+  taking = false;
+  problem = "site";
+  draw();
+});
 
 const target = {
   image: load,
@@ -164,6 +186,7 @@ mountBanned($(".tagger-banned"), refilter);
 mountModels($(".tagger-models"), chosen => {
   if (chosen) {
     problem = "";
+    if (taking) return draw();
     if (blob && ready()) return recognise();
     token++;
     busy = false;
@@ -176,7 +199,7 @@ mountModels($(".tagger-models"), chosen => {
 });
 
 kept().then(last => {
-  if (!last?.blob || blob) return;
+  if (!last?.blob || blob || taking) return;
   show(last.blob);
   if (last.answer?.model === model().id) answer = last.answer;
   refilter();

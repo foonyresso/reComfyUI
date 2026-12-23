@@ -1,6 +1,7 @@
-// The wall of pictures: columns of tiles, each with a button that copies its tags.
+// The wall of pictures: columns of tiles, each with a button that copies its tags and one that sends it to the Tagger.
 import { t } from "../lang/index.js";
 import { lazyTiles } from "../tiles/lazy.js";
+import { taggerButton } from "../tagger/button.js";
 
 const safeUrl = url => (typeof url === "string" && (url.startsWith("https://") || url.startsWith("api/")) ? url : "");
 
@@ -58,7 +59,7 @@ export function createGrid(root, { onOpen, onCopy, scroller }) {
       onCopy(item);
     });
     const site = Object.assign(document.createElement("span"), { className: "site", textContent: item.site ?? "" });
-    box.append(image, open, copy, site);
+    box.append(image, open, taggerButton(() => [item.full, item.thumb]), copy, site);
     return box;
   }
 

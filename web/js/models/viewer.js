@@ -8,6 +8,7 @@ import { resourcesBlock } from "./image/resources.js";
 import { reactionsBar } from "./image/reactions.js";
 import { tagsBlock } from "./image/tags.js";
 import { copy } from "../info/clipboard.js";
+import { taggerButton } from "../tagger/button.js";
 import { t } from "../lang/index.js";
 
 const dialog = document.getElementById("model-viewer");
@@ -62,6 +63,8 @@ function render() {
   const stage = el("div", { className: "stage" }, picture);
   const meta = toMeta(image);
   if (meta?.positive) stage.append(copyButton(meta.positive));
+  // The card of the model may be open under this window: both make way for the Tagger.
+  stage.append(taggerButton(() => [sized(image.url, 1600), image.source?.thumb], () => { document.getElementById("model-card").close(); close(); }));
   const reactions = reactionsBar(image);
   if (reactions) stage.append(reactions);
   if (images.length > 1) {

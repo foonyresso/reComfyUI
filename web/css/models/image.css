@@ -15,5 +15,5 @@
 .image-tags div { display: flex; flex-wrap: wrap; gap: 6px; }
 .image-tags span { padding: 2px 10px; border: 1px solid var(--line); border-radius: 6px; font-size: 12px; }
 /* Under the picture, in the viewer. */
-.image-reactions { position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
+.image-reactions { pointer-events: none; position: absolute; left: 0; right: 0; bottom: 14px; display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
 .image-reactions span { padding: 4px 12px; border-radius: 99px; background: var(--hover); font-size: 13px; font-weight: 600; }
