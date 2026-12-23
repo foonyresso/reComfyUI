@@ -27,7 +27,7 @@ export function attachSuggest(input, getTags, onPick) {
     const { tag } = found[index];
     const before = input.value.slice(0, cut() + 1);
     close();
-    onPick(`${before}${before ? " " : ""}${tag.name.replace(/_/g, " ")}`);
+    onPick(`${before}${before ? " " : ""}${tag.name.replace(/_/g, " ")}, `); // the comma is put already: the next tag follows
   }
 
   input.addEventListener("input", () => {
