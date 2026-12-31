@@ -4,6 +4,7 @@
 import { doc, events, activeLayer, select, record, changed } from "./doc.js";
 import * as act from "./actions.js";
 import { inpaintMode } from "./maskLayer.js";
+import { choose } from "../toolbar.js";
 import { selectPixels } from "./tools/select.js";
 import { t } from "../lang/index.js";
 
@@ -12,6 +13,7 @@ const blend = panel.querySelector(".blend");
 const opacity = panel.querySelector(".opacity");
 const opacityValue = panel.querySelector(".opacity-value");
 const list = panel.querySelector(".list");
+const trash = panel.querySelector("[data-act=remove]");
 
 const blends = [["source-over", "Звичайний"], ["multiply", "Множення"], ["screen", "Екран"], ["overlay", "Перекриття"],
   ["darken", "Затемнення"], ["lighten", "Освітлення"], ["soft-light", "М'яке світло"], ["hard-light", "Жорстке світло"],
@@ -38,7 +40,7 @@ function thumb(source, mask = false) {
 function row(layer) {
   const item = document.createElement("li");
   item.dataset.id = layer.id;
-  item.draggable = true;
+  item.draggable = !layer.inpaint;
   item.classList.toggle("active", layer.id === doc.active);
   item.classList.toggle("picked", doc.picked.includes(layer.id));
   item.classList.toggle("hidden-layer", !layer.visible);
@@ -63,6 +65,7 @@ function row(layer) {
   picture.addEventListener("click", event => {
     event.stopPropagation();
     if (event.ctrlKey || event.metaKey) return selectFrom(layer, false, event);
+    if (layer.inpaint) return paintMask(layer);
     select(layer.id, false);
   });
   picture.addEventListener("contextmenu", event => {
@@ -138,10 +141,13 @@ function selectFrom(layer, fromMask, event) {
 // A click on a row: alone it chooses that layer; Ctrl/Cmd adds or takes it away from the chosen ones;
 // Shift chooses everything between the active layer and this one, as in a file manager.
 function pick(layer, event) {
+  // The inpaint layer is never chosen together with others, and choosing it takes the brush.
+  if (layer.inpaint) return paintMask(layer);
+  if (activeLayer()?.inpaint) return select(layer.id, false);
   if (event.shiftKey && doc.active) {
     const from = doc.layers.findIndex(l => l.id === doc.active), to = doc.layers.indexOf(layer);
     const [a, b] = from < to ? [from, to] : [to, from];
-    doc.picked = doc.layers.slice(a, b + 1).map(l => l.id).filter(id => id !== layer.id);
+    doc.picked = doc.layers.slice(a, b + 1).filter(l => !l.inpaint).map(l => l.id).filter(id => id !== layer.id);
     doc.active = layer.id;
     doc.editMask = false;
     return changed("layers");
@@ -161,6 +167,11 @@ function pick(layer, event) {
     return changed("layers");
   }
   select(layer.id, false);
+}
+
+function paintMask(layer) {
+  select(layer.id, false);
+  choose("brush");
 }
 
 function rename(layer, name) {
@@ -190,14 +201,16 @@ function rename(layer, name) {
 
 function showActive() {
   const layer = activeLayer();
-  blend.disabled = opacity.disabled = !layer;
+  const mask = !!layer?.inpaint; // it can only be painted
+  blend.disabled = opacity.disabled = !layer || mask;
   blend.value = layer?.blend ?? "source-over";
-  blend.disabled ||= layer.kind === "adjust" && layer.adjust.type !== "gradient"; // a gradient is a fill
+  blend.disabled ||= layer?.kind === "adjust" && layer.adjust.type !== "gradient"; // a gradient is a fill
   opacity.value = Math.round((layer?.opacity ?? 1) * 100);
   opacityValue.textContent = `${opacity.value}%`;
-  for (const button of panel.querySelectorAll("[data-needs-layer]")) button.disabled = !layer;
+  for (const button of panel.querySelectorAll("[data-needs-layer]")) button.disabled = !layer || mask && button.dataset.act !== "remove";
   const below = doc.layers[doc.layers.indexOf(layer) - 1];
-  panel.querySelector("[data-act=merge]").disabled = !layer || !doc.picked.length && below?.kind !== "pixel" && below?.kind !== "text";
+  panel.querySelector("[data-act=merge]").disabled = !layer || mask || !doc.picked.length && below?.kind !== "pixel" && below?.kind !== "text";
+  trash.title = t(mask ? "Очистити маску" : "Видалити шар");
   panel.querySelector("[data-act=mask]").title = t(layer?.mask ? "Прибрати маску шару" : "Додати маску шару (з виділення, якщо воно є)");
 }
 

@@ -2,7 +2,6 @@
 // brush hides, a light brush and the eraser show). A text layer becomes pixels when painted on.
 // The stroke is collected apart and committed once, inside the selection if there is one.
 import { doc, activeLayer, record, writable, cover, changed, makeCanvas } from "../doc.js";
-import { paintTarget } from "../maskLayer.js";
 import { stroke } from "../render.js";
 import { prefs } from "../prefs.js";
 import { toScreen } from "../view.js";
@@ -52,7 +51,7 @@ function line(to) {
 function make(erase) {
   return {
     down(point) {
-      const layer = paintTarget(); // the inpaint layer in inpaint mode
+      const layer = activeLayer();
       if (!layer || !layer.visible) return;
       const onMask = !layer.inpaint && (doc.editMask && !!layer.mask || layer.kind === "adjust");
       if (!onMask && layer.kind === "adjust") return;

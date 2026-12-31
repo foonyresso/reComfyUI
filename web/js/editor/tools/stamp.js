@@ -48,7 +48,7 @@ export const stamp = {
       return;
     }
     const layer = activeLayer();
-    if (!source || !layer || layer.kind === "adjust" || !layer.visible) return;
+    if (!source || !layer || layer.inpaint || layer.kind === "adjust" || !layer.visible) return;
     if (!offset || !prefs.aligned) offset = { x: Math.round(source.x - p.x), y: Math.round(source.y - p.y) };
     picture = flatten(doc.layers.slice(0, indexOf(layer) + 1));
     shape = makeCanvas();

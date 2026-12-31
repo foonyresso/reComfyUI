@@ -2,7 +2,7 @@
 // shows the layers with a checkerboard under them, and draws the marks on top: the selection's marching ants,
 // the brush circle and the outline a tool is dragging. Pointer events go to the chosen tool.
 import { doc, events } from "./doc.js";
-import { compose } from "./render.js";
+import { compose, flatten } from "./render.js";
 import { inpaintMode } from "./maskLayer.js";
 import { tools } from "./tools/index.js";
 import { pick } from "./tools/picker.js";
@@ -41,7 +41,8 @@ const dot = Object.assign(document.createElement("canvas"), { width: 1, height: 
 export function sample(x, y) {
   if (dirty) paint();
   dot.clearRect(0, 0, 1, 1);
-  dot.drawImage(view, Math.floor(x), Math.floor(y), 1, 1, 0, 0, 1, 1);
+  // Without the tint of the inpaint layer.
+  dot.drawImage(inpaintMode() ? flatten() : view, Math.floor(x), Math.floor(y), 1, 1, 0, 0, 1, 1);
   const [r, g, b] = dot.getImageData(0, 0, 1, 1).data;
   return "#" + [r, g, b].map(v => v.toString(16).padStart(2, "0")).join("");
 }

@@ -1,17 +1,22 @@
-// The inpaint layer: one pixel layer (`inpaint: true`) that only exists for the inpaint mode. The brush paints
-// on it with a see-through tint (render.js) instead of colour, the eraser removes, and what it covers is the
-// mask of an inpaint run. In i2i it is inactive and invisible; the pixels stay until the user comes back.
-import { doc, events, changed, newLayer, makeCanvas, activeLayer } from "./doc.js";
+// The inpaint layer: one pixel layer (`inpaint: true`) that only exists for the inpaint mode, always on top of the
+// list. It can only be painted on: the brush leaves a see-through tint (render.js) instead of colour, the eraser
+// removes, and what it covers is the mask of an inpaint run. All other layers are edited as in i2i. In i2i this
+// layer is inactive and invisible; the pixels stay until the user comes back.
+import { doc, events, changed, newLayer, makeCanvas, activeLayer, select } from "./doc.js";
+import { choose } from "../toolbar.js";
 import { t } from "../lang/index.js";
 
 export const inpaintMode = () => document.body.dataset.mode === "inpaint";
 export const inpaintLayer = () => doc.layers.find(layer => layer.inpaint) ?? null;
 
-// The layer the brush and the eraser paint on: always the inpaint layer in inpaint mode.
-export const paintTarget = () => (inpaintMode() && inpaintLayer()) || activeLayer();
+// Tools that change the pixels of a layer other than by painting: they have nothing to do on the inpaint layer.
+const LAYER_TOOLS = ["transform", "heal", "stamp", "text"];
+let lastNormal = 0; // the layer that was active before the inpaint layer
+const normalLayer = () => doc.layers.find(layer => layer.id === lastNormal && !layer.inpaint)
+  ?? doc.layers.findLast(layer => !layer.inpaint) ?? null;
 
-// Called when the mode or the picture changes: makes the layer when needed, and chooses the right active layer.
-export function syncInpaint() {
+// Called when the mode or the picture changes: makes the layer when needed. `activate`: choose it, ready to paint.
+export function syncInpaint(activate = false) {
   if (!doc.width) return;
   let layer = inpaintLayer();
   if (inpaintMode()) {
@@ -19,13 +24,22 @@ export function syncInpaint() {
       layer = newLayer({ name: t("Інпейнт"), inpaint: true });
       doc.layers.push(layer);
     }
-    if (doc.active !== layer.id) { doc.active = layer.id; doc.picked = []; doc.editMask = false; }
+    if (activate) {
+      select(layer.id);
+      if (LAYER_TOOLS.includes(document.body.dataset.tool)) choose("brush");
+    }
   } else if (layer && doc.active === layer.id) {
-    doc.active = doc.layers.findLast(other => !other.inpaint)?.id ?? 0;
+    doc.active = normalLayer()?.id ?? 0;
     doc.picked = [];
   }
   changed("layers");
 }
+
+// One of those tools is chosen while the inpaint layer is active: it goes to the picture's own layer.
+addEventListener("recomfy:tool", event => {
+  const layer = normalLayer();
+  if (LAYER_TOOLS.includes(event.detail) && activeLayer()?.inpaint && layer) select(layer.id);
+});
 
 // What the inpaint layer covers: { white (white on black, like the selection), canvas (its alpha, the size of
 // the picture), box: { x, y, w, h } of the painted part } or null when nothing is painted.
@@ -81,7 +95,8 @@ function announce() {
 }
 events.addEventListener("change", event => {
   if (event.detail === "stroke") return;
-  if (inpaintMode() && !inpaintLayer()) syncInpaint();
+  if (activeLayer() && !activeLayer().inpaint) lastNormal = doc.active;
+  if (inpaintMode() && doc.width && !inpaintLayer()) syncInpaint();
   announce();
 });
 addEventListener("recomfy:mode", announce);

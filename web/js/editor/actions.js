@@ -73,7 +73,7 @@ export function clearSelected() {
 // Ctrl/Cmd+J: with a selection, its pixels become a new layer (with Shift, they are cut out); without one, a copy of the layer.
 export function duplicate(cut = false) {
   const layer = activeLayer();
-  if (!layer) return;
+  if (!layer || layer.inpaint) return;
   if (doc.selection && layer.kind !== "adjust") {
     const part = selectedPixels(layer);
     if (!part) return;
@@ -84,7 +84,7 @@ export function duplicate(cut = false) {
   // Every chosen layer gets its copy right above it; the copies stay chosen.
   record();
   const copies = [];
-  for (const source of pickedLayers()) {
+  for (const source of pickedLayers().filter(l => !l.inpaint)) {
     const copy = { ...source, id: newId(), name: `${source.name} ${t("копія")}`,
       canvas: copyCanvas(source.canvas), mask: source.mask && copyCanvas(source.mask),
       text: source.text && { ...source.text }, adjust: source.adjust && { ...source.adjust } };
@@ -97,10 +97,11 @@ export function duplicate(cut = false) {
   changed("layers");
 }
 
-// Deletes the chosen layers (or the given one).
+// Deletes the chosen layers (or the given one). The inpaint layer is not deleted, only cleared.
 export function remove(layer = null) {
-  const gone = layer ? [layer] : pickedLayers();
-  if (!gone.length) return;
+  const chosen = layer ? [layer] : pickedLayers();
+  const gone = chosen.filter(l => !l.inpaint);
+  if (!gone.length) return chosen.length ? clear(chosen[0]) : undefined;
   record();
   const at = indexOf(gone[0]);
   doc.layers = doc.layers.filter(l => !gone.includes(l));
@@ -110,12 +111,19 @@ export function remove(layer = null) {
   changed("layers");
 }
 
+function clear(layer) {
+  record();
+  const canvas = writable(layer);
+  canvas.getContext("2d").clearRect(0, 0, canvas.width, canvas.height);
+  changed("layers");
+}
+
 // Moves the active layer up (+1) or down (-1) in the stack.
 export function shift(step) {
   const layer = activeLayer();
   const at = indexOf(layer);
   const to = at + step;
-  if (!layer || to < 0 || to >= doc.layers.length) return;
+  if (!layer || layer.inpaint || to < 0 || to >= doc.layers.length || doc.layers[to].inpaint) return;
   record();
   doc.layers.splice(at, 1);
   doc.layers.splice(to, 0, layer);
@@ -124,7 +132,7 @@ export function shift(step) {
 
 export function moveTo(layer, to) {
   const at = indexOf(layer);
-  if (at < 0 || at === to) return;
+  if (at < 0 || at === to || layer.inpaint) return;
   record();
   doc.layers.splice(at, 1);
   doc.layers.splice(Math.min(to, doc.layers.length), 0, layer);
@@ -133,7 +141,8 @@ export function moveTo(layer, to) {
 
 // Ctrl/Cmd+E with several layers chosen: they become one, in the place of the top one, as they look together.
 function mergePicked() {
-  const chosen = pickedLayers();
+  const chosen = pickedLayers().filter(l => !l.inpaint);
+  if (chosen.length < 2) return;
   record();
   const result = newLayer({ name: chosen.at(-1).name, canvas: copyCanvas(flatten(chosen)) });
   const at = indexOf(chosen.at(-1));
@@ -151,7 +160,7 @@ export function mergeDown() {
   const layer = activeLayer();
   const at = indexOf(layer);
   const below = doc.layers[at - 1];
-  if (!layer || !below || below.kind === "adjust") return; // an adjustment has no pixels to take it
+  if (!layer || layer.inpaint || !below || below.kind === "adjust") return; // an adjustment has no pixels to take it
   record();
   const result = { ...below, id: newId(), kind: "pixel", text: undefined, adjust: undefined,
     canvas: flattenWith(below, layer), x: 0, y: 0, mask: null, opacity: 1, blend: "source-over", visible: true };
@@ -172,10 +181,11 @@ function flattenWith(below, layer) {
 
 // Ctrl/Cmd+Shift+E: all visible layers become one.
 export function mergeVisible() {
-  if (!doc.layers.length) return;
+  const bottom = doc.layers.find(l => !l.inpaint);
+  if (!bottom) return;
   record();
-  const layer = newLayer({ name: doc.layers[0].name, canvas: copyCanvas(flatten()) });
-  doc.layers = [layer];
+  const layer = newLayer({ name: bottom.name, canvas: copyCanvas(flatten()) });
+  doc.layers = [layer, ...doc.layers.filter(l => l.inpaint)];
   doc.active = layer.id;
   doc.editMask = false;
   changed("layers");
@@ -184,7 +194,7 @@ export function mergeVisible() {
 // A mask for the active layer: from the selection if there is one, else showing everything. A second click removes it.
 export function toggleMask() {
   const layer = activeLayer();
-  if (!layer) return;
+  if (!layer || layer.inpaint) return;
   record();
   if (layer.mask) {
     layer.mask = null;

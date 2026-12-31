@@ -31,6 +31,7 @@ function show() {
   shownFor = key;
   const parts = [element("h2", { textContent: layer ? layer.name || t("Шар") : t("Властивості шару") })];
   if (!layer) parts.push(element("p", { textContent: t("Немає шару.") }));
+  else if (layer.inpaint) parts.push(element("p", { textContent: t("Маска інпейнту: пензлем зафарбуй те, що треба перемалювати, гумкою прибери зайве.") }));
   else if (layer.kind === "adjust") {
     const kind = kinds[layer.adjust.type];
     if (layer.name !== t(kind.name)) parts.push(element("h3", { textContent: t(kind.name) }));
@@ -83,7 +84,7 @@ function show() {
       ? "Текстовий шар. Клікни по ньому інструментом «Текст», щоб змінити."
       : "Шар із пікселями. Режим і непрозорість — над списком шарів.") }));
   }
-  if (layer) {
+  if (layer && !layer.inpaint) {
     const row = element("div", { className: "row" });
     if (layer.mask) {
       const on = element("label", { className: "toggle" }, t("Маска діє"),

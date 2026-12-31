@@ -10,7 +10,12 @@
 // `picked`: more layers chosen together with the active one (Ctrl/Shift+click in the panel).
 export const doc = { width: 0, height: 0, layers: [], active: 0, picked: [], selection: null, editMask: false, seen: [] };
 export const events = new EventTarget();
-export const changed = (what = "pixels") => events.dispatchEvent(new CustomEvent("change", { detail: what }));
+export function changed(what = "pixels") {
+  // The inpaint layer (maskLayer.js) stays on top of the list, whatever was added or moved.
+  const at = doc.layers.findIndex(layer => layer.inpaint);
+  if (at >= 0 && at < doc.layers.length - 1) doc.layers.push(...doc.layers.splice(at, 1));
+  events.dispatchEvent(new CustomEvent("change", { detail: what }));
+}
 
 let nextId = 1;
 let fresh = new WeakSet();

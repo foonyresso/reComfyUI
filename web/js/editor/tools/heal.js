@@ -31,7 +31,7 @@ function line(to) {
 export const heal = {
   down(p) {
     const layer = activeLayer();
-    if (!layer || layer.kind === "adjust" || !layer.visible) return;
+    if (!layer || layer.inpaint || layer.kind === "adjust" || !layer.visible) return;
     Object.assign(stroke, { canvas: makeCanvas(), layer, onMask: false, erase: false, opacity: 0.45 });
     ctx = stroke.canvas.getContext("2d");
     last = null;

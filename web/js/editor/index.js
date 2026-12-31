@@ -3,7 +3,7 @@
 //
 // For i2i (js/i2i/source.js): editorSource() gives the flattened layers and the selection as a mask.
 // Every finished picture shown in #image while in i2i (a result, a dropped or pasted file) becomes a new layer.
-import { doc, events, changed, load, record, forgetHistory, newLayer, nextName, makeCanvas, canUndo, canRedo } from "./doc.js";
+import { doc, events, changed, load, record, forgetHistory, newLayer, nextName, makeCanvas, canUndo, canRedo, activeLayer } from "./doc.js";
 import { addPicture } from "./actions.js";
 import { flatten } from "./render.js";
 import { start, stop, useTool } from "./view.js";
@@ -101,7 +101,7 @@ async function takeScreen() {
     load({ width: canvas.width, height: canvas.height, seen: doc.seen,
       layers: [newLayer({ name: t("Фон"), canvas })] });
     doc.active = doc.layers[0].id;
-    syncInpaint();
+    syncInpaint(true);
     return;
   }
   // A dropped or pasted file keeps its own size, in the middle; a result may change the size of the picture.
@@ -113,7 +113,9 @@ async function takeScreen() {
   const layer = newLayer({ name: nextName(t("Генерація")),
     canvas, mask });
   doc.layers.push(layer);
-  doc.active = layer.id;
+  // While the mask is being painted it stays chosen, ready for the next run.
+  if (!(inpaintMode() && activeLayer()?.inpaint)) doc.active = layer.id;
+  doc.picked = [];
   doc.editMask = false;
   syncInpaint();
 }
@@ -127,7 +129,7 @@ image.addEventListener("load", () => {
 function setMode(mode) {
   const on = mode !== "t2i";
   root.hidden = side.hidden = !on;
-  syncInpaint();
+  syncInpaint(true);
   if (on) {
     start();
     takeScreen();

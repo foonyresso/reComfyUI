@@ -19,7 +19,7 @@ function begin() {
   session = null;
   const parts = [];
   for (const layer of pickedLayers()) {
-    if (layer.kind === "adjust") continue;
+    if (layer.kind === "adjust" || layer.inpaint) continue;
     const b = opaqueBounds(layer.canvas);
     if (!b) continue;
     const canvas = makeCanvas(b.w, b.h);
@@ -35,7 +35,7 @@ function begin() {
 
 // The box is for the chosen layers as they are now; after undo or another choice it starts again.
 function current() {
-  const chosen = pickedLayers().filter(layer => layer.kind !== "adjust");
+  const chosen = pickedLayers().filter(layer => layer.kind !== "adjust" && !layer.inpaint);
   const same = session && chosen.length === session.parts.length
     && session.parts.every(p => chosen.includes(p.layer) && p.layer.canvas === p.made);
   if (!same) begin();
